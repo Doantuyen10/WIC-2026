@@ -1,0 +1,1041 @@
+% !TEX program = pdflatex
+\documentclass[aspectratio=169, 10pt, xcolor=table]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usefonttheme{professionalfonts}
+
+\usepackage{amsmath, amssymb, mathtools}
+\usepackage{booktabs, array, tabularx, colortbl}
+\usepackage{graphicx}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, fit, babel}
+
+% =========================================================================
+% BẢNG MÀU & GIAO DIỆN CHUẨN FORM PBL3_MMT_LaTeX_Slide
+% =========================================================================
+\definecolor{navy}{RGB}{27, 67, 102}
+\definecolor{textdark}{RGB}{30, 41, 59}
+\definecolor{muted}{RGB}{100, 116, 139}
+\definecolor{boxblue}{RGB}{235, 242, 248}
+\definecolor{boxmint}{RGB}{236, 253, 245}
+\definecolor{tealstrong}{RGB}{15, 118, 110}
+\definecolor{boxgray}{RGB}{248, 250, 252}
+\definecolor{bordergray}{RGB}{203, 213, 225}
+\definecolor{rowblue}{RGB}{236, 244, 250}
+\definecolor{rowmint}{RGB}{234, 250, 244}
+
+\setbeamercolor{normal text}{fg=textdark, bg=white}
+\setbeamercolor{frametitle}{fg=navy, bg=white}
+\setbeamercolor{itemize item}{fg=navy}
+\setbeamercolor{itemize subitem}{fg=navy}
+\setbeamercolor{enumerate item}{fg=navy}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.72cm, text margin right=0.72cm}
+
+\setbeamertemplate{itemize item}{\raisebox{0.12ex}{\scriptsize\color{navy}$\bullet$}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.12ex}{\tiny\color{navy}$\blacktriangleright$}}
+\setbeamertemplate{enumerate item}{\textbf{\color{navy}\insertenumlabel.}}
+
+% Header chuẩn: Tiêu đề xanh đậm + Đường kẻ ngang toàn khung
+\setbeamertemplate{frametitle}{%
+  \vspace{0.28cm}%
+  {\Large\bfseries\color{navy}\insertframetitle\par}%
+  \vspace{0.14cm}%
+  {\color{navy}\hrule height 1.15pt}%
+  \vspace{0.12cm}%
+}
+
+% Footer chuẩn: PBL3 - Mạng máy tính | Mục hiện tại  ........  Trang / Tổng trang
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=0.82\paperwidth, ht=2.6ex, dp=1.2ex, leftskip=0.72cm]{footline}%
+      {\scriptsize\color{muted}PBL3 -- Mạng máy tính \;\textbar\; \thesection. \insertsection}%
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.18\paperwidth, ht=2.6ex, dp=1.2ex, rightskip=0.72cm, right]{footline}%
+      {\footnotesize\bfseries\color{muted}\insertframenumber}{\scriptsize\color{muted}\;/\;\inserttotalframenumber}%
+    \end{beamercolorbox}%
+  }%
+  \vspace{0.06cm}%
+}
+
+% Hộp công thức & hộp cấu hình phẳng hiện đại
+\newtcolorbox{mathcard}{
+  colback=boxgray,
+  colframe=bordergray,
+  boxrule=0.55pt,
+  arc=1.5pt,
+  left=6pt, right=6pt, top=3.5pt, bottom=3.5pt,
+  boxsep=1pt
+}
+
+\newcommand{\subhead}[1]{{\large\bfseries\color{navy}#1}\par\vspace{0.12cm}}
+
+% Kiểu khối TikZ đồng bộ toàn bài
+\tikzset{
+  pblbox/.style={
+    rectangle, rounded corners=3.5pt,
+    draw=navy, line width=0.95pt,
+    fill=boxblue, text=textdark,
+    align=center, inner sep=5.5pt,
+    font=\footnotesize
+  },
+  whitebox/.style={
+    rectangle, rounded corners=3.5pt,
+    draw=navy, line width=0.9pt,
+    fill=white, text=textdark,
+    align=center, inner sep=5.5pt,
+    font=\footnotesize
+  },
+  mintbox/.style={
+    rectangle, rounded corners=3.5pt,
+    draw=tealstrong, line width=0.95pt,
+    fill=boxmint, text=textdark,
+    align=center, inner sep=5.5pt,
+    font=\footnotesize
+  },
+  pblarrow/.style={
+    -{Stealth[length=2.3mm, width=1.7mm]},
+    draw=navy, line width=0.9pt
+  },
+  dasharrow/.style={
+    -{Stealth[length=2.2mm, width=1.6mm]},
+    draw=muted, dashed, line width=0.85pt
+  }
+}
+
+\begin{document}
+
+% =========================================================================
+% SLIDE 1: TRANG BÌA
+% =========================================================================
+\begin{frame}[plain]
+  \vspace{0.85cm}
+  {\color{navy}\rule{1.85cm}{3.2pt}}\par
+  \vspace{0.35cm}
+  {\fontsize{23}{28}\selectfont\bfseries\color{textdark}
+    Áp dụng thuật toán PPO vào UAV\\[2pt]
+    để tối ưu mạng không dây\par}
+  \vspace{0.28cm}
+  {\large\color{navy}
+    Báo cáo PBL3 -- Mạng máy tính \;\textbar\; Tối ưu Quỹ đạo 3D \& OFDMA Khẩn cấp (Gazebo -- ROS 2 -- NS-3)\par}
+
+  \vspace{1.05cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      {\normalsize\bfseries\color{textdark}Sinh viên thực hiện}\\[5pt]
+      {\normalsize Nguyễn Minh Tuấn (106230066)}\\[3pt]
+      {\normalsize Đoàn Thanh Tuyển (106230067)}\\[5pt]
+      {\footnotesize\color{muted}Lớp 23KTMT2 -- Nhóm N44}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      {\normalsize\bfseries\color{textdark}Giảng viên hướng dẫn}\\[5pt]
+      {\normalsize Đào Duy Tuấn}\\[4pt]
+      {\footnotesize\color{muted}Khoa Điện tử -- Trí tuệ nhân tạo}\\[2pt]
+      {\footnotesize\color{muted}Trường Đại học Bách khoa -- Đại học Đà Nẵng}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 1: GIỚI THIỆU & MỤC TIÊU (SLIDE 2 - 4)
+% =========================================================================
+\section{Giới thiệu \& mục tiêu}
+
+% --- SLIDE 2 ---
+\begin{frame}{Nội dung và mục tiêu}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \subhead{Nội dung}
+      \footnotesize
+      \begin{enumerate}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Giới thiệu \& mục tiêu:} bối cảnh mạng khẩn cấp sau thiên tai, phân công \& 3 câu hỏi đánh giá.
+        \item \textbf{Related Work:} kênh A2G, baseline \textbf{SPOR} (\emph{Drones} 2026) \& đồng mô phỏng ROS 2 -- NS-3.
+        \item \textbf{Phương pháp đề xuất:} mô hình OFDMA, MDP \& kiến trúc \textbf{ASPOR} (Multi-Head Attention PPO).
+        \item \textbf{Mô hình đồng mô phỏng:} Gazebo Sim 8 -- ROS 2 -- C++ NS-3 \& Web Dashboard 2 chiều.
+        \item \textbf{Đánh giá kết quả:} hội tụ 3.000 tập, đối chứng 5 thuật toán, mở rộng $J=20\dots 80$ \& $P_i$.
+        \item \textbf{Kết luận \& hướng cải tiến:} đối chiếu mục tiêu đạt được \& giới hạn thực tế.
+        \item \textbf{Plan mở rộng:} POMDP nhiễu GPS (\texttt{RecurrentPPO}) \& liên đoàn đa UAV (\texttt{MAPPO}).
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \subhead{Mục tiêu}
+      \footnotesize
+      \begin{enumerate}\setlength{\itemsep}{5pt}
+        \item \textbf{Đồng mô phỏng vòng kín 4 tầng:} kết nối thời gian thực Gazebo 3D ($280\times 280\text{ m}$) -- ROS 2 -- C++ NS-3 -- SB3.
+        \item \textbf{Tối ưu kết hợp Quỹ đạo \& OFDMA:} điều khiển bay 3D đồng thời phân bổ phổ tần $B = 10\text{ MHz}$ cho $30\dots 80$ User di động.
+        \item \textbf{Nâng cấp PPO thuần $\rightarrow$ ASPOR:} tích hợp Multi-Head Attention, phản hồi SNR từ NS-3 \& Masked Softmax.
+        \item \textbf{Thực nghiệm đối chứng tái lập:} huấn luyện 300.000 bước/mô hình, khóa mã băm SHA-256 \& kiểm thử tự động.
+        \item \textbf{Trung tâm điều hành trực tuyến:} đổi nóng 5 thuật toán, mật độ User $J$ \& nhu cầu Poisson $P_i$ ngay trên trình duyệt.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 3 ---
+\begin{frame}{Phân công công việc}
+  \vspace{0.55cm}
+  \renewcommand{\arraystretch}{1.55}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{>{\centering\arraybackslash}p{0.9cm} p{3.3cm} X >{\centering\arraybackslash}p{1.3cm} >{\centering\arraybackslash}p{1.5cm}}
+    \rowcolor{navy}
+    \textbf{\color{white}STT} & \textbf{\color{white}Họ và tên} & \textbf{\color{white}Nội dung phụ trách chính} & \textbf{\color{white}Slide} & \textbf{\color{white}Đóng góp} \\
+    \hline
+    01 & Đoàn Thanh Tuyển\newline (106230067) &
+    Giới thiệu, phân tích bài báo Baseline \emph{Chu et al. (2026)}, mô hình toán A2G -- OFDMA, thiết kế MDP, kiến trúc \textbf{ASPOR} (Attention SFE-PPO + Masked Softmax) \& lưu đồ giải thuật &
+    1--11 & 50\% \\
+    \hline
+    02 & Nguyễn Minh Tuấn\newline (106230066) &
+    Kiến trúc đồng mô phỏng Gazebo Sim 8 -- ROS 2 -- C++ NS-3, bản đồ đô thị thảm họa 3D ($280\times 280\text{ m}$), Web Dashboard, thực nghiệm đối chứng 5 thuật toán, kết luận \& lộ trình mở rộng &
+    12--22 & 50\% \\
+    \hline
+  \end{tabularx}
+\end{frame}
+
+% --- SLIDE 4 ---
+\begin{frame}{Bối cảnh bài toán \& 3 câu hỏi đánh giá}
+  \centering
+  \begin{tikzpicture}[node distance=1.35cm]
+    \node[whitebox, minimum width=4.1cm, minimum height=1.12cm] (users) {
+      \textbf{30--80 User Di động}\\
+      {\scriptsize Maxwell--Boltzmann + Poisson $\rho_j(t)$}
+    };
+    \node[pblbox, right=of users, minimum width=4.3cm, minimum height=1.12cm] (uav) {
+      \textbf{1 UAV Aerial BS (\texttt{x500})}\\
+      {\scriptsize $H \in [50, 100]\text{ m},\; v \le 15\text{ m/s},\; 200\text{ s}$}
+    };
+    \node[whitebox, right=of uav, minimum width=4.1cm, minimum height=1.12cm] (ofdma) {
+      \textbf{Phục vụ Khẩn cấp OFDMA}\\
+      {\scriptsize $B = 10\text{ MHz},\; \Gamma_j(t) \ge 15\text{ dB}$}
+    };
+    \draw[pblarrow] (users) -- node[above, font=\scriptsize\color{navy}]{SOS Beacon} node[below, font=\tiny\color{muted}]{$(x_j, y_j, \rho_j)$} (uav);
+    \draw[pblarrow] (uav) -- node[above, font=\scriptsize\color{navy}]{Cấp kênh $b_j(t)$} node[below, font=\tiny\color{muted}]{Tối đa $R_{\Sigma}, R_s$} (ofdma);
+  \end{tikzpicture}
+
+  \vspace{0.28cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \subhead{Vấn đề đặt ra}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Mất hạ tầng sau thiên tai:} trạm gốc mặt đất sập đổ; người dùng di chuyển liên tục (Maxwell--Boltzmann) và phát sinh nhu cầu ngẫu nhiên (Poisson).
+        \item \textbf{Tối ưu phi lồi hỗn hợp (MINLP):} phải đồng thời điều khiển vận tốc bay 3D, ghép nối nhị phân $\varpi_j(t) \in \{0,1\}$ và chia phổ tần $\sum b_j(t) \le 1$.
+        \item \textbf{Nhược điểm của PPO thuần \& SPOR:} MLP phẳng không bất biến hoán vị User; cắt ngưỡng Gaussian ngẫu nhiên làm rớt các User đã đủ $\text{SNR} \ge 15\text{ dB}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \subhead{3 câu hỏi đánh giá trọng tâm}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Q1 -- Attention vs MLP phẳng:} khối \emph{Multi-Head Self-Attention} trong \textbf{ASPOR} có cải thiện tốc độ truyền và tỷ lệ phục vụ so với \textbf{SPOR} \& \textbf{PPO} chuẩn?
+        \item \textbf{Q2 -- Ghép nối khả thi \& Masked Softmax:} loại bỏ nhị phân hóa ngẫu nhiên có khắc phục triệt để hiện tượng bỏ sót User trong vùng phủ?
+        \item \textbf{Q3 -- Khả năng mở rộng động:} chính sách có giữ vững hiệu năng khi tăng mật độ lên $J = 80$ User hoặc đổi xác suất nhu cầu $P_i \in [0{,}2;\, 0{,}8]$?
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 2: RELATED WORK (SLIDE 5 - 6)
+% =========================================================================
+\section{Related Work}
+
+% --- SLIDE 5 ---
+\begin{frame}{Related Work (1): Kênh truyền A2G, PPO \& Đồng mô phỏng}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \subhead{1. Truyền sóng A2G \& Công suất UAV}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Al-Hourani et al. (2014):} mô hình xác suất LoS/NLoS đô thị theo góc ngẩng $\theta_j$ ($\eta = 9{,}61;\; \varsigma = 0{,}16$).
+        \item \textbf{OFDMA Shannon:} chia băng tần trực giao không can nhiễu nội ô với ngưỡng giải điều chế $\Gamma_j \ge \delta = 15\text{ dB}$.
+        \item \textbf{Zeng et al. (2019):} mô hình công suất đẩy cánh quạt quay phi tuyến theo vận tốc bay ngang $P(v_h)$.
+      \end{itemize}
+
+      \vspace{0.22cm}
+      \subhead{3. Hạn chế của mô phỏng đơn lẻ}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Giải tích Python thuần:} bỏ qua quán tính bộ điều khiển bay 3D, độ trễ truyền thông ROS 2 và địa hình trực quan.
+        \item \textbf{Simulator vật lý thuần (Gazebo/Webots):} chính xác động học nhưng thiếu mô hình kênh vô tuyến chuẩn hóa của \texttt{ns-3}.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \subhead{2. Tối ưu UAV-BS bằng PPO \& SPOR (2026)}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Schulman et al. (2017):} hàm mục tiêu cắt $L^{\text{CLIP}}(\theta)$ giúp ổn định huấn luyện chính sách liên tục nhiều chiều.
+        \item \textbf{Chu et al. (\emph{MDPI Drones}, 2026 -- Baseline):} đề xuất \textbf{SPOR} kết hợp 2 tầng trích xuất chung SFE ($256\times 256$) và lịch tốc độ học tuần hoàn SGDR.
+        \item \textbf{Thách thức còn tồn tại:} vector quan sát 93D thiếu thông tin kênh SNR trực tiếp; hành động 63D dư thừa dễ gây rớt kết nối.
+      \end{itemize}
+
+      \vspace{0.22cm}
+      \subhead{4. Đồng mô phỏng ROS 2 -- Gazebo -- NS-3}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{MUNILS (Lee et al., 2026):} kết hợp Gazebo + ROS 2 + \texttt{ns-3} đóng vòng thời gian thực cho mạng không dây UAV.
+        \item \textbf{Kế thừa từ GĐ 1 (\texttt{PBL3-LTM-NS3}):} giữ vững cầu nối \texttt{PPOBridge} khóa SHA-256 \& phản hồi kênh C++ \texttt{ns-3}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 6 ---
+\begin{frame}{Related Work (2): So sánh \& khoảng trống nghiên cứu}
+  \renewcommand{\arraystretch}{1.35}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{p{3.05cm} p{2.1cm} p{2.25cm} p{2.55cm} p{1.95cm} X}
+    \toprule
+    \textbf{\color{navy}Hệ thống / Phương pháp} &
+    \textbf{\color{navy}Vật lý \& 3D} &
+    \textbf{\color{navy}Kênh \& Đa truy cập} &
+    \textbf{\color{navy}Kiến trúc DRL} &
+    \textbf{\color{navy}Đồng bộ vòng kín} &
+    \textbf{\color{navy}Quy mô User} \\
+    \midrule
+    Mô phỏng mạng thuần (\texttt{ns-3}) & Quỹ đạo đặt sẵn & Đầy đủ A2G / PHY & Không / Heuristic & Độc lập & Nhiều nút \\
+    GĐ 1 trước đây (\texttt{PBL3-LTM-NS3}) & Webots 4-Rotor & \texttt{ns-3.47} (2 chặng) & PPO MLP + Hỗ trợ lai & UDP JSON & 3 nút tĩnh \\
+    Baseline Chu et al. (\emph{Drones} 2026) & Giải tích Python & A2G + OFDMA $10\text{ MHz}$ & \textbf{SPOR} (MLP SFE 93D) & Offline Python & 30 User động \\
+    \rowcolor{rowblue}
+    \textbf{Đồ án hiện tại (\texttt{ASPOR} -- Đạt)} &
+    \textbf{Gazebo Sim 8 ($280\times 280\text{ m}$)} &
+    \textbf{C++ \texttt{ns-3-dev} A2G + OFDMA} &
+    \textbf{ASPOR (Attention 187D + Masked Softmax)} &
+    \textbf{ROS 2 + \texttt{Pose\_V} + Web 2 chiều} &
+    \textbf{20--80 User di động} \\
+    \rowcolor{rowmint}
+    \textbf{\color{tealstrong}Hướng mở rộng tiếp theo (Dự kiến)} &
+    \textbf{\color{tealstrong}Gazebo Đa UAV + Nhiễu GPS} &
+    \textbf{\color{tealstrong}C++ \texttt{ns-3} Đa trạm (SINR)} &
+    \textbf{\color{tealstrong}Recurrent MAPPO + Safe RL} &
+    \textbf{\color{tealstrong}ROS 2 Multi-NS} &
+    \textbf{\color{tealstrong}Đàn UAV + $>100$ User} \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.25cm}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{4pt}
+    \item \textbf{Khoảng trống giải quyết trong đồ án:} nâng cấp trực tiếp thuật toán \textbf{SPOR} (2026) lên kiến trúc \textbf{ASPOR} có cơ chế chú ý đa đầu nhận thức kênh \texttt{ns-3}, đồng thời triển khai hoàn chỉnh trên nền tảng \textbf{Gazebo 3D -- ROS 2 -- C++ NS-3} như mục tiêu đã đề ra.
+    \item \textbf{Tính kế thừa liền mạch:} bảo toàn quy trình chuẩn hóa \texttt{VecNormalize}, kiểm định mã băm SHA-256 và kiến trúc cầu nối UDP tốc độ cao từ giai đoạn 1.
+  \end{itemize}
+\end{frame}
+
+% =========================================================================
+% MỤC 3: PHƯƠNG PHÁP & THUẬT TOÁN ĐỀ XUẤT (SLIDE 7 - 11)
+% =========================================================================
+\section{Phương pháp \& thuật toán đề xuất}
+
+% --- SLIDE 7 ---
+\begin{frame}{Mô hình kênh A2G LoS/NLoS, Di động \& Dung lượng OFDMA}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fig_a2g_coverage.png}\\[-2pt]
+      {\scriptsize\color{muted}Nâng độ cao $H: 50\text{ m} \rightarrow 100\text{ m}$ tăng góc ngẩng $\theta_j$, mở rộng bán kính phủ $15\text{ dB}$ từ $580\text{ m} \rightarrow 920\text{ m}$.}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \subhead{Kênh truyền A2G Al-Hourani trong NS-3 (CT 5--10)}
+      \begin{mathcard}
+        \scriptsize
+        \vspace{-6pt}
+        \begin{align*}
+          P_{\text{LoS}}(\theta_j) &= \frac{1}{1 + \eta \exp\!\big(-\varsigma [\tfrac{180}{\pi}\theta_j - \eta]\big)}, \quad \theta_j = \arctan\!\Big(\frac{h(t)}{d_j(t)}\Big) \\
+          L_j(t) &= P_{\text{LoS}}\,L_{\text{LoS}} + (1 - P_{\text{LoS}})\,L_{\text{NLoS}} + \xi_{\sigma},\quad \Gamma_j(t) = \frac{P_t\,10^{-L_j/10}}{\sigma^2}
+        \end{align*}
+        \vspace{-8pt}
+      \end{mathcard}
+
+      \vspace{0.12cm}
+      \subhead{Đa truy cập OFDMA \& Tập khả thi $N(t)$ (CT 11--15)}
+      \begin{mathcard}
+        \scriptsize
+        \vspace{-6pt}
+        \begin{align*}
+          N(t) &= \big\{j \in \{1\dots J\} \;:\; \rho_j(t) = 1 \;\land\; \Gamma_j(t) \ge \delta = 15\text{ dB}\big\} \\
+          R_j(t) &= \varpi_j(t)\,b_j(t)\,B\log_2\!\big(1 + \Gamma_j(t)\big),\quad \sum_{j=1}^{J}\varpi_j(t)b_j(t) \le 1
+        \end{align*}
+        \vspace{-8pt}
+      \end{mathcard}
+
+      \vspace{0.08cm}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{Tham số vô tuyến:} $B = 10\text{ MHz},\; P_t = 0{,}5\text{ W}\;(26{,}99\text{ dBm}),\; \sigma^2 = -105\text{ dBm}$.
+        \item \textbf{Động học mặt đất:} vận tốc Maxwell--Boltzmann $v_{x}, v_{y} \sim \mathcal{N}(0, v_{\text{rms}}^2)$ phản xạ biên; nhu cầu Poisson xác suất $P_i = 0{,}5$, thời lượng $\mathcal{U}\{2, 6\}$ khe.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 8 ---
+\begin{frame}{Bài toán tối ưu $P1$ \& Không gian State -- Action của ASPOR}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{1. Bài toán tối ưu kết hợp ($P1$)}
+      \begin{mathcard}
+        \scriptsize
+        \vspace{-5pt}
+        \[
+          (P1)\;\max_{\mathbf{v}_t,\,\boldsymbol{\varpi}_t,\,\mathbf{b}_t} \;\sum_{t=1}^{T}\Big(k_1\,r_t^{\text{dtr}} + k_2\,R_s(t) - k_3\,r_t^{\text{dis}}\Big)
+        \]
+        \centering
+        Ràng buộc: $h_t \in [50, 100]\text{ m},\; \|\mathbf{v}_t\| \le 15\text{ m/s},\; \Gamma_j \ge 15\text{ dB},\; \sum \varpi_j b_j \le 1$.
+      \end{mathcard}
+
+      \vspace{0.14cm}
+      \subhead{2. Không gian Action rút gọn $\mathbf{a}_t \in [-1, 1]^{33}$}
+      \begin{mathcard}
+        \scriptsize
+        \vspace{-5pt}
+        \begin{align*}
+          \mathbf{a}_t &= \big[\tilde{v}_x,\;\tilde{v}_y,\;\tilde{v}_z,\; z_1^{\text{bw}},\dots,z_{30}^{\text{bw}}\big] \in [-1, 1]^{33} \\
+          \mathbf{p}_{t+1} &= \text{clip}_{\Omega}\!\big(\mathbf{p}_t + V_{\max}\,\tilde{\mathbf{v}}_t\,\Delta t\big),\quad \varpi_j(t) = \mathbf{1}\{j \in N(t)\}
+        \end{align*}
+        \vspace{-7pt}
+      \end{mathcard}
+      \vspace{0.08cm}
+      {\scriptsize\color{muted}So với Action 63D của \textbf{SPOR}/\textbf{PPO}, \textbf{ASPOR} giảm gần một nửa số chiều và khóa kết nối 100\% tập User khả thi $N(t)$.}
+    \end{column}
+
+    \begin{column}{0.50\textwidth}
+      \subhead{3. Quan sát giàu thông tin kênh $\mathbf{o}_t \in \mathbb{R}^{187}$}
+      {\scriptsize Thu thập qua gói \emph{SOS Beacon} trên kênh điều khiển \& đo SNR trực tiếp từ \texttt{ns-3}:}\\[4pt]
+      \renewcommand{\arraystretch}{1.28}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{p{1.05cm} X p{2.05cm}}
+        \toprule
+        \textbf{\color{navy}Chỉ số} & \textbf{\color{navy}Thành phần trong $\mathbf{o}_t$} & \textbf{\color{navy}Chuẩn hóa} \\
+        \midrule
+        \texttt{0--2} & Tọa độ 3D của UAV $(x_u, y_u, h_u)$ & $[-1,\, 1]$ \\
+        \texttt{3--4} & Độ lệch tới tâm khối nhu cầu $(c_x, c_y)$ & Chia $1000\text{ m}$ \\
+        \texttt{5--6} & Tỷ lệ cần dịch vụ \& tỷ lệ đã phủ sóng & $[0,\, 1]$ \\
+        \rowcolor{rowblue}
+        \texttt{7--186} & \textbf{30 Token User $\times$ 6 đặc trưng:}\newline $[\Delta x_j,\; \Delta y_j,\; d_j,\; \rho_j(t),\; \mathcal{I}_j(t),\; \eta_j^{\text{NS-3}}(t)]$ & \textbf{Tương đối + VecNorm} \\
+        \bottomrule
+      \end{tabularx}
+      \vspace{0.12cm}
+      {\scriptsize\color{muted}\emph{Cơ chế mở rộng $J > 30$:} hàm \texttt{select\_user\_slots()} ưu tiên nạp các User đang phát SOS ($\rho_j = 1$) gần UAV nhất vào 30 khe Attention, trong khi bộ chia OFDMA vẫn cấp phát cho toàn bộ $N(t)$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 9 ---
+\begin{frame}{Hàm mục tiêu PPO ($L^{\text{CLIP}}$), Lịch học SGDR \& Hàm thưởng}
+  \subhead{1. Mục tiêu cắt PPO-Clip \& Lịch tốc độ học tuần hoàn SGDR (CT 29--32)}
+  \begin{mathcard}
+    \footnotesize
+    \vspace{-6pt}
+    \begin{align*}
+      L^{\text{CLIP}}(\theta) &= \hat{\mathbb{E}}_t\!\Big[\min\!\big(r_t(\theta)\hat{A}_t^{\text{GAE}},\;\text{clip}(r_t(\theta),\, 1-\varepsilon,\, 1+\varepsilon)\hat{A}_t^{\text{GAE}}\big)\Big], \quad r_t(\theta) = \frac{\pi_\theta(\mathbf{a}_t \mid \mathbf{o}_t)}{\pi_{\theta_{\text{old}}}(\mathbf{a}_t \mid \mathbf{o}_t)},\quad \varepsilon = 0{,}2 \\
+      \eta_t &= \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})\!\left(1 + \cos\!\Big(\frac{\pi\,T_{\text{cur}}}{T_i}\Big)\right), \quad \eta_{\max} = 3\times 10^{-4},\; \eta_{\min} = 3\times 10^{-5}\;(\text{3 chu kỳ ấm})
+    \end{align*}
+    \vspace{-8pt}
+  \end{mathcard}
+
+  \vspace{0.18cm}
+  \subhead{2. Hàm thưởng đa mục tiêu $r_t$ trong \texttt{EmergencyWirelessCore} (CT 18--21)}
+  \begin{mathcard}
+    \footnotesize
+    \vspace{-5pt}
+    \[
+      r_t = \underbrace{0{,}40\,\text{clip}\!\left(\frac{\sum_{j=1}^{J} R_j(t)}{B\,\eta_{\text{ref}}},\;0,\;1{,}25\right)}_{k_1\,r_t^{\text{dtr}}\;\text{(Tốc độ tổng OFDMA chuẩn hóa)}}
+      \;+\; \underbrace{0{,}40\,\frac{|M(t)|}{|\mathcal{D}(t)|}}_{k_2\,R_s(t)\;\text{(Tỷ lệ phục vụ khẩn cấp)}}
+      \;-\; \underbrace{0{,}20\,\text{clip}\!\left(\frac{\bar{d}_{\mathcal{D}}(t) - d_{\max}}{d_{\max}},\;-1,\;0{,}5\right)}_{k_3\,r_t^{\text{dis}}\;\text{(Phạt khoảng cách tới cụm SOS)}}
+    \]
+    \vspace{-6pt}
+  \end{mathcard}
+
+  \vspace{0.12cm}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{3pt}
+    \item \textbf{Ý nghĩa vật lý:} $\mathcal{D}(t) = \{j : \rho_j(t)=1\}$ là tập User cần cứu hộ; $M(t) \subseteq N(t)$ là tập User được cấp kênh thành công; $\eta_{\text{ref}} = \log_2(1 + 10^{27/10}) \approx 8{,}97\text{ bps/Hz}$; $d_{\max} = 1600\text{ m}$.
+    \item \textbf{Giám sát năng lượng bay:} mỗi bước trừ công suất đẩy cánh quạt $P(v_h)$ (Zeng et al., 2019) từ ngân sách $E_0 = 40\text{ kJ}$ để đo hiệu suất năng lượng $\text{EE}\;(\text{Mbit/J})$.
+  \end{itemize}
+\end{frame}
+
+% --- SLIDE 10 ---
+\begin{frame}{Phương pháp đề xuất: Kiến trúc mạng ASPOR (Attention SFE-PPO)}
+  \centering
+  \begin{tikzpicture}[node distance=0.55cm]
+    \node[whitebox, minimum width=2.45cm, minimum height=1.22cm] (obs) {
+      \textbf{Quan sát 187D}\\
+      {\scriptsize 7D UAV + $30\times 6$D}\\
+      {\scriptsize + \texttt{VecNormalize}}
+    };
+    \node[pblbox, right=of obs, minimum width=2.65cm, minimum height=1.22cm] (enc) {
+      \textbf{Per-User Encoder}\\
+      {\scriptsize Shared MLP $6 \rightarrow 64$}\\
+      {\scriptsize LayerNorm + GELU}
+    };
+    \node[pblbox, right=of enc, minimum width=3.25cm, minimum height=1.22cm] (attn) {
+      \textbf{4-Head Self-Attention}\\
+      {\scriptsize + UAV-Query Pooling}\\
+      {\scriptsize Fused Trunk $\rightarrow 256$D}
+    };
+    \node[mintbox, above right=-0.12cm and 0.65cm of attn, minimum width=3.65cm, minimum height=0.92cm] (actor) {
+      \textbf{Actor $\pi_\theta$ + Masked Softmax}\\
+      {\scriptsize $\mathbf{v}_{\text{3D}}$ + Phổ tần $b_j(t)$ khả thi}
+    };
+    \node[whitebox, below right=-0.12cm and 0.65cm of attn, minimum width=3.65cm, minimum height=0.82cm] (critic) {
+      \textbf{Critic $V_\phi$ ($256 \rightarrow 128 \rightarrow 1$)}\\
+      {\scriptsize Ước lượng giá trị \& lợi thế $\hat{A}_t^{\text{GAE}}$}
+    };
+
+    \draw[pblarrow] (obs) -- (enc);
+    \draw[pblarrow] (enc) -- (attn);
+    \draw[pblarrow] (attn.east) -- ++(0.25,0) |- (actor.west);
+    \draw[dasharrow] (attn.east) -- ++(0.25,0) |- (critic.west);
+  \end{tikzpicture}
+
+  \vspace{0.22cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.49\textwidth}
+      \subhead{3 nâng cấp cốt lõi so với PPO thuần \& SPOR}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Bất biến hoán vị User:} bộ mã hóa dùng chung giúp mạng không phụ thuộc thứ tự đánh số thiết bị mặt đất.
+        \item \textbf{Cơ chế chú ý cụm nhu cầu:} 4 đầu Self-Attention kết hợp truy vấn từ tọa độ UAV tự động dồn trọng số về đám đông đang phát SOS có kênh LoS mạnh.
+        \item \textbf{Bảo toàn 100\% phủ sóng khả thi:} tự động đặt $\varpi_j(t) = 1,\,\forall j \in N(t)$, triệt tiêu rớt gói do cắt ngưỡng ngẫu nhiên.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \subhead{Phân bổ OFDMA định hướng kênh}
+      \begin{mathcard}
+        \scriptsize
+        \vspace{-5pt}
+        \begin{align*}
+          \ell_j(t) &= 2{,}2\,z_j^{\text{bw}}(t) + 1{,}5\ln\!\big(\log_2(1 + \Gamma_j(t)) + \epsilon\big) \\
+          b_j(t) &= 0{,}98\,\frac{\exp(\ell_j(t))}{\sum_{m \in N(t)}\exp(\ell_m(t))} + \frac{0{,}02}{|N(t)|},\quad \forall j \in N(t)
+        \end{align*}
+        \vspace{-7pt}
+      \end{mathcard}
+      \vspace{0.08cm}
+      {\scriptsize Kết hợp ưu tiên học sâu $z_j^{\text{bw}}$ của Actor với hiệu suất phổ Shannon tức thời từ \texttt{ns-3}, luôn thỏa chặt $\sum_{j \in N(t)} b_j(t) = 1$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 11 ---
+\begin{frame}{Lưu đồ điều phối vòng kín \& Cấu hình huấn luyện SB3}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \subhead{Cấu hình Checkpoint ASPOR (\texttt{ppo/models/})}
+      \begin{mathcard}
+        \ttfamily\scriptsize
+        // Hợp đồng khóa mã băm SHA-256 trước khi bay\\
+        contract \ \ = emergency\_uav\_ofdma\_spor\_v1\\
+        model \ \ \ \ \ = aspor\_uav.zip (300.000 steps)\\
+        normalizer = vecnorm\_aspor\_uav.pkl (frozen)\\
+        extractor \ = ASPORAttentionExtractor (256D)\\
+        heads \ \ \ \ \ = pi:[128, 128], vf:[128, 128]\\
+        rollout \ \ \ = 8 envs x 256 steps, batch=256, ep=6\\
+        optim \ \ \ \ \ = SGDR [3e-4 -> 3e-5], gamma=0.99\\
+        ppo\_loss \ \ = clip=0.2, gae=0.95, ent=0.008
+      \end{mathcard}
+
+      \vspace{0.14cm}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Độ phức tạp suy luận:} $\mathcal{O}(K d^2 + d\,h_1)$ với $K=30$ khe, $d=64$ -- chạy trên CPU mất trung vị $\mathbf{1{,}53\text{ ms}}/{\text{bước}}$.
+        \item \textbf{Khóa toàn vẹn SHA-256:} kiểm tra đồng thời 4 file trọng số \texttt{.zip}, 4 file \texttt{vecnorm} và 3 file mã nguồn môi trường.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.47\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.27cm]
+        \node[whitebox, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s1) {1. Nạp \texttt{PPOFleetBridge} \& kiểm tra SHA-256};
+        \node[whitebox, below=of s1, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s2) {2. Cất cánh từ Helipad $(-65, -65) \rightarrow H = 15\text{ m}$};
+        \node[whitebox, below=of s2, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s3) {3. Thu Beacon User $(x_j, y_j, \rho_j)$ \& đồng bộ \texttt{Pose\_V} ($10\text{ Hz}$)};
+        \node[pblbox, below=of s3, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s4) {4. Truy vấn C++ \texttt{ns-3} UDP \texttt{:9999} $\rightarrow \Gamma_j, R_j$ ($5\text{ Hz}$)};
+        \node[mintbox, below=of s4, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s5) {5. Suy luận \textbf{ASPOR} $\rightarrow$ Đích 3D \& phổ tần $b_j$ ($2\text{ Hz}$)};
+        \node[whitebox, below=of s5, minimum width=5.6cm, minimum height=0.58cm, font=\scriptsize] (s6) {6. Điều khiển vận tốc 4 cánh quạt Gazebo ($20\text{ Hz}$)};
+
+        \draw[pblarrow] (s1) -- (s2);
+        \draw[pblarrow] (s2) -- (s3);
+        \draw[pblarrow] (s3) -- (s4);
+        \draw[pblarrow] (s4) -- (s5);
+        \draw[pblarrow] (s5) -- (s6);
+        \draw[dasharrow] (s6.east) -- ++(0.55,0) |- node[pos=0.25, right, align=left, font=\tiny\color{muted}]{Vòng kín\\[-1pt]thời gian thực} (s3.east);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 4: MÔ HÌNH MÔ PHỎNG & THỰC NGHIỆM (SLIDE 12 - 14)
+% =========================================================================
+\section{Mô hình mô phỏng \& thực nghiệm}
+
+% --- SLIDE 12 ---
+\begin{frame}{Mô hình đồng mô phỏng: Gazebo Sim 8 -- ROS 2 -- C++ NS-3}
+  \centering
+  \begin{tikzpicture}[node distance=0.85cm]
+    \node[whitebox, minimum width=3.45cm, minimum height=1.08cm] (iot) {
+      \textbf{\texttt{iot\_network\_node}}\\
+      {\scriptsize Maxwell--Boltzmann + Poisson}
+    };
+    \node[pblbox, right=1.05cm of iot, minimum width=4.55cm, minimum height=1.08cm] (policy) {
+      \textbf{\texttt{ppo\_policy\_node} (\texttt{PPOFleetBridge})}\\
+      {\scriptsize Đổi nóng: \texttt{ASPOR | SPOR | PPO | DDPG | FP}}
+    };
+    \node[whitebox, right=1.05cm of policy, minimum width=3.45cm, minimum height=1.08cm] (web) {
+      \textbf{Web Dashboard (\texttt{:8080})}\\
+      {\scriptsize Điều khiển \& giám sát 2 chiều}
+    };
+
+    \node[whitebox, below=0.72cm of iot, minimum width=3.45cm, minimum height=1.05cm] (gz) {
+      \textbf{Gazebo Sim 8 ($280\times 280\text{ m}$)}\\
+      {\scriptsize \texttt{x500} 4-Rotor + 80 Avatar 3D}
+    };
+    \node[whitebox, below=0.72cm of policy, minimum width=4.55cm, minimum height=1.05cm] (ns3) {
+      \textbf{Server C++ \texttt{ns-3-dev} (\texttt{:9999})}\\
+      {\scriptsize \texttt{uav\_iot\_ns3\_server.cc} $\bullet$ A2G \& OFDMA}
+    };
+    \node[whitebox, below=0.72cm of web, minimum width=3.45cm, minimum height=1.05cm] (ctrl) {
+      \textbf{\texttt{uav\_fleet\_controller}}\\
+      {\scriptsize Điều khiển bay 3D ($20\text{ Hz}$)}
+    };
+
+    \draw[pblarrow] (iot) -- node[above, font=\tiny\color{navy}]{\texttt{/iot/telemetry}} (policy);
+    \draw[pblarrow] (iot) -- node[left, font=\tiny\color{navy}]{\texttt{Pose\_V} $10\text{ Hz}$} (gz);
+    \draw[pblarrow, <->] (policy) -- node[right, font=\tiny\color{navy}]{UDP JSON \texttt{:9999}} (ns3);
+    \draw[pblarrow, <->] (policy) -- node[above, font=\tiny\color{navy}]{HTTP / ROS 2} (web);
+    \draw[pblarrow] (policy.south east) -- node[above right, font=\tiny\color{navy}]{\texttt{ppo\_targets}} (ctrl.north west);
+    \draw[pblarrow, <->] (ctrl.south) -- ++(0,-0.30) -| node[pos=0.25, below, font=\tiny\color{muted}]{\texttt{ros\_gz\_bridge} (\texttt{/uav\_1/cmd\_vel}, \texttt{/uav\_1/odom})} (gz.south);
+  \end{tikzpicture}
+
+  \vspace{0.10cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \subhead{Ánh xạ không gian 1:10}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Miền vô tuyến $[0, 2000]^2\text{ m}$ $\leftrightarrow$ Gazebo $[-100, 100]^2\text{ m}$.
+        \item Mở rộng mặt đất $280\times 280\text{ m}$, khóa phản xạ User tại $[-91, 91]\text{ m}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \subhead{Đồng bộ thực thể 3D}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Đỏ (\texttt{user\_dem}): cần dịch vụ $\rho_j = 1$.
+        \item Tím (\texttt{user\_idle}): rảnh $\rho_j = 0$.
+        \item Cập nhật đồng loạt qua \texttt{gz.transport13}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \subhead{Công nghệ triển khai}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item \textbf{ROS 2 Humble \& Gazebo Sim 8.}
+        \item \textbf{PyTorch \& Stable-Baselines3.}
+        \item \textbf{C++20 \texttt{ns-3-dev} \& REST UI.}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 13 ---
+\begin{frame}{Môi trường triển khai: Đô thị Thảm họa 3D \& Web Live Dashboard}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.43\textwidth}
+      \centering
+      \fboxsep=1.5pt\fcolorbox{bordergray}{white}{\includegraphics[height=4.55cm]{figures/fig_env_map.png}}\\[3pt]
+      {\scriptsize\itshape\color{muted}Bản đồ đô thị thảm họa $280\times 280\text{ m}$ (499 thực thể SDF 3D)}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \fboxsep=1.5pt\fcolorbox{bordergray}{white}{\includegraphics[height=4.55cm]{figures/fig_dashboard_live.png}}\\[3pt]
+      {\scriptsize\itshape\color{muted}Trung tâm điều hành Web Live Dashboard (\texttt{http://localhost:8080})}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.18cm}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{3.5pt}
+    \item \textbf{Địa hình thiên tai chân thực:} 16 ô phố bao quanh bởi Đại lộ Vành đai $\pm 94\text{ m}$, 30 tòa nhà đổ sập/hư hại, mảng bê tông gãy, 26 cây bật gốc, đám cháy -- cột khói, vùng lũ bùn, xe cứu hộ và 8 ngọn đồi bao biên $\pm 128\text{ m}$.
+    \item \textbf{Tương tác hai chiều thời gian thực:} cho phép click bản đồ điều động UAV, chuyển đổi tức thì giữa 5 thuật toán (\texttt{ASPOR}, \texttt{SPOR}, \texttt{PPO}, \texttt{DDPG}, \texttt{FP}) và thay đổi động số User $J \in \{20\dots 80\}$ cùng xác suất $P_i \in \{0{,}2\dots 0{,}8\}$.
+  \end{itemize}
+\end{frame}
+
+% --- SLIDE 14 ---
+\begin{frame}{Thiết kế thực nghiệm đối chứng 5 phương pháp \& Bảng tham số}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \subhead{Thiết kế phép thử đối chứng công bằng}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{5 phương pháp trên cùng lõi vật lý:} (1) \textbf{ASPOR} đề xuất; (2) \textbf{SPOR} baseline bài báo gốc; (3) \textbf{PPO} thuần không SFE; (4) \textbf{DDPG} off-policy; (5) \textbf{FP} bay treo cố định tại Helipad.
+        \item \textbf{Quy mô huấn luyện:} $300.000$ bước ($3.000$ tập $\times$ $100$ khe) cho mỗi mô hình học sâu trên 8 môi trường vector hóa song song.
+        \item \textbf{3 kịch bản kiểm thử độc lập:}
+          \begin{itemize}\setlength{\itemsep}{2pt}
+            \item \scriptsize 30 hạt giống kiểm thử cố định tại chuẩn $J = 30,\; P_i = 0{,}5$.
+            \item \scriptsize Mở rộng mật độ User: $J \in \{20, 30, 40, 60, 80\}$.
+            \item \scriptsize Biến thiên nhu cầu Poisson: $P_i \in \{0{,}2, 0{,}4, 0{,}5, 0{,}6, 0{,}8\}$.
+          \end{itemize}
+        \item \textbf{Kiểm định tự động:} \texttt{verify\_system.py} xác thực XML SDF, SHA-256 \& vòng lặp UDP C++ \texttt{ns-3}.
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.50\textwidth}
+      \subhead{Tham số mô phỏng chuẩn (Bảng 2 bài báo gốc)}
+      \renewcommand{\arraystretch}{1.28}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{p{2.65cm} X}
+        \toprule
+        \textbf{\color{navy}Tham số hệ thống} & \textbf{\color{navy}Giá trị thiết lập} \\
+        \midrule
+        Miền hoạt động & $2000 \times 2000\text{ m}$ ($\leftrightarrow$ Gazebo $280 \times 280\text{ m}$) \\
+        Tọa độ Helipad xuất phát & $(350,\, 350,\, 75\text{ m})$ $\leftrightarrow$ Gazebo $(-65, -65, 15\text{ m})$ \\
+        Độ cao \& Vận tốc UAV & $H \in [50, 100]\text{ m}$;\; $V_{\max} = 15\text{ m/s}$ \\
+        Di động User mặt đất & Maxwell--Boltzmann $v_{\text{rms}} = 2{,}2\text{ m/s}$, biên $[90, 1910]\text{ m}$ \\
+        Nhu cầu dịch vụ Poisson & $P_i = 0{,}5$ (chuẩn);\; thời lượng phiên $\tau \sim \mathcal{U}\{2, 6\}$ khe \\
+        Băng thông \& Công suất & $B = 10\text{ MHz}$;\; $P_t = 0{,}5\text{ W}$ ($26{,}99\text{ dBm}$) \\
+        Nhiễu nền \& Ngưỡng SNR & $\sigma^2 = -105\text{ dBm}$;\; ngưỡng khả thi $\delta = 15\text{ dB}$ \\
+         Tham số kênh đô thị A2G & $\eta = 9{,}61,\; \varsigma = 0{,}16,\; \sigma_{\text{sh}} = 1{,}0\text{ dB}$ \\
+        Trọng số hàm thưởng & $k_1 = 0{,}40\;(r^{\text{dtr}}),\; k_2 = 0{,}40\;(R_s),\; k_3 = 0{,}20\;(r^{\text{dis}})$ \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 5: ĐÁNH GIÁ KẾT QUẢ (SLIDE 15 - 19)
+% =========================================================================
+\section{Đánh giá kết quả}
+
+% --- SLIDE 15 ---
+\begin{frame}{Đánh giá kết quả (1): Quỹ đạo \& Đối chứng 30 tập chuẩn ($J=30, P_i=0{,}5$)}
+  \centering
+  \includegraphics[height=3.45cm]{figures/fig_trajectories_compare.png}\\[-2pt]
+  {\scriptsize\itshape\color{muted}Quỹ đạo UAV xuất phát từ Helipad $(350, 350)$ tiến vào tâm đám đông SOS và cấp phát liên kết OFDMA (độ dày tia xanh $\propto$ MHz).}
+
+  \vspace{0.12cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \renewcommand{\arraystretch}{1.22}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{X r r r r}
+        \toprule
+        \textbf{\color{navy}Thuật toán} & \textbf{\color{navy}Reward} & \textbf{\color{navy}Tốc độ} & \textbf{\color{navy}Phục vụ $R_s$} & \textbf{\color{navy}K/c $\bar{d}$} \\
+        \midrule
+        \rowcolor{rowblue}
+        \textbf{ASPOR (Đề xuất)} & \textbf{0,7729} & \textbf{83,42 Mbps} & \textbf{73,11\%} & \textbf{724,1 m} \\
+        SPOR (Baseline) & 0,6873 & 73,61 Mbps & 63,69\% & 764,7 m \\
+        PPO thuần & 0,5853 & 73,96 Mbps & 39,30\% & 811,9 m \\
+        DDPG & 0,4715 & 71,46 Mbps & 22,66\% & 1083,0 m \\
+        Fixed-Pos (FP) & 0,3067 & 19,65 Mbps & 38,24\% & 1071,0 m \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \subhead{Kết luận đối chứng chuẩn (Q1)}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Vượt Baseline SPOR:} tăng $\mathbf{+13{,}32\%}$ tốc độ dữ liệu, tăng $\mathbf{+14{,}79\%}$ tỷ lệ phục vụ $R_s$ và giảm $\mathbf{-5{,}31\%}$ khoảng cách phục vụ.
+        \item \textbf{Khi đã tiếp cận tâm vùng thảm họa:} trên C++ \texttt{ns-3}, \textbf{ASPOR} đạt tới $\mathbf{98{,}28\text{ Mbps}}$ và phủ $\mathbf{95{,}8\%}$ ($23/24$) User cần dịch vụ.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 16 ---
+\begin{frame}{Đánh giá kết quả (2): Hội tụ huấn luyện 3.000 Tập \& Tách bạch đóng góp}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fig_convergence_vn.png}\\[-2pt]
+      {\scriptsize\itshape\color{muted}Đường cong hội tụ tốc độ truyền OFDMA (trên) và tỷ lệ phục vụ $R_s$ (dưới) qua 3.000 tập.}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \subhead{Tách bạch đóng góp kiến trúc (Q2)}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{PPO thuần $\rightarrow$ SPOR:} bổ sung SFE $256\times 256$ dùng chung + SGDR giúp nâng $R_s$ từ $39{,}30\% \rightarrow 63{,}69\%$, chứng minh Actor--Critic rời rạc khó học đồng thời quỹ đạo và ghép nối 63 chiều.
+        \item \textbf{SPOR $\rightarrow$ ASPOR:} bổ sung \emph{4-Head Attention} + \emph{Feasibility-Guided Masked Softmax} đẩy $R_s$ lên $\mathbf{73{,}11\%}$ ($\mathbf{+86{,}03\%}$ tương đối so với PPO thuần) và tốc độ vọt lên $\mathbf{83{,}42\text{ Mbps}}$.
+        \item \textbf{Hội tụ nhanh \& ổn định:} \textbf{ASPOR} vượt mốc $80\text{ Mbps}$ ngay từ tập $\sim 600$ và không bị suy thoái chính sách ở giai đoạn cuối.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 17 ---
+\begin{frame}{Đánh giá kết quả (3): Khả năng mở rộng theo mật độ User ($J = 20 \dots 80$)}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.57\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fig_scalability_vn.png}\\[-2pt]
+      {\scriptsize\itshape\color{muted}So sánh tỷ lệ phục vụ $R_s$ và tổng thông lượng OFDMA khi quy mô User tăng gấp 4 lần ($P_i = 0{,}5$).}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \subhead{Phân tích khả năng mở rộng (Q3)}
+      \footnotesize
+      \begin{itemize}\setlength{\itemsep}{4.5pt}
+        \item \textbf{Dẫn đầu ở mọi quy mô $J$:} \textbf{ASPOR} đạt tỷ lệ phục vụ cao nhất tại cả $J=20$ ($70{,}8\%$), $J=40$ ($65{,}9\%$), $J=60$ ($61{,}7\%$) và $J=80$ ($51{,}1\%$).
+        \item \textbf{Khai thác phân tập đa người dùng:} khi $J$ tăng lên $80$, xác suất có các User sở hữu kênh LoS cực mạnh gần tâm UAV tăng lên $\rightarrow$ Masked Softmax đẩy tổng thông lượng đạt đỉnh $\mathbf{89{,}78\text{ Mbps}}$ ($r^{\text{dtr}} = 1{,}0004$).
+        \item \textbf{Giới hạn vật lý 1 UAV:} tại $J=80$ trải rộng $4\text{ km}^2$, $R_s$ giảm về $\sim 51\%$ do giới hạn bán kính phủ $15\text{ dB}$ của trạm đơn.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 18 ---
+\begin{frame}{Đánh giá kết quả (4): Độ bền vững theo xác suất nhu cầu Poisson ($P_i$)}
+  {\setlength{\tabcolsep}{4pt}
+  \renewcommand{\arraystretch}{1.26}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{p{2.05cm} >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X >{\centering\arraybackslash}X}
+    \toprule
+    \textbf{\color{navy}Mức tải $P_i$} &
+    \textbf{\color{navy}ASPOR (Mbps | $R_s$)} &
+    \textbf{\color{navy}SPOR (Mbps | $R_s$)} &
+    \textbf{\color{navy}PPO (Mbps | $R_s$)} &
+    \textbf{\color{navy}DDPG (Mbps | $R_s$)} &
+    \textbf{\color{navy}FP (Mbps | $R_s$)} \\
+    \midrule
+    $P_i = 0{,}2$ (Thưa) & \cellcolor{rowblue}\textbf{89,28 \;|\; 71,1\%} & 74,54 \;|\; 63,8\% & 75,70 \;|\; 40,2\% & 68,37 \;|\; 25,1\% & 15,05 \;|\; 45,3\% \\
+    $P_i = 0{,}4$ (Vừa) & \cellcolor{rowblue}\textbf{83,12 \;|\; 74,1\%} & 73,51 \;|\; 66,4\% & 73,13 \;|\; 39,8\% & 67,51 \;|\; 26,9\% & 18,49 \;|\; 39,8\% \\
+    $P_i = 0{,}5$ (Chuẩn) & \cellcolor{rowblue}\textbf{83,42 \;|\; 73,1\%} & 73,61 \;|\; 63,7\% & 73,96 \;|\; 39,3\% & 71,46 \;|\; 22,7\% & 19,65 \;|\; 38,2\% \\
+    $P_i = 0{,}6$ (Cao) & \cellcolor{rowblue}\textbf{84,47 \;|\; 73,2\%} & 73,60 \;|\; 65,0\% & 73,86 \;|\; 39,7\% & 70,14 \;|\; 25,1\% & 21,15 \;|\; 40,0\% \\
+    $P_i = 0{,}8$ (Đầy) & \cellcolor{rowblue}\textbf{85,21 \;|\; 72,1\%} & 72,21 \;|\; 62,7\% & 71,01 \;|\; 36,4\% & 71,31 \;|\; 24,8\% & 20,95 \;|\; 36,6\% \\
+    \bottomrule
+  \end{tabularx}}
+
+  \vspace{0.26cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[pblbox, text width=6.5cm, minimum height=2.15cm] {
+          \textbf{\color{navy}Chế độ tải thưa ($P_i = 0{,}2$)}\\[4pt]
+          {\scriptsize Khi chỉ một vài User phát tín hiệu cầu cứu rải rác, truy vấn Attention của \textbf{ASPOR} bám sát trực tiếp cụm nhỏ đó và dồn toàn bộ $10\text{ MHz}$ phổ tần $\rightarrow$ đạt $\mathbf{89{,}28\text{ Mbps}}$ ($\mathbf{+19{,}8\%}$ so với SPOR).}
+        };
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[mintbox, text width=6.5cm, minimum height=2.15cm] {
+          \textbf{\color{tealstrong}Chế độ tải bão hòa ($P_i = 0{,}8$)}\\[4pt]
+          {\scriptsize Khi hầu hết User đồng loạt yêu cầu dịch vụ liên tục, \textbf{ASPOR} vẫn duy trì ổn định tỷ lệ phục vụ $\mathbf{72{,}06\%}$ và tốc độ $\mathbf{85{,}21\text{ Mbps}}$ (dao động $< 3\%$), vượt gấp đôi $R_s$ của PPO thuần ($36{,}36\%$).}
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 19 ---
+\begin{frame}{Đánh giá kết quả (5): Hiệu suất năng lượng \& Thời gian xử lý vòng kín}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/fig_energy_tradeoff_vn.png}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \subhead{Hiệu quả Năng lượng -- Khoảng cách}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{3.5pt}
+        \item \textbf{Hiệu suất năng lượng cao nhất:} \textbf{ASPOR} đạt $\mathbf{0{,}569\text{ Mbit/J}}$, tăng $\mathbf{+13{,}98\%}$ so với \textbf{SPOR} ($0{,}499\text{ Mbit/J}$) và gấp $\mathbf{4{,}88\text{ lần}}$ trạm bay cố định FP.
+        \item \textbf{Tối ưu quãng đường tiếp cận:} rút ngắn khoảng cách trung bình tới các User cần dịch vụ xuống $\mathbf{724{,}1\text{ m}}$ (ngắn nhất trong 5 phương pháp).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.12cm}
+  {\color{bordergray}\hrule height 0.6pt}
+  \vspace{0.14cm}
+
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.58\textwidth}
+      \subhead{Thời gian xử lý thực đo trên Intel Core i5-12450H}
+      \renewcommand{\arraystretch}{1.25}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{X r r r}
+        \toprule
+        \textbf{\color{navy}Thành phần trong vòng kín} & \textbf{\color{navy}Trung vị} & \textbf{\color{navy}P95} & \textbf{\color{navy}Số mẫu} \\
+        \midrule
+        Chuẩn hóa + suy luận \textbf{ASPOR} (4-Head Attn, CPU) & $1{,}5267\text{ ms}$ & $1{,}5498\text{ ms}$ & $500$ \\
+        Truy vấn kênh \& OFDMA C++ \texttt{ns-3} (UDP \texttt{:9999}) & $0{,}0971\text{ ms}$ & $0{,}1685\text{ ms}$ & $500$ \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \vspace{0.35cm}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Đáp ứng dư thời gian thực:} tổng độ trễ suy luận + mô phỏng mạng $\approx \mathbf{1{,}63\text{ ms}} \ll 500\text{ ms}$ chu kỳ điều khiển $2\text{ Hz}$ (chỉ chiếm $0{,}33\%$ quỹ thời gian).
+        \item Không gây nghẽn vòng điều khiển bay $20\text{ Hz}$ hay đồng bộ Gazebo $10\text{ Hz}$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 6: KẾT LUẬN & HƯỚNG CẢI TIẾN (SLIDE 20 - 21)
+% =========================================================================
+\section{Kết luận \& hướng cải tiến}
+
+% --- SLIDE 20 ---
+\begin{frame}{Kết luận, đối chiếu mục tiêu \& hạn chế hiện tại}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \subhead{Đối chiếu kết quả với mục tiêu đề tài}
+      \renewcommand{\arraystretch}{1.30}
+      \scriptsize
+      \begin{tabularx}{\linewidth}{p{2.45cm} X >{\centering\arraybackslash}p{1.55cm}}
+        \toprule
+        \textbf{\color{navy}Hạng mục mục tiêu} & \textbf{\color{navy}Bằng chứng đạt được} & \textbf{\color{navy}Trạng thái} \\
+        \midrule
+        Đồng mô phỏng ROS 2 -- Gazebo -- NS-3 & 5 ROS 2 nodes + C++ \texttt{ns-3} UDP \texttt{:9999} + \texttt{verify\_system.py} & \textbf{\color{tealstrong}Hoàn thành} \\
+        Bản đồ thảm họa 3D \& User di động & Đô thị $280\times 280\text{ m}$ (499 SDF) + đồng bộ 80 Avatar \texttt{Pose\_V} & \textbf{\color{tealstrong}Hoàn thành} \\
+        Nâng cấp PPO $\rightarrow$ \textbf{ASPOR} & $+13{,}32\%$ tốc độ \& $+14{,}79\%$ $R_s$ so với \textbf{SPOR} (30 seed) & \textbf{\color{tealstrong}Vượt chuẩn} \\
+        Web Dashboard điều khiển 2 chiều & Đổi nóng 5 thuật toán, $J=20\dots 80$, $P_i$ \& click bay thủ công & \textbf{\color{tealstrong}Hoàn thành} \\
+        Bất định GPS \& Đàn đa UAV & Đã thiết kế kiến trúc mở rộng POMDP / MAPPO & GĐ tiếp theo \\
+        \bottomrule
+      \end{tabularx}
+    \end{column}
+
+    \begin{column}{0.44\textwidth}
+      \subhead{Kết luận chính}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Hiện thực hóa thành công lộ trình chuyển đổi lên nền tảng \textbf{Gazebo Sim 8 -- ROS 2 -- C++ NS-3} đóng vòng hoàn chỉnh.
+        \item Kiến trúc \textbf{ASPOR} chứng minh kết hợp \emph{Multi-Head Attention} với \emph{Masked Softmax} giải quyết triệt để điểm nghẽn rớt kết nối của PPO thuần \& SPOR.
+      \end{itemize}
+
+      \vspace{0.16cm}
+      \subhead{Hạn chế cần cải tiến tiếp}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Giả định định vị lý tưởng:} tọa độ User trên gói SOS Beacon chưa xét sai số đa đường GNSS ($\pm 10\text{--}25\text{ m}$) dưới đống đổ nát.
+        \item \textbf{Giới hạn 1 trạm phát UAV:} khi $J \ge 80$ trên diện tích $4\text{ km}^2$, 1 UAV duy nhất bị giới hạn bởi ngưỡng phủ sóng $15\text{ dB}$.
+        \item \textbf{Năng lượng dự phòng:} chưa ép ràng buộc cứng tự động quay về Helipad nạp pin khi năng lượng thấp.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% --- SLIDE 21 ---
+\begin{frame}{Hướng cải tiến: Liên đoàn Đa UAV (\texttt{MAPPO}) \& POMDP Nhiễu GPS}
+  \centering
+  \begin{tikzpicture}[node distance=0.72cm]
+    \node[whitebox, minimum width=3.1cm, minimum height=1.18cm] (b1) {
+      \textbf{Gazebo 3D Đa UAV}\\
+      {\scriptsize $K = 2\dots 4$ drone \texttt{x500}}\\
+      {\scriptsize + Mô hình nhiễu GPS}
+    };
+    \node[pblbox, right=of b1, minimum width=3.1cm, minimum height=1.18cm] (b2) {
+      \textbf{ROS 2 Multi-Namespace}\\
+      {\scriptsize \texttt{/uav\_1..K} độc lập}\\
+      {\scriptsize Chia sẻ Beacon cục bộ}
+    };
+    \node[pblbox, right=of b2, minimum width=3.1cm, minimum height=1.18cm] (b3) {
+      \textbf{C++ NS-3 Đa Trạm}\\
+      {\scriptsize Tính SINR đồng kênh}\\
+      {\scriptsize \& Liên kết trục A2A}
+    };
+    \node[mintbox, right=of b3, minimum width=3.2cm, minimum height=1.18cm] (b4) {
+      \textbf{Recurrent MAPPO}\\
+      {\scriptsize Attention + LSTM}\\
+      {\scriptsize + Safe RL (Pin)}
+    };
+
+    \draw[pblarrow, <->] (b1) -- (b2);
+    \draw[pblarrow, <->] (b2) -- (b3);
+    \draw[pblarrow, <->] (b3) -- (b4);
+    \draw[pblarrow] (b4.south) -- ++(0,-0.38) -| node[pos=0.25, below, font=\scriptsize\color{navy}]{Phân vùng phủ sóng hợp tác, tránh va chạm 3D \& phân bổ công suất chống can nhiễu} (b1.south);
+
+    \node[draw=muted, dashed, rounded corners=5pt, inner sep=7pt, fit=(b1)(b4), label={[font=\scriptsize\color{muted}]above:Kiến trúc mở rộng Giai đoạn tiếp theo trên nền tảng Gazebo -- ROS 2 -- NS-3 hiện có}] {};
+  \end{tikzpicture}
+
+  \vspace{0.18cm}
+  \begin{columns}[T, onlytextwidth]
+    \begin{column}{0.32\textwidth}
+      \subhead{POMDP \& Nhiễu GPS}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item Thêm sai số đo $\tilde{\mathbf{p}}_j = \mathbf{p}_j + \boldsymbol{\epsilon}_j$ và bán kính thu Beacon hữu hạn.
+        \item Tích hợp \texttt{RecurrentPPO} (LSTM) để nhớ bản đồ nhiệt đám đông.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \subhead{Đa UAV \& Quản lý SINR}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item Mở rộng \texttt{uav\_iot\_ns3\_server.cc} tính nhiễu đồng kênh giữa $K$ UAV.
+        \item Huấn luyện CTDE (\texttt{MAPPO}) kèm phạt khoảng cách an toàn $d_{\text{safe}}$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \subhead{Ràng buộc Pin An toàn}
+      \scriptsize
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item Áp dụng nhân tử Lagrange (\texttt{PPO-Lagrangian}) bảo toàn năng lượng $E(t) \ge E_{\text{return}}$.
+        \item Tự động luân phiên quay về Helipad thay thế.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =========================================================================
+% MỤC 7: PLAN DỰ KIẾN (SLIDE 22)
+% =========================================================================
+\section{Plan dự kiến}
+
+% --- SLIDE 22 ---
+\begin{frame}{Plan mở rộng: Lộ trình phát triển nghiên cứu tiếp theo}
+  \centering
+  \begin{tikzpicture}[node distance=0.82cm]
+    \node[whitebox, minimum width=3.05cm, minimum height=1.08cm,
+          label={[align=center, font=\scriptsize\bfseries\color{navy}]above:1. Bất định vị trí\\[1pt]{\normalfont\tiny\color{muted}Giai đoạn 6}},
+          label={[align=center, font=\tiny\color{textdark}]below:Nhiễu GPS $\pm 15\text{ m}$ \& vùng mù;\\[-1pt]tích hợp Attention + LSTM}] (p1) {
+      \textbf{POMDP \&}\\
+      \textbf{\texttt{RecurrentPPO}}
+    };
+
+    \node[pblbox, right=of p1, minimum width=3.05cm, minimum height=1.08cm,
+          label={[align=center, font=\scriptsize\bfseries\color{navy}]above:2. Kênh đa trạm\\[1pt]{\normalfont\tiny\color{muted}Giai đoạn 7A}},
+          label={[align=center, font=\tiny\color{textdark}]below:Tính SINR đồng kênh \& A2A\\[-1pt]trong C++ \texttt{ns-3-dev}}] (p2) {
+      \textbf{NS-3 Multi-Cell}\\
+      \textbf{(SINR \& Reuse)}
+    };
+
+    \node[pblbox, right=of p2, minimum width=3.05cm, minimum height=1.08cm,
+          label={[align=center, font=\scriptsize\bfseries\color{navy}]above:3. Điều phối đàn\\[1pt]{\normalfont\tiny\color{muted}Giai đoạn 7B}},
+          label={[align=center, font=\tiny\color{textdark}]below:Huấn luyện CTDE cho 2--3 UAV;\\[-1pt]phân vùng \& tránh va chạm}] (p3) {
+      \textbf{Huấn luyện}\\
+      \textbf{\texttt{MAPPO} (CTDE)}
+    };
+
+    \node[mintbox, right=of p3, minimum width=3.05cm, minimum height=1.08cm,
+          label={[align=center, font=\scriptsize\bfseries\color{tealstrong}]above:4. An toàn năng lượng\\[1pt]{\normalfont\tiny\color{muted}Giai đoạn 8}},
+          label={[align=center, font=\tiny\color{textdark}]below:Ràng buộc Lagrange pin dự phòng\\[-1pt]\& luân phiên hạ cánh Helipad}] (p4) {
+      \textbf{Safe RL \&}\\
+      \textbf{Hoàn thiện Báo cáo}
+    };
+
+    \draw[pblarrow] (p1) -- (p2);
+    \draw[pblarrow] (p2) -- (p3);
+    \draw[pblarrow] (p3) -- (p4);
+  \end{tikzpicture}
+
+  \vspace{0.18cm}
+  {\color{bordergray}\hrule height 0.6pt}
+  \vspace{0.16cm}
+
+  \subhead{Chỉ tiêu kỹ thuật \& Kết quả đầu ra dự kiến}
+  \footnotesize
+  \begin{itemize}\setlength{\itemsep}{4.5pt}
+    \item \textbf{Độ bền vững dưới nhiễu định vị (POMDP):} giữ mức suy giảm tỷ lệ phục vụ $R_s$ dưới $\mathbf{5\%}$ ngay cả khi tọa độ User chịu nhiễu Gaussian $\sigma_{\text{GPS}} = 15\text{ m}$.
+    \item \textbf{Mở rộng vùng phủ bằng liên đoàn 2--3 UAV:} nâng tỷ lệ phục vụ khẩn cấp ở kịch bản mật độ dày $J = 80$ User từ $\mathbf{51{,}1\%}$ (1 UAV) lên $\mathbf{\ge 88\%}$ mà không xảy ra va chạm 3D hay suy giảm thông lượng do nhiễu đồng kênh.
+    \item \textbf{An toàn vận hành thực tế:} đảm bảo $\mathbf{100\%}$ kịch bản bay bảo toàn đủ năng lượng dự phòng quay về Helipad $(-65, -65)$ trước khi cạn ngân sách pin.
+  \end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROS 2 + NS-3 + Gazebo + SB3 | UAV Emergency OFDMA Communication Network</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #131b2e;
+      --panel-border: #233252;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --uav: #22c55e;
+      --demand: #ef4444;
+      --idle: #a855f7;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      overflow-x: hidden;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: linear-gradient(90deg, #111b30 0%, #172645 100%);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+    }
+    .title-group h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid #22c55e;
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.79rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .btn:hover { background: #334155; }
+    .btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 11px;
+      margin-bottom: 13px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .kpi-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.5rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .kpi-sub { font-size: 0.75rem; color: var(--accent); margin-top: 3px; }
+    .main-grid {
+      display: grid;
+      grid-template-columns: 640px 1fr;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 13px;
+    }
+    .panel h2 {
+      font-size: 0.93rem;
+      font-weight: 600;
+      margin-bottom: 9px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    canvas#radarMap {
+      width: 100%;
+      height: 600px;
+      background: #09111e;
+      border: 1px solid #2b3f66;
+      border-radius: 8px;
+      cursor: crosshair;
+      display: block;
+    }
+    .scenario-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid #1e293b;
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    .right-col { display: flex; flex-direction: column; gap: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { padding: 6px 7px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.55); position: sticky; top: 0; }
+    .tag { padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 0.71rem; }
+    .tag-ok { background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .tag-wait { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .tag-idle { background: rgba(168, 85, 247, 0.18); color: #c084fc; border: 1px solid rgba(168,85,247,0.4); }
+    .log-box {
+      max-height: 145px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 0.75rem;
+      background: #090e17;
+      border-radius: 6px;
+      padding: 8px;
+      border: 1px solid #1e293b;
+    }
+    .log-line { padding: 3px 0; border-bottom: 1px dashed #1e293b; }
+    @media (max-width: 1220px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="title-group">
+      <h1>
+        <span>🚁 Mạng Truyền Thông Khẩn Cấp UAV OFDMA (Gazebo 3D + ROS 2 + NS-3 + SB3)</span>
+        <span class="live-badge">● LIVE CO-SIMULATION</span>
+      </h1>
+      <div style="font-size: 0.78rem; color: var(--muted); margin-top: 3px;">
+        1 Aerial Base Station UAV · 30 User Di Động Maxwell–Boltzmann · Nhu Cầu Poisson · Phân Bổ Băng Thông OFDMA 10 MHz
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn active" id="btn-sat" onclick="toggleSatellite()">🛰️ Vệ tinh: BẬT</button>
+      <button class="btn" id="btn-takeoff" onclick="setMode('takeoff')" style="border-color:#22c55e;">🛫 Cất cánh</button>
+      <button class="btn" id="btn-patrol" onclick="setMode('patrol')" style="border-color:#38bdf8;">🔄 Tuần tra</button>
+      <button class="btn" id="btn-hover" onclick="setMode('hover')" style="border-color:#f59e0b;">⏸ Đứng yên</button>
+      <button class="btn" id="btn-land" onclick="setMode('land')" style="border-color:#ef4444;">🛬 Hạ cánh</button>
+      <span style="color:#475569;">|</span>
+      <button class="btn" id="btn-aspor" onclick="setMode('aspor')" style="border-color:#0ea5e9;" title="Mô hình đề xuất: Attention SFE-PPO + Feasibility-Guided OFDMA">🚀 ASPOR (Đề xuất)</button>
+      <button class="btn" id="btn-spor" onclick="setMode('spor')" style="border-color:#22c55e;" title="Baseline bài báo Drones 2026, 10, 233 (256x256 SFE-PPO + SGDR)">📘 SPOR (Baseline)</button>
+      <button class="btn" id="btn-ppo" onclick="setMode('ppo')" style="border-color:#f59e0b;">🤖 PPO Chuẩn</button>
+      <button class="btn" id="btn-ddpg" onclick="setMode('ddpg')" style="border-color:#a855f7;">⚡ DDPG</button>
+      <button class="btn" id="btn-fp" onclick="setMode('fp')" style="border-color:#94a3b8;">📍 Fixed-Pos (FP)</button>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Tốc Độ Truyền Dữ Liệu OFDMA</div>
+      <div class="kpi-val" id="kpi-rate">-- Mbps</div>
+      <div class="kpi-sub" id="kpi-dtr">Chuẩn hóa r_dtr: -- (B = 10 MHz)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tỷ Lệ Phục Vụ Khẩn Cấp R_s(t)</div>
+      <div class="kpi-val" id="kpi-sr" style="color:#4ade80;">-- %</div>
+      <div class="kpi-sub" id="kpi-counts">Đang phục vụ: -- / -- user cần dịch vụ</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Khoảng Cách Phục Vụ TB (d̄)</div>
+      <div class="kpi-val" id="kpi-dist">-- m</div>
+      <div class="kpi-sub" id="kpi-snr">SNR TB liên kết: -- dB (ngưỡng ≥ 15 dB)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Tọa Độ 3D UAV Aerial BS</div>
+      <div class="kpi-val" id="kpi-uav" style="font-size:1.18rem;">(--, --, --m)</div>
+      <div class="kpi-sub" id="kpi-gz">Gazebo 3D: (--, --, --m)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Chế Độ / Thuật Toán SB3</div>
+      <div class="kpi-val" id="kpi-mode" style="color:#38bdf8;font-size:1.25rem;">STANDBY</div>
+      <div class="kpi-sub" id="kpi-batt">Công suất: -- W · Pin: -- %</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <h2>
+        <span>🗺️ Bản Đồ Đô Thị Thảm Họa Mở Rộng (2000m × 2000m ↔ Gazebo 280m × 280m)</span>
+        <span style="font-size:0.74rem;color:#38bdf8;">■ Đỏ: Cần dịch vụ (ρ=1) · ● Tím: Rảnh (ρ=0) · Click để điều khiển UAV</span>
+      </h2>
+      <canvas id="radarMap" width="612" height="612"></canvas>
+      <div class="scenario-bar">
+        <div>
+          <label>Số User (J): </label>
+          <select id="selUsers" onchange="pushConfig()">
+            <option value="20">20 Users</option>
+            <option value="30" selected>30 Users (Chuẩn Baseline)</option>
+            <option value="40">40 Users</option>
+            <option value="60">60 Users</option>
+            <option value="80">80 Users</option>
+          </select>
+        </div>
+        <div>
+          <label>Xác suất nhu cầu Poisson (P_i): </label>
+          <select id="selPi" onchange="pushConfig()">
+            <option value="0.2">0.2</option>
+            <option value="0.4">0.4</option>
+            <option value="0.5" selected>0.5 (Chuẩn Baseline)</option>
+            <option value="0.6">0.6</option>
+            <option value="0.8">0.8</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn active" id="btn-mob" onclick="toggleMobility()">🏃 Di động MB: BẬT</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <!-- Benchmark Comparison Table -->
+      <div class="panel">
+        <h2>
+          <span>🏆 Bảng Đối Chứng Thực Nghiệm SB3 (30 Tập Kiểm Thử Độc Lập, J=30, P_i=0.5)</span>
+          <span style="font-size:0.74rem;color:#4ade80;" id="gainBadge">Đang tải kết quả huấn luyện...</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Thuật Toán</th>
+              <th>Reward TB</th>
+              <th>Tốc Độ Dữ Liệu (Mbps / r_dtr)</th>
+              <th>Tỷ Lệ Phục Vụ R_s</th>
+              <th>K/c Phục Vụ d̄</th>
+              <th>Chạy Thử</th>
+            </tr>
+          </thead>
+          <tbody id="benchBody">
+            <tr><td colspan="6" style="color:var(--muted);text-align:center;">Đang tải báo cáo đánh giá từ ppo/results/evaluation.json...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Per-User OFDMA & Channel Table -->
+      <div class="panel">
+        <h2>📡 Phân Bổ Băng Thông OFDMA & Kênh A2G NS-3 Thời Gian Thực (30 Mobile Users)</h2>
+        <div style="max-height: 270px; overflow-y: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Vai Trò</th>
+                <th>Tọa Độ (x, y)</th>
+                <th>Nhu Cầu ρ_j</th>
+                <th>K/c Ngang</th>
+                <th>SNR (dB)</th>
+                <th>Băng Thông B_j</th>
+                <th>Tốc Độ R_j</th>
+                <th>Trạng Thái</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Live Emergency Service Log -->
+      <div class="panel">
+        <h2>⚡ Nhật Ký Cấp Phát Kênh & Dịch Vụ Khẩn Cấp Thời Gian Thực (/ns3/network_state)</h2>
+        <div class="log-box" id="packetLogs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let latestState = null;
+    let showSatellite = true;
+    let mobilityEnabled = true;
+    const uavTrail = [];
+    let animPhase = 0;
+    let rotorAngle = 0;
+
+    const satImg = new Image();
+    let satLoaded = false;
+    satImg.onload = () => { satLoaded = true; };
+    satImg.src = '/valley_aerial.png?v=' + Date.now();
+
+    const AREA_M = 2000.0;
+    const GZ_WORLD_SPAN = 280.0; // Full Gazebo ground plane [-140..140] m
+    const GZ_VIEW_SPAN = 260.0;  // Displayed viewport [-130..130] m (shows outer hills & keeps all [-91..91]m users well inside!)
+    const canvas = document.getElementById('radarMap');
+    const ctx = canvas.getContext('2d');
+
+    function worldToCanvas(wx, wy) {
+      const gx = (wx / 10.0) - 100.0;
+      const gy = (wy / 10.0) - 100.0;
+      const cx = ((gx + GZ_VIEW_SPAN / 2.0) / GZ_VIEW_SPAN) * canvas.width;
+      const cy = ((GZ_VIEW_SPAN / 2.0 - gy) / GZ_VIEW_SPAN) * canvas.height;
+      return [cx, cy];
+    }
+
+    function canvasToWorld(cx, cy) {
+      const gx = (cx / canvas.width) * GZ_VIEW_SPAN - GZ_VIEW_SPAN / 2.0;
+      const gy = GZ_VIEW_SPAN / 2.0 - (cy / canvas.height) * GZ_VIEW_SPAN;
+      const wx = Math.max(60.0, Math.min(1940.0, (gx + 100.0) * 10.0));
+      const wy = Math.max(60.0, Math.min(1940.0, (gy + 100.0) * 10.0));
+      return [wx, wy];
+    }
+
+    function toggleSatellite() {
+      showSatellite = !showSatellite;
+      const btn = document.getElementById('btn-sat');
+      btn.textContent = showSatellite ? '🛰️ Vệ tinh: BẬT' : '📡 Radar: BẬT';
+      btn.classList.toggle('active', showSatellite);
+    }
+
+    async function setMode(mode) {
+      await fetch('/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode })
+      });
+    }
+
+    async function pushConfig() {
+      const num_users = parseInt(document.getElementById('selUsers').value, 10);
+      const demand_prob = parseFloat(document.getElementById('selPi').value);
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ num_users, demand_prob, mobility_enabled: mobilityEnabled })
+      });
+    }
+
+    async function toggleMobility() {
+      mobilityEnabled = !mobilityEnabled;
+      const btn = document.getElementById('btn-mob');
+      btn.textContent = mobilityEnabled ? '🏃 Di động MB: BẬT' : '⏸ Di động MB: TẮT';
+      btn.classList.toggle('active', mobilityEnabled);
+      await pushConfig();
+    }
+
+    canvas.addEventListener('click', async (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (e.clientX - rect.left) * (canvas.width / rect.width);
+      const cy = (e.clientY - rect.top) * (canvas.height / rect.height);
+      const [wx, wy] = canvasToWorld(cx, cy);
+      await fetch('/api/command', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'manual', wx: Math.round(wx), wy: Math.round(wy), wh: 90.0 })
+      });
+    });
+
+    function drawMap() {
+      animPhase = (animPhase + 0.035) % 1.0;
+      rotorAngle = (rotorAngle + 0.45) % (Math.PI * 2);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (showSatellite && satLoaded) {
+        const cropFrac = GZ_VIEW_SPAN / GZ_WORLD_SPAN;
+        const margin = ((1.0 - cropFrac) / 2.0) * satImg.width;
+        const cropSize = cropFrac * satImg.width;
+        ctx.drawImage(satImg, margin, margin, cropSize, cropSize, 0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = 'rgba(8, 14, 26, 0.18)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = '#08101d';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 250m grid inside [0..2000]m wireless urban domain
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 2000; g += 250) {
+        const [x1, y1] = worldToCanvas(g, 0);
+        const [x2, y2] = worldToCanvas(g, 2000);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        const [hx1, hy1] = worldToCanvas(0, g);
+        const [hx2, hy2] = worldToCanvas(2000, g);
+        ctx.beginPath(); ctx.moveTo(hx1, hy1); ctx.lineTo(hx2, hy2); ctx.stroke();
+      }
+
+      // Subtle active mobility ring boundary [90..1910]m (<-> [-91..91]m inside +-94m Ring Boulevard)
+      const [bx1, by1] = worldToCanvas(90, 1910);
+      const [bx2, by2] = worldToCanvas(1910, 90);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]);
+      ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
+      ctx.setLineDash([]);
+
+      // Helipad marker at (350, 350)
+      const [hpx, hpy] = worldToCanvas(350, 350);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(hpx, hpy, 11, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('H (Command)', hpx - 28, hpy + 22);
+
+      if (latestState && latestState.uav) {
+        const uav = latestState.uav;
+        const users = latestState.users || [];
+        const [ux, uy] = worldToCanvas(uav.x, uav.y);
+
+        // Effective 15 dB coverage circle (~920m wireless = 92m Gazebo at H=95m)
+        const covRadM = 580.0 + (uav.h - 50.0) * 6.8;
+        const covPx = ((covRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
+        ctx.fillStyle = 'rgba(34, 197, 94, 0.08)';
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.arc(ux, uy, covPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // UAV Trail
+        if (uavTrail.length > 1) {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          uavTrail.forEach((pt, idx) => {
+            const [tx, ty] = worldToCanvas(pt[0], pt[1]);
+            if (idx === 0) ctx.moveTo(tx, ty);
+            else ctx.lineTo(tx, ty);
+          });
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Solid green OFDMA active links (width proportional to allocated bandwidth MHz!)
+        users.forEach(u => {
+          if (u.served === 1) {
+            const [jx, jy] = worldToCanvas(u.x, u.y);
+            ctx.strokeStyle = '#22c55e';
+            ctx.lineWidth = Math.min(6.5, 1.2 + u.bw_mhz * 0.9);
+            ctx.globalAlpha = 0.78;
+            ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(jx, jy); ctx.stroke();
+            ctx.globalAlpha = 1.0;
+
+            const px = ux + (jx - ux) * animPhase;
+            const py = uy + (jy - uy) * animPhase;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // Draw Mobile Users (Figure 10 style: Red Square = Demand=1, Purple Circle = Demand=0)
+        users.forEach(u => {
+          const [jx, jy] = worldToCanvas(u.x, u.y);
+          if (u.demand === 1) {
+            ctx.fillStyle = u.served === 1 ? '#ef4444' : '#991b1b';
+            ctx.strokeStyle = u.served === 1 ? '#fde047' : '#fca5a5';
+            ctx.lineWidth = u.served === 1 ? 2.0 : 1.2;
+            ctx.fillRect(jx - 5.5, jy - 5.5, 11, 11);
+            ctx.strokeRect(jx - 5.5, jy - 5.5, 11, 11);
+          } else {
+            ctx.fillStyle = '#a855f7';
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(jx, jy, 5.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.fillText(String(u.idx + 1), jx + 7, jy - 5);
+        });
+
+        // Draw UAV Quadcopter Icon
+        const armOffsets = [[-10, -10], [10, -10], [10, 10], [-10, 10]];
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ux - 10, uy - 10); ctx.lineTo(ux + 10, uy + 10);
+        ctx.moveTo(ux + 10, uy - 10); ctx.lineTo(ux - 10, uy + 10);
+        ctx.stroke();
+
+        armOffsets.forEach(([ox, oy]) => {
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(ux + ox, uy + oy, 5.5, 0, Math.PI * 2); ctx.stroke();
+          const bx1 = ux + ox + Math.cos(rotorAngle) * 4.8;
+          const by1 = uy + oy + Math.sin(rotorAngle) * 4.8;
+          const bx2 = ux + ox - Math.cos(rotorAngle) * 4.8;
+          const by2 = uy + oy - Math.sin(rotorAngle) * 4.8;
+          ctx.beginPath(); ctx.moveTo(bx1, by1); ctx.lineTo(bx2, by2); ctx.stroke();
+        });
+
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(ux, uy, 6.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(ux + 14, uy - 18, 108, 20);
+        ctx.strokeStyle = '#22c55e';
+        ctx.strokeRect(ux + 14, uy - 18, 108, 20);
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(`UAV BS (H=${uav.h.toFixed(0)}m)`, ux + 18, uy - 4);
+      }
+
+      requestAnimationFrame(drawMap);
+    }
+
+    async function loadBenchmarks() {
+      try {
+        const res = await fetch('/api/benchmarks');
+        const data = await res.json();
+        const h = data.heldout_30ep_j30_pi05;
+        if (!h) return;
+        const names = [
+          ['aspor', '🚀 ASPOR (Đề xuất)', '#38bdf8'],
+          ['spor', '📘 SPOR (Baseline)', '#4ade80'],
+          ['ppo', '🤖 PPO (No SFE)', '#fbbf24'],
+          ['ddpg', '⚡ DDPG', '#c084fc'],
+          ['fp', '📍 Fixed-Pos (FP)', '#94a3b8']
+        ];
+        document.getElementById('benchBody').innerHTML = names.map(([k, label, col]) => {
+          const r = h[k];
+          if (!r) return '';
+          return `<tr>
+            <td style="color:${col};font-weight:700;">${label}</td>
+            <td><b>${r.mean_step_reward.toFixed(4)}</b></td>
+            <td><b>${r.sum_rate_mbps.toFixed(2)} Mbps</b> (${r.norm_dtr.toFixed(3)})</td>
+            <td style="color:#4ade80;font-weight:700;">${(r.service_ratio * 100).toFixed(1)} %</td>
+            <td>${r.avg_service_dist_m.toFixed(1)} m</td>
+            <td><button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="setMode('${k}')">Kích hoạt</button></td>
+          </tr>`;
+        }).join('');
+
+        if (data.aspor_improvements && data.aspor_improvements.vs_spor) {
+          const g = data.aspor_improvements.vs_spor;
+          document.getElementById('gainBadge').textContent =
+            `ASPOR vượt SPOR: +${g.rate_gain_pct}% Tốc độ · +${g.service_ratio_gain_pct}% Tỷ lệ phục vụ · -${g.dist_reduction_pct}% Khoảng cách`;
+        }
+      } catch (e) {}
+    }
+
+    async function pollTelemetry() {
+      try {
+        const res = await fetch('/api/state');
+        const data = await res.json();
+        if (!data || !data.summary) return;
+        latestState = data;
+
+        const sum = data.summary;
+        const uav = data.uav || { x: 350, y: 350, h: 75, gz_x: -65, gz_y: -65, gz_z: 15 };
+        document.getElementById('kpi-rate').textContent = `${sum.total_rate_mbps.toFixed(2)} Mbps`;
+        document.getElementById('kpi-dtr').textContent = `Chuẩn hóa r_dtr: ${sum.norm_dtr.toFixed(3)} (B = 10 MHz)`;
+        document.getElementById('kpi-sr').textContent = `${sum.service_ratio_pct.toFixed(1)} %`;
+        document.getElementById('kpi-counts').textContent =
+          `Phục vụ: ${sum.served_count} / ${sum.demanding_count} cần DV (Tổng ${sum.total_users} user)`;
+        document.getElementById('kpi-dist').textContent = `${sum.avg_service_dist_m.toFixed(0)} m`;
+        document.getElementById('kpi-snr').textContent = `SNR TB: ${sum.avg_snr_db.toFixed(1)} dB (ngưỡng ≥ 15 dB)`;
+        document.getElementById('kpi-uav').textContent = `(${uav.x.toFixed(0)}, ${uav.y.toFixed(0)}, ${uav.h.toFixed(0)}m)`;
+        document.getElementById('kpi-gz').textContent =
+          `Gazebo 3D: (${uav.gz_x.toFixed(1)}, ${uav.gz_y.toFixed(1)}, ${uav.gz_z.toFixed(1)}m)`;
+
+        const rawMode = data.flight_mode || 'standby';
+        const labels = {
+          standby: 'STANDBY (HELIPAD)',
+          takeoff: 'ĐANG CẤT CÁNH',
+          patrol: 'BAY TUẦN TRA',
+          hover: 'ĐỨNG YÊN',
+          land: 'ĐANG HẠ CÁNH',
+          aspor: 'SB3: ASPOR (ĐỀ XUẤT)',
+          spor: 'SB3: SPOR (BASELINE)',
+          ppo: 'SB3: PPO CHUẨN',
+          ddpg: 'SB3: DDPG',
+          fp: 'FIXED-POSITION (FP)',
+          manual: 'BAY ĐIỂM CHỌN'
+        };
+        document.getElementById('kpi-mode').textContent = labels[rawMode] || rawMode.toUpperCase();
+        ['takeoff', 'patrol', 'hover', 'land', 'aspor', 'spor', 'ppo', 'ddpg', 'fp'].forEach(m => {
+          const b = document.getElementById('btn-' + m);
+          if (b) b.classList.toggle('active', m === rawMode);
+        });
+
+        if (data.ppo && data.ppo.uavs && data.ppo.uavs.uav_1) {
+          const pu = data.ppo.uavs.uav_1;
+          document.getElementById('kpi-batt').textContent =
+            `Công suất Zeng: ${pu.power_w.toFixed(1)} W · Pin: ${pu.battery_pct.toFixed(1)} %`;
+        }
+
+        uavTrail.push([uav.x, uav.y]);
+        if (uavTrail.length > 85) uavTrail.shift();
+
+        const users = data.users || [];
+        document.getElementById('userTableBody').innerHTML = users.map(u => {
+          let stBadge = '<span class="tag tag-idle">RẢNH</span>';
+          if (u.demand === 1) {
+            stBadge = u.served === 1
+              ? '<span class="tag tag-ok">ĐANG PHỤC VỤ</span>'
+              : '<span class="tag tag-wait">CHỜ / NGOÀI VÙNG</span>';
+          }
+          return `<tr>
+            <td><b>${u.id}</b></td>
+            <td>${u.role || ''}</td>
+            <td>(${u.x.toFixed(0)}, ${u.y.toFixed(0)})</td>
+            <td>${u.demand === 1 ? '<b style="color:#f87171;">ρ = 1</b>' : '<span style="color:#94a3b8;">ρ = 0</span>'}</td>
+            <td>${u.horiz_dist_m.toFixed(0)} m</td>
+            <td>${u.snr_db.toFixed(1)} dB</td>
+            <td style="color:#38bdf8;font-weight:600;">${u.bw_mhz.toFixed(2)} MHz</td>
+            <td style="color:#4ade80;font-weight:700;">${u.rate_mbps.toFixed(2)} Mbps</td>
+            <td>${stBadge}</td>
+          </tr>`;
+        }).join('');
+
+        document.getElementById('packetLogs').innerHTML = (data.recent_logs || []).map(lg => {
+          const b = lg.status === 'SERVED'
+            ? '<span class="tag tag-ok">SERVED</span>'
+            : '<span class="tag tag-wait">OUTAGE</span>';
+          return `<div class="log-line">[${lg.time}] <b>${lg.user_id}</b> (${lg.role}) | Dist=${lg.dist_m}m | SNR=${lg.snr_db}dB | BW=${lg.bw_mhz}MHz | Rate=<b>${lg.rate_mbps}Mbps</b> ${b}</div>`;
+        }).join('');
+      } catch (e) {}
+    }
+
+    loadBenchmarks();
+    setInterval(loadBenchmarks, 10000);
+    setInterval(pollTelemetry, 200);
+    requestAnimationFrame(drawMap);
+  </script>
+</body>
+</html>

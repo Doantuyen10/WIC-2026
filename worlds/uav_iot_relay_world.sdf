@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <world name="uav_iot_relay_world">
+    <physics name="4ms" type="ignored">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <scene>
+      <sky>
+        <clouds>
+          <speed>8</speed>
+        </clouds>
+      </sky>
+      <ambient>0.58 0.60 0.64 1</ambient>
+      <background>0.48 0.68 0.88 1</background>
+      <shadows>true</shadows>
+      <grid>false</grid>
+    </scene>
+
+    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.56 0.58 0.62</ambient_light>
+        <background_color>0.48 0.68 0.88</background_color>
+        <camera_pose>-22 -142 78 0 0.50 1.48</camera_pose>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu"/>
+      <plugin filename="GzSceneManager" name="Scene Manager"/>
+      <plugin filename="InteractiveViewControl" name="Interactive view control"/>
+      <plugin filename="CameraTracking" name="Camera Tracking"/>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="width">150</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+    </gui>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 90 0 0 0</pose>
+      <diffuse>0.96 0.93 0.88 1</diffuse>
+      <specular>0.35 0.35 0.35 1</specular>
+      <direction>-0.38 0.32 -0.86</direction>
+    </light>
+
+    <light type="directional" name="sky_fill">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 70 0 0 0</pose>
+      <diffuse>0.30 0.36 0.45 1</diffuse>
+      <specular>0.05 0.05 0.05 1</specular>
+      <direction>0.35 -0.30 -0.88</direction>
+    </light>
+
+    <!-- ======================== POST-DISASTER EMERGENCY URBAN MAP (200m x 200m <-> 2000m x 2000m) ======================== -->
+    <include>
+      <uri>model://realistic_valley</uri>
+      <name>realistic_valley</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- ======================== EMERGENCY COMMAND POST ======================== -->
+    <include>
+      <uri>model://ground_base_station</uri>
+      <name>base_station</name>
+      <pose>-76 -76 0 0 0 0.7854</pose>
+    </include>
+
+    <!-- ======================== 80 DYNAMIC 3D MOBILE USERS (RED=DEMAND, PURPLE=IDLE, SYNCED LIVE VIA POSE_V) ======================== -->
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_01</name><pose>-59.08 25.74 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_01</name><pose>-59.08 25.74 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_02</name><pose>-6.02 -23.83 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_02</name><pose>-6.02 -23.83 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_03</name><pose>-26.7 53.46 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_03</name><pose>-26.7 53.46 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_04</name><pose>74.55 -59.37 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_04</name><pose>74.55 -59.37 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_05</name><pose>28.11 -37.11 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_05</name><pose>28.11 -37.11 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_06</name><pose>85.92 77.25 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_06</name><pose>85.92 77.25 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_07</name><pose>25.0 46.5 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_07</name><pose>25.0 46.5 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_08</name><pose>2.79 59.96 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_08</name><pose>2.79 59.96 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_09</name><pose>-9.5 -29.66 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_09</name><pose>-9.5 -29.66 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_10</name><pose>-40.87 -50.35 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_10</name><pose>-40.87 -50.35 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_11</name><pose>4.75 -12.71 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_11</name><pose>4.75 -12.71 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_12</name><pose>30.03 -89.64 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_12</name><pose>30.03 -89.64 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_13</name><pose>-9.62 -24.81 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_13</name><pose>-9.62 -24.81 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_14</name><pose>-56.05 17.46 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_14</name><pose>-56.05 17.46 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_15</name><pose>-11.9 -36.8 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_15</name><pose>-11.9 -36.8 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_16</name><pose>-53.47 68.93 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_16</name><pose>-53.47 68.93 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_17</name><pose>54.73 19.63 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_17</name><pose>54.73 19.63 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_18</name><pose>-28.5 82.21 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_18</name><pose>-28.5 82.21 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_19</name><pose>11.66 -12.37 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_19</name><pose>11.66 -12.37 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_20</name><pose>73.68 -33.24 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_20</name><pose>73.68 -33.24 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_21</name><pose>36.06 -34.26 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_21</name><pose>36.06 -34.26 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_22</name><pose>-43.87 36.95 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_22</name><pose>-43.87 36.95 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_23</name><pose>-50.07 -1.27 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_23</name><pose>-50.07 -1.27 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_24</name><pose>14.73 -57.24 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_24</name><pose>14.73 -57.24 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_25</name><pose>42.55 8.92 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_25</name><pose>42.55 8.92 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_26</name><pose>22.36 -23.53 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_26</name><pose>22.36 -23.53 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_27</name><pose>-14.68 -0.95 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_27</name><pose>-14.68 -0.95 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_28</name><pose>-5.53 32.32 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_28</name><pose>-5.53 32.32 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_29</name><pose>14.2 -15.41 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_29</name><pose>14.2 -15.41 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_30</name><pose>-91.67 54.1 0.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_30</name><pose>-91.67 54.1 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_31</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_31</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_32</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_32</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_33</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_33</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_34</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_34</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_35</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_35</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_36</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_36</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_37</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_37</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_38</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_38</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_39</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_39</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_40</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_40</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_41</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_41</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_42</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_42</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_43</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_43</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_44</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_44</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_45</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_45</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_46</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_46</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_47</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_47</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_48</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_48</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_49</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_49</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_50</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_50</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_51</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_51</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_52</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_52</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_53</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_53</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_54</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_54</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_55</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_55</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_56</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_56</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_57</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_57</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_58</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_58</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_59</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_59</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_60</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_60</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_61</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_61</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_62</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_62</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_63</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_63</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_64</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_64</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_65</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_65</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_66</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_66</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_67</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_67</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_68</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_68</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_69</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_69</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_70</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_70</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_71</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_71</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_72</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_72</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_73</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_73</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_74</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_74</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_75</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_75</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_76</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_76</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_77</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_77</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_78</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_78</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_79</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_79</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_demand</uri><name>user_dem_80</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+    <include><uri>model://emergency_user_idle</uri><name>user_idle_80</name><pose>-95.0 -95.0 -15.0 0 0 0</pose></include>
+
+    <!-- ======================== SINGLE AERIAL BASE STATION UAV (x500_base, matching Baseline 1-UAV) ======================== -->
+    <include>
+      <uri>model://x500_base</uri>
+      <name>uav_1</name>
+      <pose>-65.0 -65.0 0.34 0 0 0.7854</pose>
+
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>uav_1</robotNamespace>
+        <jointName>rotor_0_joint</jointName>
+        <linkName>rotor_0</linkName>
+        <turningDirection>ccw</turningDirection>
+        <timeConstantUp>0.0125</timeConstantUp>
+        <timeConstantDown>0.025</timeConstantDown>
+        <maxRotVelocity>1000.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.016</momentConstant>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+        <actuator_number>0</actuator_number>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <motorSpeedPubTopic>motor_speed/0</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>uav_1</robotNamespace>
+        <jointName>rotor_1_joint</jointName>
+        <linkName>rotor_1</linkName>
+        <turningDirection>ccw</turningDirection>
+        <timeConstantUp>0.0125</timeConstantUp>
+        <timeConstantDown>0.025</timeConstantDown>
+        <maxRotVelocity>1000.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.016</momentConstant>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+        <actuator_number>1</actuator_number>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <motorSpeedPubTopic>motor_speed/1</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>uav_1</robotNamespace>
+        <jointName>rotor_2_joint</jointName>
+        <linkName>rotor_2</linkName>
+        <turningDirection>cw</turningDirection>
+        <timeConstantUp>0.0125</timeConstantUp>
+        <timeConstantDown>0.025</timeConstantDown>
+        <maxRotVelocity>1000.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.016</momentConstant>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+        <actuator_number>2</actuator_number>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <motorSpeedPubTopic>motor_speed/2</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+        <robotNamespace>uav_1</robotNamespace>
+        <jointName>rotor_3_joint</jointName>
+        <linkName>rotor_3</linkName>
+        <turningDirection>cw</turningDirection>
+        <timeConstantUp>0.0125</timeConstantUp>
+        <timeConstantDown>0.025</timeConstantDown>
+        <maxRotVelocity>1000.0</maxRotVelocity>
+        <motorConstant>8.54858e-06</motorConstant>
+        <momentConstant>0.016</momentConstant>
+        <commandSubTopic>gazebo/command/motor_speed</commandSubTopic>
+        <actuator_number>3</actuator_number>
+        <rotorDragCoefficient>8.06428e-05</rotorDragCoefficient>
+        <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+        <motorSpeedPubTopic>motor_speed/3</motorSpeedPubTopic>
+        <rotorVelocitySlowdownSim>10</rotorVelocitySlowdownSim>
+        <motorType>velocity</motorType>
+      </plugin>
+      <plugin filename="gz-sim-multicopter-control-system" name="gz::sim::systems::MulticopterVelocityControl">
+        <robotNamespace>uav_1</robotNamespace>
+        <commandSubTopic>gazebo/command/twist</commandSubTopic>
+        <enableSubTopic>enable</enableSubTopic>
+        <comLinkName>base_link</comLinkName>
+        <velocityGain>4.5 4.5 4.5</velocityGain>
+        <attitudeGain>3.0 3.0 0.25</attitudeGain>
+        <angularRateGain>0.5 0.5 0.2</angularRateGain>
+        <maximumLinearAcceleration>4.5 4.5 3.5</maximumLinearAcceleration>
+        <rotorConfiguration>
+          <rotor>
+            <jointName>rotor_0_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>1</direction>
+          </rotor>
+          <rotor>
+            <jointName>rotor_1_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>1</direction>
+          </rotor>
+          <rotor>
+            <jointName>rotor_2_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+          <rotor>
+            <jointName>rotor_3_joint</jointName>
+            <forceConstant>8.54858e-06</forceConstant>
+            <momentConstant>0.016</momentConstant>
+            <direction>-1</direction>
+          </rotor>
+        </rotorConfiguration>
+      </plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <dimensions>3</dimensions>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </include>
+
+  </world>
+</sdf>

@@ -1,0 +1,441 @@
+{
+  "heldout_30ep_j30_pi05": {
+    "aspor": {
+      "mean_step_reward": 0.7729,
+      "episode_return": 77.286,
+      "norm_dtr": 0.9274,
+      "sum_rate_mbps": 83.415,
+      "service_ratio": 0.7311,
+      "avg_service_dist_m": 724.09,
+      "ee_mbit_per_j": 0.569
+    },
+    "spor": {
+      "mean_step_reward": 0.6873,
+      "episode_return": 68.734,
+      "norm_dtr": 0.8204,
+      "sum_rate_mbps": 73.61,
+      "service_ratio": 0.6369,
+      "avg_service_dist_m": 764.66,
+      "ee_mbit_per_j": 0.4992
+    },
+    "ppo": {
+      "mean_step_reward": 0.5853,
+      "episode_return": 58.531,
+      "norm_dtr": 0.824,
+      "sum_rate_mbps": 73.961,
+      "service_ratio": 0.393,
+      "avg_service_dist_m": 811.93,
+      "ee_mbit_per_j": 0.5203
+    },
+    "ddpg": {
+      "mean_step_reward": 0.4715,
+      "episode_return": 47.146,
+      "norm_dtr": 0.7905,
+      "sum_rate_mbps": 71.456,
+      "service_ratio": 0.2266,
+      "avg_service_dist_m": 1083.02,
+      "ee_mbit_per_j": 0.5211
+    },
+    "fp": {
+      "mean_step_reward": 0.3067,
+      "episode_return": 30.669,
+      "norm_dtr": 0.219,
+      "sum_rate_mbps": 19.649,
+      "service_ratio": 0.3824,
+      "avg_service_dist_m": 1071.01,
+      "ee_mbit_per_j": 0.1166
+    }
+  },
+  "aspor_improvements": {
+    "vs_spor": {
+      "rate_gain_pct": 13.32,
+      "service_ratio_gain_pct": 14.79,
+      "dist_reduction_pct": 5.31
+    },
+    "vs_ppo": {
+      "rate_gain_pct": 12.78,
+      "service_ratio_gain_pct": 86.03,
+      "dist_reduction_pct": 10.82
+    }
+  },
+  "scalability_by_user_count": {
+    "20": {
+      "aspor": {
+        "mean_step_reward": 0.7468,
+        "episode_return": 74.678,
+        "norm_dtr": 0.8867,
+        "sum_rate_mbps": 79.731,
+        "service_ratio": 0.708,
+        "avg_service_dist_m": 728.84,
+        "ee_mbit_per_j": 0.5365
+      },
+      "spor": {
+        "mean_step_reward": 0.7025,
+        "episode_return": 70.249,
+        "norm_dtr": 0.8205,
+        "sum_rate_mbps": 73.617,
+        "service_ratio": 0.6691,
+        "avg_service_dist_m": 746.92,
+        "ee_mbit_per_j": 0.4968
+      },
+      "ppo": {
+        "mean_step_reward": 0.5276,
+        "episode_return": 52.758,
+        "norm_dtr": 0.801,
+        "sum_rate_mbps": 71.984,
+        "service_ratio": 0.2976,
+        "avg_service_dist_m": 894.76,
+        "ee_mbit_per_j": 0.4827
+      },
+      "ddpg": {
+        "mean_step_reward": 0.5096,
+        "episode_return": 50.958,
+        "norm_dtr": 0.7544,
+        "sum_rate_mbps": 67.865,
+        "service_ratio": 0.3169,
+        "avg_service_dist_m": 951.34,
+        "ee_mbit_per_j": 0.5079
+      },
+      "fp": {
+        "mean_step_reward": 0.2819,
+        "episode_return": 28.189,
+        "norm_dtr": 0.1928,
+        "sum_rate_mbps": 17.297,
+        "service_ratio": 0.3563,
+        "avg_service_dist_m": 1101.94,
+        "ee_mbit_per_j": 0.1027
+      }
+    },
+    "40": {
+      "aspor": {
+        "mean_step_reward": 0.7444,
+        "episode_return": 74.436,
+        "norm_dtr": 0.9424,
+        "sum_rate_mbps": 84.713,
+        "service_ratio": 0.6594,
+        "avg_service_dist_m": 771.12,
+        "ee_mbit_per_j": 0.6037
+      },
+      "spor": {
+        "mean_step_reward": 0.6849,
+        "episode_return": 68.493,
+        "norm_dtr": 0.8273,
+        "sum_rate_mbps": 74.223,
+        "service_ratio": 0.6281,
+        "avg_service_dist_m": 777.63,
+        "ee_mbit_per_j": 0.5079
+      },
+      "ppo": {
+        "mean_step_reward": 0.5571,
+        "episode_return": 55.711,
+        "norm_dtr": 0.7867,
+        "sum_rate_mbps": 70.584,
+        "service_ratio": 0.3678,
+        "avg_service_dist_m": 837.23,
+        "ee_mbit_per_j": 0.4981
+      },
+      "ddpg": {
+        "mean_step_reward": 0.5152,
+        "episode_return": 51.524,
+        "norm_dtr": 0.8193,
+        "sum_rate_mbps": 73.663,
+        "service_ratio": 0.2753,
+        "avg_service_dist_m": 980.91,
+        "ee_mbit_per_j": 0.54
+      },
+      "fp": {
+        "mean_step_reward": 0.2797,
+        "episode_return": 27.971,
+        "norm_dtr": 0.1981,
+        "sum_rate_mbps": 17.777,
+        "service_ratio": 0.3496,
+        "avg_service_dist_m": 1114.9,
+        "ee_mbit_per_j": 0.1055
+      }
+    },
+    "60": {
+      "aspor": {
+        "mean_step_reward": 0.7225,
+        "episode_return": 72.252,
+        "norm_dtr": 0.9442,
+        "sum_rate_mbps": 84.714,
+        "service_ratio": 0.6168,
+        "avg_service_dist_m": 815.0,
+        "ee_mbit_per_j": 0.6015
+      },
+      "spor": {
+        "mean_step_reward": 0.6759,
+        "episode_return": 67.587,
+        "norm_dtr": 0.8193,
+        "sum_rate_mbps": 73.511,
+        "service_ratio": 0.6113,
+        "avg_service_dist_m": 771.02,
+        "ee_mbit_per_j": 0.514
+      },
+      "ppo": {
+        "mean_step_reward": 0.5636,
+        "episode_return": 56.364,
+        "norm_dtr": 0.8008,
+        "sum_rate_mbps": 71.85,
+        "service_ratio": 0.3679,
+        "avg_service_dist_m": 830.64,
+        "ee_mbit_per_j": 0.4977
+      },
+      "ddpg": {
+        "mean_step_reward": 0.5512,
+        "episode_return": 55.117,
+        "norm_dtr": 0.811,
+        "sum_rate_mbps": 72.761,
+        "service_ratio": 0.3294,
+        "avg_service_dist_m": 839.68,
+        "ee_mbit_per_j": 0.5359
+      },
+      "fp": {
+        "mean_step_reward": 0.3043,
+        "episode_return": 30.427,
+        "norm_dtr": 0.2119,
+        "sum_rate_mbps": 19.014,
+        "service_ratio": 0.3847,
+        "avg_service_dist_m": 1075.15,
+        "ee_mbit_per_j": 0.1129
+      }
+    },
+    "80": {
+      "aspor": {
+        "mean_step_reward": 0.6936,
+        "episode_return": 69.358,
+        "norm_dtr": 1.0004,
+        "sum_rate_mbps": 89.783,
+        "service_ratio": 0.5111,
+        "avg_service_dist_m": 888.25,
+        "ee_mbit_per_j": 0.6336
+      },
+      "spor": {
+        "mean_step_reward": 0.651,
+        "episode_return": 65.1,
+        "norm_dtr": 0.8681,
+        "sum_rate_mbps": 77.885,
+        "service_ratio": 0.5056,
+        "avg_service_dist_m": 787.9,
+        "ee_mbit_per_j": 0.5467
+      },
+      "ppo": {
+        "mean_step_reward": 0.5502,
+        "episode_return": 55.02,
+        "norm_dtr": 0.8244,
+        "sum_rate_mbps": 73.965,
+        "service_ratio": 0.3137,
+        "avg_service_dist_m": 840.23,
+        "ee_mbit_per_j": 0.5049
+      },
+      "ddpg": {
+        "mean_step_reward": 0.5558,
+        "episode_return": 55.576,
+        "norm_dtr": 0.857,
+        "sum_rate_mbps": 76.888,
+        "service_ratio": 0.2884,
+        "avg_service_dist_m": 819.01,
+        "ee_mbit_per_j": 0.5644
+      },
+      "fp": {
+        "mean_step_reward": 0.2934,
+        "episode_return": 29.338,
+        "norm_dtr": 0.2082,
+        "sum_rate_mbps": 18.682,
+        "service_ratio": 0.3646,
+        "avg_service_dist_m": 1085.86,
+        "ee_mbit_per_j": 0.1109
+      }
+    }
+  },
+  "robustness_by_demand_prob": {
+    "0.2": {
+      "aspor": {
+        "mean_step_reward": 0.7901,
+        "episode_return": 79.006,
+        "norm_dtr": 0.9863,
+        "sum_rate_mbps": 89.283,
+        "service_ratio": 0.7108,
+        "avg_service_dist_m": 710.14,
+        "ee_mbit_per_j": 0.5847
+      },
+      "spor": {
+        "mean_step_reward": 0.6916,
+        "episode_return": 69.161,
+        "norm_dtr": 0.8303,
+        "sum_rate_mbps": 74.54,
+        "service_ratio": 0.6379,
+        "avg_service_dist_m": 765.25,
+        "ee_mbit_per_j": 0.5138
+      },
+      "ppo": {
+        "mean_step_reward": 0.5981,
+        "episode_return": 59.807,
+        "norm_dtr": 0.8422,
+        "sum_rate_mbps": 75.704,
+        "service_ratio": 0.4016,
+        "avg_service_dist_m": 795.53,
+        "ee_mbit_per_j": 0.5325
+      },
+      "ddpg": {
+        "mean_step_reward": 0.4729,
+        "episode_return": 47.288,
+        "norm_dtr": 0.7534,
+        "sum_rate_mbps": 68.365,
+        "service_ratio": 0.251,
+        "avg_service_dist_m": 1030.75,
+        "ee_mbit_per_j": 0.5223
+      },
+      "fp": {
+        "mean_step_reward": 0.3214,
+        "episode_return": 32.14,
+        "norm_dtr": 0.1678,
+        "sum_rate_mbps": 15.053,
+        "service_ratio": 0.4532,
+        "avg_service_dist_m": 1015.99,
+        "ee_mbit_per_j": 0.0893
+      }
+    },
+    "0.4": {
+      "aspor": {
+        "mean_step_reward": 0.7769,
+        "episode_return": 77.686,
+        "norm_dtr": 0.9247,
+        "sum_rate_mbps": 83.118,
+        "service_ratio": 0.7406,
+        "avg_service_dist_m": 713.98,
+        "ee_mbit_per_j": 0.5655
+      },
+      "spor": {
+        "mean_step_reward": 0.6989,
+        "episode_return": 69.891,
+        "norm_dtr": 0.8193,
+        "sum_rate_mbps": 73.507,
+        "service_ratio": 0.664,
+        "avg_service_dist_m": 755.11,
+        "ee_mbit_per_j": 0.4991
+      },
+      "ppo": {
+        "mean_step_reward": 0.5841,
+        "episode_return": 58.408,
+        "norm_dtr": 0.8147,
+        "sum_rate_mbps": 73.129,
+        "service_ratio": 0.3983,
+        "avg_service_dist_m": 809.05,
+        "ee_mbit_per_j": 0.516
+      },
+      "ddpg": {
+        "mean_step_reward": 0.4817,
+        "episode_return": 48.166,
+        "norm_dtr": 0.7515,
+        "sum_rate_mbps": 67.51,
+        "service_ratio": 0.2688,
+        "avg_service_dist_m": 1011.77,
+        "ee_mbit_per_j": 0.5021
+      },
+      "fp": {
+        "mean_step_reward": 0.3101,
+        "episode_return": 31.014,
+        "norm_dtr": 0.2061,
+        "sum_rate_mbps": 18.488,
+        "service_ratio": 0.3975,
+        "avg_service_dist_m": 1050.24,
+        "ee_mbit_per_j": 0.1097
+      }
+    },
+    "0.6": {
+      "aspor": {
+        "mean_step_reward": 0.7795,
+        "episode_return": 77.951,
+        "norm_dtr": 0.9408,
+        "sum_rate_mbps": 84.465,
+        "service_ratio": 0.7324,
+        "avg_service_dist_m": 718.02,
+        "ee_mbit_per_j": 0.5862
+      },
+      "spor": {
+        "mean_step_reward": 0.6931,
+        "episode_return": 69.31,
+        "norm_dtr": 0.8203,
+        "sum_rate_mbps": 73.602,
+        "service_ratio": 0.6504,
+        "avg_service_dist_m": 761.69,
+        "ee_mbit_per_j": 0.4981
+      },
+      "ppo": {
+        "mean_step_reward": 0.5872,
+        "episode_return": 58.725,
+        "norm_dtr": 0.8231,
+        "sum_rate_mbps": 73.859,
+        "service_ratio": 0.3968,
+        "avg_service_dist_m": 805.6,
+        "ee_mbit_per_j": 0.5185
+      },
+      "ddpg": {
+        "mean_step_reward": 0.4839,
+        "episode_return": 48.392,
+        "norm_dtr": 0.7813,
+        "sum_rate_mbps": 70.14,
+        "service_ratio": 0.2509,
+        "avg_service_dist_m": 1031.57,
+        "ee_mbit_per_j": 0.5219
+      },
+      "fp": {
+        "mean_step_reward": 0.3222,
+        "episode_return": 32.22,
+        "norm_dtr": 0.2357,
+        "sum_rate_mbps": 21.149,
+        "service_ratio": 0.3995,
+        "avg_service_dist_m": 1055.08,
+        "ee_mbit_per_j": 0.1255
+      }
+    },
+    "0.8": {
+      "aspor": {
+        "mean_step_reward": 0.7744,
+        "episode_return": 77.442,
+        "norm_dtr": 0.946,
+        "sum_rate_mbps": 85.208,
+        "service_ratio": 0.7206,
+        "avg_service_dist_m": 737.81,
+        "ee_mbit_per_j": 0.5846
+      },
+      "spor": {
+        "mean_step_reward": 0.6747,
+        "episode_return": 67.473,
+        "norm_dtr": 0.8048,
+        "sum_rate_mbps": 72.21,
+        "service_ratio": 0.6272,
+        "avg_service_dist_m": 784.79,
+        "ee_mbit_per_j": 0.487
+      },
+      "ppo": {
+        "mean_step_reward": 0.558,
+        "episode_return": 55.805,
+        "norm_dtr": 0.7913,
+        "sum_rate_mbps": 71.007,
+        "service_ratio": 0.3636,
+        "avg_service_dist_m": 831.3,
+        "ee_mbit_per_j": 0.4909
+      },
+      "ddpg": {
+        "mean_step_reward": 0.4881,
+        "episode_return": 48.815,
+        "norm_dtr": 0.7938,
+        "sum_rate_mbps": 71.314,
+        "service_ratio": 0.2478,
+        "avg_service_dist_m": 1028.11,
+        "ee_mbit_per_j": 0.5292
+      },
+      "fp": {
+        "mean_step_reward": 0.3019,
+        "episode_return": 30.187,
+        "norm_dtr": 0.2335,
+        "sum_rate_mbps": 20.946,
+        "service_ratio": 0.3657,
+        "avg_service_dist_m": 1102.33,
+        "ee_mbit_per_j": 0.1243
+      }
+    }
+  }
+}

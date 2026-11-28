@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""
+ROS 2 <-> NS-3 Closed-Loop Emergency OFDMA Co-Simulation Bridge (`ns3_co_sim_bridge`)
+Synchronizes Gazebo 3D UAV pose, 30 Maxwell-Boltzmann mobile users, Poisson service demands,
+and SB3 OFDMA bandwidth/association decisions with C++ NS-3 (`uav_iot_ns3_server`) over UDP 9999.
+"""
+
+import json
+import socket
+import time
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String, ColorRGBA
+from geometry_msgs.msg import Point
+from visualization_msgs.msg import Marker, MarkerArray
+
+
+DRL_MODES = ("aspor", "spor", "ppo", "ddpg", "fp")
+
+
+class NS3CoSimBridge(Node):
+    def __init__(self):
+        super().__init__("ns3_co_sim_bridge")
+
+        self.declare_parameter("ns3_host", "127.0.0.1")
+        self.declare_parameter("ns3_port", 9999)
+        self.ns3_host = self.get_parameter("ns3_host").value
+        self.ns3_port = int(self.get_parameter("ns3_port").value)
+
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.sock.settimeout(0.15)
+
+        self.uav_pose = {
+            "x": -65.0,
+            "y": -65.0,
+            "z": 0.34,
+            "wx": 350.0,
+            "wy": 350.0,
+            "wh": 75.0,
+            "motors_enabled": False,
+        }
+        self.flight_mode = "standby"
+        self.latest_users = []
+        self.demand_prob = 0.5
+        self.mobility_enabled = True
+        self.latest_alloc = None
+
+        self.total_demands_seen = 0
+        self.total_demands_served = 0
+        self.recent_logs = []
+
+        self.fleet_sub = self.create_subscription(
+            String, "/uav_fleet/state", self.on_fleet_state, 10
+        )
+        self.iot_sub = self.create_subscription(
+            String, "/iot/telemetry", self.on_iot_telemetry, 10
+        )
+        self.alloc_sub = self.create_subscription(
+            String, "/uav_fleet/resource_alloc", self.on_resource_alloc, 10
+        )
+
+        self.net_state_pub = self.create_publisher(String, "/ns3/network_state", 10)
+        self.bs_rx_pub = self.create_publisher(String, "/ground_station/relayed_packets", 10)
+        self.marker_pub = self.create_publisher(MarkerArray, "/rviz/network_markers", 10)
+
+        self.timer = self.create_timer(0.15, self.step_ns3)  # ~6.7 Hz
+        self.get_logger().info(
+            f"NS-3 Emergency OFDMA Co-Sim Bridge connected to {self.ns3_host}:{self.ns3_port}"
+        )
+
+    def on_fleet_state(self, msg: String):
+        try:
+            data = json.loads(msg.data)
+            self.flight_mode = data.get("mode", self.flight_mode)
+            u1 = data.get("uavs", {}).get("uav_1")
+            if u1:
+                self.uav_pose.update(u1)
+        except Exception:
+            pass
+
+    def on_iot_telemetry(self, msg: String):
+        try:
+            data = json.loads(msg.data)
+            self.latest_users = data.get("users", self.latest_users)
+            self.demand_prob = float(data.get("demand_prob", self.demand_prob))
+            self.mobility_enabled = bool(data.get("mobility_enabled", self.mobility_enabled))
+        except Exception:
+            pass
+
+    def on_resource_alloc(self, msg: String):
+        try:
+            self.latest_alloc = json.loads(msg.data)
+        except Exception:
+            pass
+
+    def step_ns3(self):
+        if not self.latest_users:
+            return
+
+        wx = float(self.uav_pose.get("wx", (self.uav_pose["x"] + 100.0) * 10.0))
+        wy = float(self.uav_pose.get("wy", (self.uav_pose["y"] + 100.0) * 10.0))
+        wh = float(self.uav_pose.get("wh", max(5.0, self.uav_pose["z"] * 5.0)))
+
+        flat_xy = []
+        demands = []
+        role_map = {}
+        for u in self.latest_users:
+            flat_xy.extend([float(u["x"]), float(u["y"])])
+            demands.append(int(u["demand"]))
+            role_map[u["id"]] = u.get("role", "Emergency User")
+
+        n_u = len(self.latest_users)
+        req_payload = {
+            "uav": [round(wx, 2), round(wy, 2), round(wh, 2)],
+            "users": [round(v, 2) for v in flat_xy],
+            "demands": demands,
+        }
+
+        if (
+            self.flight_mode in DRL_MODES
+            and self.latest_alloc
+            and len(self.latest_alloc.get("assoc", [])) == n_u
+        ):
+            req_payload["assoc"] = self.latest_alloc["assoc"]
+            req_payload["bw"] = self.latest_alloc["bw"]
+
+        try:
+            raw_req = json.dumps(req_payload).encode("utf-8")
+            self.sock.sendto(raw_req, (self.ns3_host, self.ns3_port))
+            raw_res, _ = self.sock.recvfrom(65535)
+            ns3_res = json.loads(raw_res.decode("utf-8"))
+        except Exception as exc:
+            self.get_logger().warning(
+                f"Waiting for NS-3 server on {self.ns3_host}:{self.ns3_port}: {exc}",
+                throttle_duration_sec=5.0,
+            )
+            return
+
+        users_res = ns3_res.get("users", [])
+        for idx, u in enumerate(users_res):
+            u["role"] = role_map.get(u["id"], "Emergency User")
+            if u.get("demand") == 1:
+                self.total_demands_seen += 1
+                if u.get("served") == 1:
+                    self.total_demands_served += 1
+
+            if ns3_res.get("step", 0) % 5 == 0 and u.get("demand") == 1 and idx % 5 == 0:
+                status = "SERVED" if u.get("served") == 1 else "UNSERVED"
+                entry = {
+                    "time": time.strftime("%H:%M:%S"),
+                    "user_id": u["id"],
+                    "role": u["role"],
+                    "snr_db": round(float(u["snr_db"]), 1),
+                    "bw_mhz": round(float(u["bw_mhz"]), 2),
+                    "rate_mbps": round(float(u["rate_mbps"]), 2),
+                    "dist_m": round(float(u["horiz_dist_m"]), 1),
+                    "status": status,
+                }
+                self.recent_logs.insert(0, entry)
+                self.recent_logs = self.recent_logs[:25]
+
+                rx_msg = String()
+                rx_msg.data = json.dumps(entry)
+                self.bs_rx_pub.publish(rx_msg)
+
+        ns3_res["flight_mode"] = self.flight_mode
+        ns3_res["uav_poses"] = {"uav_1": self.uav_pose}
+        ns3_res["scenario"] = {
+            "num_users": n_u,
+            "demand_prob": self.demand_prob,
+            "mobility_enabled": self.mobility_enabled,
+        }
+        ns3_res["counters"] = {
+            "sent": self.total_demands_seen,
+            "relayed": self.total_demands_served,
+            "dropped": self.total_demands_seen - self.total_demands_served,
+        }
+        ns3_res["recent_logs"] = self.recent_logs[:14]
+
+        out_msg = String()
+        out_msg.data = json.dumps(ns3_res)
+        self.net_state_pub.publish(out_msg)
+        self.publish_rviz_markers(ns3_res)
+
+    def publish_rviz_markers(self, ns3_res: dict):
+        ma = MarkerArray()
+        line_marker = Marker()
+        line_marker.header.frame_id = "world"
+        line_marker.ns = "ofdma_links"
+        line_marker.id = 1
+        line_marker.type = Marker.LINE_LIST
+        line_marker.action = Marker.ADD
+        line_marker.scale.x = 0.22
+
+        ux = float(self.uav_pose["x"])
+        uy = float(self.uav_pose["y"])
+        uz = float(self.uav_pose["z"])
+        p_uav = Point(x=ux, y=uy, z=uz)
+
+        for u in ns3_res.get("users", []):
+            if u.get("served") == 1:
+                gx = (float(u["x"]) / 10.0) - 100.0
+                gy = (float(u["y"]) / 10.0) - 100.0
+                p_usr = Point(x=gx, y=gy, z=0.5)
+                line_marker.points.extend([p_uav, p_usr])
+                c = ColorRGBA(r=0.1, g=0.92, b=0.42, a=0.85)
+                line_marker.colors.extend([c, c])
+
+        ma.markers.append(line_marker)
+        self.marker_pub.publish(ma)
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = NS3CoSimBridge()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.sock.close()
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()

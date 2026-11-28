@@ -1,0 +1,6 @@
+[console_scripts]
+iot_network_node = uav_iot_relay.iot_network_node:main
+live_dashboard_node = uav_iot_relay.live_dashboard_node:main
+ns3_co_sim_bridge = uav_iot_relay.ns3_co_sim_bridge:main
+ppo_policy_node = uav_iot_relay.ppo_policy_node:main
+uav_fleet_controller = uav_iot_relay.uav_fleet_controller:main

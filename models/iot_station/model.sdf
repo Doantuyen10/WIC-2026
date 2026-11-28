@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="iot_station">
+    <static>true</static>
+    <link name="station_link">
+      <!-- Concrete Foundation Pad -->
+      <visual name="concrete_pad">
+        <pose>0 0 0.04 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.75</radius>
+            <length>0.08</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.52 0.54 0.56 1</ambient>
+          <diffuse>0.64 0.66 0.68 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Galvanized Steel Mounting Tripod / Pole -->
+      <visual name="main_mast">
+        <pose>0 0 0.85 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.045</radius>
+            <length>1.65</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.65 0.68 0.72 1</ambient>
+          <diffuse>0.78 0.80 0.84 1</diffuse>
+          <specular>0.6 0.6 0.6 1</specular>
+        </material>
+      </visual>
+
+      <!-- Weatherproof NEMA IoT Telemetry Cabinet -->
+      <visual name="sensor_cabinet">
+        <pose>0.12 0 0.58 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.42 0.38 0.52</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.88 0.90 0.92 1</ambient>
+          <diffuse>0.94 0.96 0.98 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+
+      <!-- Green IoT Status Strip on Cabinet -->
+      <visual name="cabinet_stripe">
+        <pose>0.335 0 0.62 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.01 0.34 0.14</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.08 0.72 0.32 1</ambient>
+          <diffuse>0.12 0.86 0.38 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Tilted Photovoltaic Solar Panel with PBR Texture -->
+      <visual name="solar_panel">
+        <pose>-0.18 0 1.28 0 0.45 0</pose>
+        <geometry>
+          <box>
+            <size>0.78 0.62 0.03</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>1 1 1 1</diffuse>
+          <specular>0.7 0.7 0.8 1</specular>
+          <pbr>
+            <metal>
+              <albedo_map>model://iot_station/textures/solar_panel.png</albedo_map>
+              <roughness>0.25</roughness>
+              <metalness>0.4</metalness>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+
+      <!-- Top Weather / Anemometer Crossbar -->
+      <visual name="sensor_crossbar">
+        <pose>0 0 1.62 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.04 0.55 0.03</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.5 0.52 0.55 1</ambient>
+          <diffuse>0.7 0.72 0.75 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- High-Gain Sub-GHz / LoRa Fiberglass Whip Antenna -->
+      <visual name="antenna_mast">
+        <pose>0 0.24 2.02 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.018</radius>
+            <length>0.82</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.88 0.22 0.12 1</ambient>
+          <diffuse>0.96 0.26 0.14 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- Glowing Telemetry Status Beacon -->
+      <visual name="status_led">
+        <pose>0 0.24 2.46 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.065</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.1 0.95 0.4 1</ambient>
+          <diffuse>0.1 1.0 0.45 1</diffuse>
+          <emissive>0.05 0.92 0.35 1</emissive>
+        </material>
+      </visual>
+
+      <collision name="collision">
+        <pose>0 0 0.8 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.8 0.8 1.6</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>
