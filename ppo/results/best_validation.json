@@ -1,45 +1,45 @@
 {
   "aspor": {
     "algo": "aspor",
-    "steps": 135000,
-    "episode": 1350,
-    "elapsed_s": 126.9,
-    "mean_step_reward": 0.7993,
-    "episode_return": 79.926,
-    "norm_dtr": 1.0287,
-    "sum_rate_mbps": 92.987,
-    "service_ratio": 0.697,
-    "avg_service_dist_m": 727.92,
-    "ee_mbit_per_j": 0.6354,
-    "training_seconds": 288.4
+    "steps": 180000,
+    "episode": 1800,
+    "elapsed_s": 166.9,
+    "mean_step_reward": 0.813,
+    "episode_return": 81.303,
+    "norm_dtr": 1.0634,
+    "sum_rate_mbps": 96.995,
+    "service_ratio": 0.696,
+    "avg_service_dist_m": 725.9,
+    "ee_mbit_per_j": 0.6666,
+    "training_seconds": 279.0
   },
   "spor": {
     "algo": "spor",
     "steps": 300000,
     "episode": 3000,
-    "elapsed_s": 109.4,
-    "mean_step_reward": 0.6668,
-    "episode_return": 66.683,
-    "norm_dtr": 0.8108,
-    "sum_rate_mbps": 72.746,
-    "service_ratio": 0.601,
-    "avg_service_dist_m": 783.23,
-    "ee_mbit_per_j": 0.5042,
-    "training_seconds": 110.0
+    "elapsed_s": 81.6,
+    "mean_step_reward": 0.6561,
+    "episode_return": 65.613,
+    "norm_dtr": 0.8117,
+    "sum_rate_mbps": 72.83,
+    "service_ratio": 0.5785,
+    "avg_service_dist_m": 799.88,
+    "ee_mbit_per_j": 0.5101,
+    "training_seconds": 81.9
   },
   "ppo": {
     "algo": "ppo",
     "steps": 300000,
     "episode": 3000,
-    "elapsed_s": 93.1,
-    "mean_step_reward": 0.5707,
-    "episode_return": 57.069,
-    "norm_dtr": 0.8192,
-    "sum_rate_mbps": 73.509,
-    "service_ratio": 0.3652,
-    "avg_service_dist_m": 824.38,
-    "ee_mbit_per_j": 0.512,
-    "training_seconds": 93.5
+    "elapsed_s": 74.9,
+    "mean_step_reward": 0.5827,
+    "episode_return": 58.273,
+    "norm_dtr": 0.817,
+    "sum_rate_mbps": 73.322,
+    "service_ratio": 0.392,
+    "avg_service_dist_m": 806.79,
+    "ee_mbit_per_j": 0.5123,
+    "training_seconds": 75.2
   },
   "ddpg": {
     "algo": "ddpg",
@@ -53,7 +53,7 @@
     "service_ratio": 0.1916,
     "avg_service_dist_m": 1117.22,
     "ee_mbit_per_j": 0.4657,
-    "training_seconds": 420.0
+    "training_seconds": 339.7
   },
   "fp": {
     "mean_step_reward": 0.2917,

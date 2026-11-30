@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT_DIR = Path("/home/doantuyen/uav_relay_ros2_ns3")
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 

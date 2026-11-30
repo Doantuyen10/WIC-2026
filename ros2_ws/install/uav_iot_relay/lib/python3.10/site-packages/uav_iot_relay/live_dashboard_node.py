@@ -9,6 +9,7 @@ scenario parameters (`/emergency/config`: user count J, Poisson P_i, mobility).
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 import threading
 
 import rclpy
@@ -16,7 +17,17 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
-PROJECT_DIR = "/home/doantuyen/uav_relay_ros2_ns3"
+def _detect_project_dir() -> str:
+    env_dir = os.environ.get("PBL3_PROJECT_DIR")
+    if env_dir and os.path.isdir(env_dir):
+        return env_dir
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "web_dashboard").is_dir() and (parent / "ppo").is_dir():
+            return str(parent)
+    return "/home/minh/Documents/PBL3_LTM3/PBL3"
+
+
+PROJECT_DIR = _detect_project_dir()
 DASHBOARD_DIR = os.path.join(PROJECT_DIR, "web_dashboard")
 DASHBOARD_HTML_PATH = os.path.join(DASHBOARD_DIR, "index.html")
 AERIAL_PNG_PATH = os.path.join(DASHBOARD_DIR, "valley_aerial.png")

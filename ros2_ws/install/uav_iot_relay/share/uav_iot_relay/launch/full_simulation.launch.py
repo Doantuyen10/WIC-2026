@@ -5,12 +5,23 @@ ROS 2 Launch file for Single-UAV Assisted Post-Disaster Emergency Communication 
 """
 
 import os
+from pathlib import Path
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironmentVariable
 from launch_ros.actions import Node
 
 
-PROJECT_DIR = "/home/doantuyen/uav_relay_ros2_ns3"
+def _detect_project_dir() -> str:
+    env_dir = os.environ.get("PBL3_PROJECT_DIR")
+    if env_dir and os.path.isdir(env_dir):
+        return env_dir
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "models").is_dir() and (parent / "ns3_sim").is_dir():
+            return str(parent)
+    return "/home/minh/Documents/PBL3_LTM3/PBL3"
+
+
+PROJECT_DIR = _detect_project_dir()
 MODELS_DIR = os.path.join(PROJECT_DIR, "models")
 NS3_BIN = os.path.join(PROJECT_DIR, "ns3_sim", "uav_iot_ns3_server")
 

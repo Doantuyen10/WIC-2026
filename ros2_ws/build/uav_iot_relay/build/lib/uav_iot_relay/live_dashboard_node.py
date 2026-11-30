@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-ROS 2 Node: Live Web Dashboard Server (http://localhost:8080)
-Streams real-time ROS 2 + NS-3 + Gazebo state to the browser, serves the
-high-resolution satellite map texture (/valley_aerial.png), and forwards
-interactive user flight commands (/uav_fleet/command) back to ROS 2.
+ROS 2 Node: Live Emergency Communication Web Dashboard Server (`http://localhost:8080`)
+Streams real-time Gazebo + ROS 2 + NS-3 + SB3 state, benchmark evaluation results,
+and forwards interactive flight/algorithm commands (`/uav_fleet/command`) and
+scenario parameters (`/emergency/config`: user count J, Poisson P_i, mobility).
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+from pathlib import Path
 import threading
 
 import rclpy
@@ -16,9 +17,21 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
-DASHBOARD_DIR = "/home/doantuyen/uav_relay_ros2_ns3/web_dashboard"
+def _detect_project_dir() -> str:
+    env_dir = os.environ.get("PBL3_PROJECT_DIR")
+    if env_dir and os.path.isdir(env_dir):
+        return env_dir
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "web_dashboard").is_dir() and (parent / "ppo").is_dir():
+            return str(parent)
+    return "/home/minh/Documents/PBL3_LTM3/PBL3"
+
+
+PROJECT_DIR = _detect_project_dir()
+DASHBOARD_DIR = os.path.join(PROJECT_DIR, "web_dashboard")
 DASHBOARD_HTML_PATH = os.path.join(DASHBOARD_DIR, "index.html")
 AERIAL_PNG_PATH = os.path.join(DASHBOARD_DIR, "valley_aerial.png")
+EVAL_JSON_PATH = os.path.join(PROJECT_DIR, "ppo", "results", "evaluation.json")
 
 
 class LiveDashboardNode(Node):
@@ -38,11 +51,12 @@ class LiveDashboardNode(Node):
             String, "/ppo/metrics", self.on_ppo_metrics, 10
         )
         self.cmd_pub = self.create_publisher(String, "/uav_fleet/command", 10)
+        self.cfg_pub = self.create_publisher(String, "/emergency/config", 10)
 
         self.http_thread = threading.Thread(target=self.run_http_server, daemon=True)
         self.http_thread.start()
         self.get_logger().info(
-            f"Live Web Dashboard running at http://localhost:{self.port}"
+            f"Live Post-Disaster Emergency Dashboard running at http://localhost:{self.port}"
         )
 
     def on_net_state(self, msg: String):
@@ -61,6 +75,11 @@ class LiveDashboardNode(Node):
         msg = String()
         msg.data = json.dumps(cmd_dict)
         self.cmd_pub.publish(msg)
+
+    def publish_config(self, cfg_dict: dict):
+        msg = String()
+        msg.data = json.dumps(cfg_dict)
+        self.cfg_pub.publish(msg)
 
     def run_http_server(self):
         node_ref = self
@@ -87,12 +106,26 @@ class LiveDashboardNode(Node):
                             content = f.read()
                         self.send_response(200)
                         self.send_header("Content-Type", "image/png")
-                        self.send_header("Cache-Control", "max-age=60")
+                        self.send_header("Cache-Control", "no-cache")
                         self.send_header("Content-Length", str(len(content)))
                         self.end_headers()
                         self.wfile.write(content)
                     except Exception as exc:
                         self.send_error(404, str(exc))
+                elif self.path.startswith("/api/benchmarks"):
+                    try:
+                        if os.path.isfile(EVAL_JSON_PATH):
+                            with open(EVAL_JSON_PATH, "rb") as f:
+                                content = f.read()
+                        else:
+                            content = b"{}"
+                        self.send_response(200)
+                        self.send_header("Content-Type", "application/json")
+                        self.send_header("Content-Length", str(len(content)))
+                        self.end_headers()
+                        self.wfile.write(content)
+                    except Exception as exc:
+                        self.send_error(500, str(exc))
                 elif self.path.startswith("/api/state"):
                     with node_ref.state_lock:
                         raw_state = node_ref.latest_state_json
@@ -116,22 +149,25 @@ class LiveDashboardNode(Node):
                     self.send_error(404, "Not Found")
 
             def do_POST(self):
-                if self.path == "/api/command":
-                    length = int(self.headers.get("Content-Length", "0"))
-                    raw = self.rfile.read(length)
-                    try:
-                        cmd_data = json.loads(raw.decode("utf-8"))
-                        node_ref.publish_command(cmd_data)
-                        resp = b'{"ok":true}'
-                        self.send_response(200)
-                        self.send_header("Content-Type", "application/json")
-                        self.send_header("Content-Length", str(len(resp)))
-                        self.end_headers()
-                        self.wfile.write(resp)
-                    except Exception as exc:
-                        self.send_error(400, str(exc))
-                else:
-                    self.send_error(404, "Not Found")
+                length = int(self.headers.get("Content-Length", "0"))
+                raw = self.rfile.read(length)
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                    if self.path == "/api/command":
+                        node_ref.publish_command(body)
+                    elif self.path == "/api/config":
+                        node_ref.publish_config(body)
+                    else:
+                        self.send_error(404, "Not Found")
+                        return
+                    resp = b'{"ok":true}'
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(resp)))
+                    self.end_headers()
+                    self.wfile.write(resp)
+                except Exception as exc:
+                    self.send_error(400, str(exc))
 
         server = ThreadingHTTPServer(("0.0.0.0", self.port), Handler)
         server.serve_forever()
