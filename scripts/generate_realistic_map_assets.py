@@ -14,7 +14,7 @@ import shutil
 import numpy as np
 from PIL import Image, ImageDraw
 
-PROJECT_DIR = "/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VALLEY_DIR = os.path.join(PROJECT_DIR, "models", "realistic_valley")
 VALLEY_TEX_DIR = os.path.join(VALLEY_DIR, "textures")
 IOT_TEX_DIR = os.path.join(PROJECT_DIR, "models", "iot_station", "textures")

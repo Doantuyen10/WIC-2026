@@ -7,6 +7,7 @@ to `/uav_fleet/resource_alloc`, and DRL/energy telemetry to `/ppo/metrics`.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,7 +15,18 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 
-PROJECT_DIR = Path("/home/doantuyen/uav_relay_ros2_ns3")
+
+def _detect_project_dir() -> Path:
+    env_dir = os.environ.get("PBL3_PROJECT_DIR")
+    if env_dir and Path(env_dir).is_dir():
+        return Path(env_dir)
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "ppo").is_dir() and (parent / "models").is_dir():
+            return parent
+    return Path("/home/minh/Documents/PBL3_LTM3/PBL3")
+
+
+PROJECT_DIR = _detect_project_dir()
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -513,7 +514,13 @@ int main(int argc, char *argv[]) {
               << " dB | Avg Delay = " << avgDelayMs << " ms\n";
       std::cout << termLog.str() << std::flush;
 
-      std::ofstream logFile("/home/doantuyen/uav_relay_ros2_ns3/ns3_live.log",
+      const char *envProjDir = std::getenv("PBL3_PROJECT_DIR");
+#ifdef PBL3_PROJECT_DIR
+      std::string projDir = (envProjDir && envProjDir[0] != '\0') ? envProjDir : PBL3_PROJECT_DIR;
+#else
+      std::string projDir = (envProjDir && envProjDir[0] != '\0') ? envProjDir : ".";
+#endif
+      std::ofstream logFile(projDir + "/ns3_live.log",
                             std::ios::out | std::ios::app);
       if (logFile.is_open()) {
         logFile << termLog.str();

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PBL3_PROJECT_DIR="$PROJECT_DIR"
 export DISPLAY="${DISPLAY:-:0}"
 export GZ_SIM_RESOURCE_PATH="$PROJECT_DIR/models:${GZ_SIM_RESOURCE_PATH:-}"
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
