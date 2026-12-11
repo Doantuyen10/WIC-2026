@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-End-to-End Integration Verification for UAV Emergency OFDMA System:
+End-to-End Integration Verification for UAV 5G NR Emergency System:
   1. Validates XML structure of Gazebo SDF world & 3D post-disaster urban map + PBR textures
-  2. Verifies SHA-256 integrity & loading of all 4 SB3 models (ASPOR, SPOR, PPO, DDPG) in PPOFleetBridge
+  2. Verifies SHA-256 integrity & loading of all 3 SB3 models (SPOR, PPO, DDPG) in PPOFleetBridge
   3. Spawns the compiled C++ NS-3 server (`uav_iot_ns3_server`) on a test UDP port and verifies
-     live closed-loop JSON co-simulation across all 5 algorithms (`aspor`, `spor`, `ppo`, `ddpg`, `fp`).
+     live closed-loop JSON co-simulation across all 4 algorithms (`spor`, `ppo`, `ddpg`, `fp`).
 """
 
 import json
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT_DIR = Path("/home/doantuyen/uav_relay_ros2_ns3")
+PROJECT_DIR = Path("/home/doantuyen/WIC-2026")
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
@@ -41,7 +41,7 @@ def main():
         assert p.is_file() and p.stat().st_size > 1024, f"Missing or empty asset: {p}"
     print("  -> SDF XML & visual/plot assets OK!")
 
-    print("[2/3] Loading PPOFleetBridge & Verifying SHA-256 Contract for ASPOR, SPOR, PPO, DDPG...")
+    print("[2/3] Loading PPOFleetBridge & Verifying SHA-256 Contract for SPOR, PPO, DDPG...")
     bridge = PPOFleetBridge(PROJECT_DIR / "ppo", verify_hashes=True)
     assert bridge.hashes_verified, "SHA-256 verification failed"
     print(f"  -> Loaded models: {list(bridge.models.keys())} (SHA-256 verified!)")
@@ -81,7 +81,7 @@ def main():
         raw0, _ = sock.recvfrom(65535)
         ns3_state = json.loads(raw0.decode("utf-8"))
 
-        for algo in ("aspor", "spor", "ppo", "ddpg", "fp"):
+        for algo in ("spor", "ppo", "ddpg", "fp"):
             bridge.set_algorithm(algo)
             targets, alloc, metrics = bridge.step_closed_loop(uav_poses, iot_telemetry, ns3_state)
             req = {

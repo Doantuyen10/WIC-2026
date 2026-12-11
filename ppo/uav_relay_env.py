@@ -1,20 +1,17 @@
 """
-UAV-Assisted Emergency Communication Network Environment (Gymnasium + NS-3 Twin).
+UAV-Assisted 5G NR Emergency Communication Network Environment (Gymnasium + NS-3 Twin).
 
-Implements the full mathematical model of Chu et al. (Drones 2026, 10, 233):
+Implements the 3D UAV-BS 5G NR A2G OFDMA emergency communication model:
   - 3D Operational Area : 2000 m x 2000 m x 200 m, UAV altitude h in [50, 100] m, v_max = 15 m/s
   - Gazebo 3D Mapping   : 200 m x 200 m ([-100, 100]^2 m, scale 1:10; gz_z = h / 5 in [10, 20] m)
-  - User Mobility       : 2D Maxwell-Boltzmann velocity distribution + boundary reflection (Eqs. 1-3)
+  - User Mobility       : 2D Maxwell-Boltzmann velocity distribution + boundary reflection
   - Service Demand      : Discrete-time Poisson arrival (prob P_i) + Uniform duration U{T_min, T_max}
-  - A2G Channel         : Probabilistic LoS/NLoS (eta=9.61, varsigma=0.16) + Gaussian shadowing (Eqs. 5-10)
-  - OFDMA Resource Alloc: Bandwidth B = 10 MHz, Pt = 0.5 W, noise = -105 dBm, SNR threshold delta = 15 dB
-  - Multi-Objective Rew : r_t = k1 * r_dtr + k2 * r_ser - k3 * r_dis (Eqs. 18-21)
+  - 5G NR A2G Channel   : 3GPP n78 (3.5 GHz) probabilistic LoS/NLoS (eta=9.61, varsigma=0.16) + shadowing
+  - 5G NR OFDMA Alloc   : Bandwidth B = 20 MHz, Pt = 4.0 W (36 dBm), noise = -101 dBm, SNR threshold = 15 dB
+  - Multi-Objective Rew : r_t = k1 * r_dtr + k2 * r_ser - k3 * r_dis
 
-Provides two 100%-compatible Gymnasium environments sharing the exact same underlying
-physical & wireless simulator (`EmergencyWirelessCore`) so comparisons are strictly fair:
-  1. `BaselineEmergencyEnv` : Raw (3 + 3*J)-dim state & (3 + 2*J)-dim hybrid action (used by SPOR, PPO, DDPG)
-  2. `ASPOREmergencyEnv`    : Channel/Geometry per-user token state (7 + 6*J) & conflict-free
-                              channel-guided OFDMA action (3 + J) (used by proposed ASPOR).
+Provides `BaselineEmergencyEnv` (raw (3 + 3*J)-dim state & (3 + 2*J)-dim hybrid action)
+shared by SPOR (primary), PPO, and DDPG on top of `EmergencyWirelessCore`.
 """
 
 import math
@@ -26,7 +23,7 @@ import numpy as np
 
 from ppo.uav_bs_env import propulsion_power
 
-CONTRACT = "uav_emergency_aspor_sb3_v2"
+CONTRACT = "uav_emergency_5g_sb3_v2"
 
 # Wireless Domain Constants (Table 2 of Chu et al., Drones 2026, 10, 233)
 AREA_SIZE_M = 2000.0
@@ -44,17 +41,17 @@ DEFAULT_DEMAND_PROB = 0.5    # P_i = 0.5 (Table 2)
 T_SERVICE_MIN = 2
 T_SERVICE_MAX = 6
 
-# RF & OFDMA Parameters (Table 2 & Eqs. 5-15)
-TX_POWER_W = 0.5
-TX_POWER_DBM = 10.0 * math.log10(TX_POWER_W / 1e-3)   # 26.9897 dBm
-BANDWIDTH_HZ = 10.0e6
-BANDWIDTH_MHZ = 10.0
-NOISE_DBM = -105.0
+# 5G NR Sub-6 GHz (3GPP n78, 3.5 GHz, 20 MHz) RF & OFDMA Parameters
+TX_POWER_W = 4.0
+TX_POWER_DBM = 10.0 * math.log10(TX_POWER_W / 1e-3)   # 36.0206 dBm
+BANDWIDTH_HZ = 20.0e6
+BANDWIDTH_MHZ = 20.0
+NOISE_DBM = -101.0
 SNR_THRESHOLD_DB = 15.0
 ENV_ETA = 9.61
 ENV_VARSIGMA = 0.16
-ALPHA_LOS_DB = 39.44
-ALPHA_NLOS_DB = 58.44
+ALPHA_LOS_DB = 44.32
+ALPHA_NLOS_DB = 63.32
 BETA_LOS = 20.0
 BETA_NLOS = 20.0
 SHADOW_STD_DB = 1.0
@@ -402,58 +399,6 @@ def build_baseline_obs(
     return obs, idx
 
 
-def build_aspor_obs(
-    uav_pos: np.ndarray,
-    user_xy: np.ndarray,
-    demands: np.ndarray,
-    snr_db: np.ndarray,
-    slot_count: int = MODEL_USER_SLOTS,
-) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Construct the (7 + 6*slot_count = 187)-dim Channel & Geometry-Aware observation for ASPOR:
-      - Global UAV & Demand Context (7 dims):
-          [uav_x_norm, uav_y_norm, uav_h_norm, d_centroid_x, d_centroid_y, dem_ratio, cov_dem_ratio]
-      - 30 Per-User Tokens (30 x 6 = 180 dims):
-          [rel_dx, rel_dy, horiz_dist_norm, demand_rho, covered_I, spec_eff_norm]
-    """
-    idx = select_user_slots(uav_pos, user_xy, demands, slot_count)
-    ux = (uav_pos[0] / AREA_SIZE_M) * 2.0 - 1.0
-    uy = (uav_pos[1] / AREA_SIZE_M) * 2.0 - 1.0
-    uh = ((uav_pos[2] - H_MIN_M) / (H_MAX_M - H_MIN_M)) * 2.0 - 1.0
-
-    dem_mask = demands > 0.5
-    cov_mask = snr_db >= SNR_THRESHOLD_DB
-    if np.any(dem_mask):
-        cx = float(np.mean(user_xy[dem_mask, 0]) - uav_pos[0]) / (0.5 * AREA_SIZE_M)
-        cy = float(np.mean(user_xy[dem_mask, 1]) - uav_pos[1]) / (0.5 * AREA_SIZE_M)
-        dem_ratio = float(np.mean(dem_mask))
-        cov_dem_ratio = float(np.sum(dem_mask & cov_mask) / np.sum(dem_mask))
-    else:
-        cx, cy, dem_ratio, cov_dem_ratio = 0.0, 0.0, 0.0, 1.0
-
-    tokens = np.zeros((slot_count, 6), dtype=np.float32)
-    k = len(idx)
-    if k > 0:
-        dx = (user_xy[idx, 0] - uav_pos[0]) / (0.5 * AREA_SIZE_M)
-        dy = (user_xy[idx, 1] - uav_pos[1]) / (0.5 * AREA_SIZE_M)
-        hd = np.hypot(user_xy[idx, 0] - uav_pos[0], user_xy[idx, 1] - uav_pos[1]) / AREA_SIZE_M
-        rho = demands[idx].astype(np.float32)
-        cov = (snr_db[idx] >= SNR_THRESHOLD_DB).astype(np.float32)
-        snr_lin = np.power(10.0, np.clip(snr_db[idx], -20.0, 60.0) / 10.0)
-        spec_norm = np.log2(1.0 + snr_lin) / SPEC_EFF_REF
-
-        tokens[:k, 0] = dx
-        tokens[:k, 1] = dy
-        tokens[:k, 2] = hd
-        tokens[:k, 3] = rho
-        tokens[:k, 4] = cov
-        tokens[:k, 5] = spec_norm
-
-    global_vec = np.array([ux, uy, uh, cx, cy, dem_ratio, cov_dem_ratio], dtype=np.float32)
-    obs = np.concatenate([global_vec, tokens.ravel()]).astype(np.float32)
-    return obs, idx
-
-
 def decode_baseline_action(
     raw_action: np.ndarray,
     active_idx: np.ndarray,
@@ -478,47 +423,6 @@ def decode_baseline_action(
         assoc[active_idx] = (assoc_lat[:k] > -0.05).astype(np.int32)
         # Smooth positive mapping from [-1, 1] -> [0.05, 2.05]
         bw[active_idx] = (bw_lat[:k] + 1.05)
-    return v_norm, assoc, bw
-
-
-def decode_aspor_action(
-    raw_action: np.ndarray,
-    active_idx: np.ndarray,
-    num_users: int,
-    demands: np.ndarray,
-    snr_db: np.ndarray,
-    slot_count: int = MODEL_USER_SLOTS,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Decode (3 + slot_count = 33)-dim action of ASPOR:
-      - action[0:3]  -> 3D normalized UAV velocity
-      - Feasibility-guaranteed association: connects ALL covered demanding users in active slots
-        (eliminating random threshold dropouts while strictly satisfying C3, C4, C5 of Eq. 16)
-      - action[3:33] -> Channel-Guided Masked Softmax OFDMA bandwidth allocation:
-        combines learned neural priority logits with Shannon spectral-efficiency gain.
-    """
-    act = np.clip(np.asarray(raw_action, dtype=np.float64), -1.0, 1.0)
-    v_norm = act[0:3]
-    bw_logits = act[3 : 3 + slot_count]
-
-    feasible = (demands > 0.5) & (snr_db >= SNR_THRESHOLD_DB)
-    assoc = feasible.astype(np.int32)
-    bw = np.zeros(num_users, dtype=np.float64)
-
-    if np.any(feasible):
-        neural_adj = np.zeros(num_users, dtype=np.float64)
-        k = len(active_idx)
-        if k > 0:
-            neural_adj[active_idx] = 2.2 * bw_logits[:k]
-        snr_lin = np.power(10.0, np.clip(snr_db[feasible], -10.0, 60.0) / 10.0)
-        spec = np.log2(1.0 + snr_lin)
-        logits = neural_adj[feasible] + 1.5 * np.log(spec + 1e-3)
-        logits = logits - np.max(logits)
-        exp_w = np.exp(logits)
-        soft_w = exp_w / np.sum(exp_w)
-        m_cnt = len(soft_w)
-        bw[feasible] = 0.98 * soft_w + (0.02 / m_cnt)
-
     return v_norm, assoc, bw
 
 
@@ -562,68 +466,5 @@ class BaselineEmergencyEnv(gym.Env):
         reward, terminated, truncated, info = self.core.step_physics_and_ofdma(v_norm, assoc, bw)
         obs, self._active_idx = build_baseline_obs(
             self.core.uav_pos, self.core.user_xy, self.core.demands
-        )
-        return obs, reward, terminated, truncated, info
-
-
-class ASPOREmergencyEnv(gym.Env):
-    """Gymnasium environment for Proposed ASPOR (Attention & Channel-Aware SFE-PPO)."""
-
-    metadata = {"render_modes": []}
-
-    def __init__(
-        self,
-        num_users: int = DEFAULT_NUM_USERS,
-        demand_prob: float = DEFAULT_DEMAND_PROB,
-        shadow_std_db: float = SHADOW_STD_DB,
-        randomize_start: bool = False,
-    ):
-        super().__init__()
-        self.core = EmergencyWirelessCore(
-            num_users=num_users,
-            demand_prob=demand_prob,
-            shadow_std_db=shadow_std_db,
-            randomize_start=randomize_start,
-        )
-        obs_dim = 7 + 6 * MODEL_USER_SLOTS   # 187
-        act_dim = 3 + MODEL_USER_SLOTS       # 33
-        self.observation_space = spaces.Box(-5.0, 5.0, shape=(obs_dim,), dtype=np.float32)
-        self.action_space = spaces.Box(-1.0, 1.0, shape=(act_dim,), dtype=np.float32)
-        self._active_idx = np.arange(min(num_users, MODEL_USER_SLOTS), dtype=np.int64)
-
-    def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
-        super().reset(seed=seed)
-        self.core.reset(seed=seed, options=options)
-        obs, self._active_idx = build_aspor_obs(
-            self.core.uav_pos,
-            self.core.user_xy,
-            self.core.demands,
-            self.core.last_channel["snr_db"],
-        )
-        return obs, {}
-
-    def step(self, action):
-        # Decode velocity first, then after UAV moves in step_physics_and_ofdma we evaluate channel;
-        # use pre-step SNR + updated geometry for crisp bandwidth allocation.
-        act = np.clip(np.asarray(action, dtype=np.float64), -1.0, 1.0)
-        v_norm = act[0:3]
-        next_pos = np.array(
-            [
-                np.clip(self.core.uav_pos[0] + v_norm[0] * V_MAX_MPS * self.core.dt, 0.0, AREA_SIZE_M),
-                np.clip(self.core.uav_pos[1] + v_norm[1] * V_MAX_MPS * self.core.dt, 0.0, AREA_SIZE_M),
-                np.clip(self.core.uav_pos[2] + v_norm[2] * V_MAX_MPS * self.core.dt * 0.35, H_MIN_M, H_MAX_M),
-            ],
-            dtype=np.float64,
-        )
-        est_ch = compute_a2g_channel(next_pos, self.core.user_xy, rng=None, shadow_std_db=0.0)
-        _, assoc, bw = decode_aspor_action(
-            act, self._active_idx, self.core.num_users, self.core.demands, est_ch["snr_db"]
-        )
-        reward, terminated, truncated, info = self.core.step_physics_and_ofdma(v_norm, assoc, bw)
-        obs, self._active_idx = build_aspor_obs(
-            self.core.uav_pos,
-            self.core.user_xy,
-            self.core.demands,
-            self.core.last_channel["snr_db"],
         )
         return obs, reward, terminated, truncated, info

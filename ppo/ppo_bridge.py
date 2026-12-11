@@ -1,9 +1,8 @@
 """
 Closed-Loop SB3 Inference & Resource Allocation Bridge for ROS 2 + Gazebo + NS-3.
 
-Supports live runtime switching between all 5 methods on the Web Dashboard:
-  - `aspor` : Proposed Attention & Channel-Aware SFE-PPO + Feasibility-Guided OFDMA
-  - `spor`  : Baseline Paper (Chu et al., Drones 2026, 10, 233) 256x256 SFE-PPO
+Supports live runtime switching between all 4 methods on the Web Dashboard:
+  - `spor`  : Primary SFE-PPO + SGDR (256x256 Shared Feature Extraction PPO)
   - `ppo`   : Standard SB3 PPO without SFE
   - `ddpg`  : Standard SB3 Off-Policy DDPG
   - `fp`    : Fixed-Position Strategy at Emergency Helipad (350, 350, 75m)
@@ -21,7 +20,6 @@ from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
 from ppo.uav_bs_env import propulsion_power
 from ppo.uav_relay_env import (
     AREA_SIZE_M,
-    ASPOREmergencyEnv,
     BaselineEmergencyEnv,
     CONTRACT,
     E_MAX_JOULES,
@@ -30,10 +28,8 @@ from ppo.uav_relay_env import (
     INITIAL_UAV_POS,
     POLICY_DT,
     V_MAX_MPS,
-    build_aspor_obs,
     build_baseline_obs,
     compute_a2g_channel,
-    decode_aspor_action,
     decode_baseline_action,
     gazebo_to_wireless,
     wireless_to_gazebo,
@@ -47,7 +43,7 @@ def _sha256(path: Path) -> str:
 class PPOFleetBridge:
     """Manages closed-loop SB3 trajectory & OFDMA bandwidth allocation for `uav_1`."""
 
-    SUPPORTED_ALGOS = ("aspor", "spor", "ppo", "ddpg", "fp")
+    SUPPORTED_ALGOS = ("spor", "ppo", "ddpg", "fp")
 
     def __init__(self, ppo_dir: Path, verify_hashes: bool = True):
         self.ppo_dir = Path(ppo_dir)
@@ -84,19 +80,18 @@ class PPOFleetBridge:
             self.hashes_verified = True
 
         self.models: Dict[str, Tuple[object, VecNormalize]] = {}
-        for algo in ("aspor", "spor", "ppo", "ddpg"):
+        for algo in ("spor", "ppo", "ddpg"):
             art = self.meta["artifacts"][algo]
             mp = self.models_dir / art["model_file"]
             vp = self.models_dir / art["vecnorm_file"]
-            env_cls = ASPOREmergencyEnv if algo == "aspor" else BaselineEmergencyEnv
-            vn = VecNormalize.load(str(vp), DummyVecEnv([lambda cls=env_cls: cls()]))
+            vn = VecNormalize.load(str(vp), DummyVecEnv([lambda: BaselineEmergencyEnv()]))
             vn.training = False
             vn.norm_reward = False
             loader = DDPG if algo == "ddpg" else PPO
             model = loader.load(str(mp), env=vn, device="cpu")
             self.models[algo] = (model, vn)
 
-        self.active_algo = "aspor"
+        self.active_algo = "spor"
         self.energy_j = E_MAX_JOULES
         self.energy_used_j = 0.0
         self.total_bits = 0.0
@@ -125,7 +120,7 @@ class PPOFleetBridge:
                 "energy_kj": 0.0,
                 "ee_kbit_per_j": 0.0,
                 "ns3_feedback_active": False,
-                "algo": "aspor",
+                "algo": "spor",
                 "step": 0,
             }
         }
@@ -225,8 +220,8 @@ class PPOFleetBridge:
         dt: float = POLICY_DT,
     ) -> Tuple[dict, dict, dict]:
         """
-        Compute next 3D UAV target in Gazebo + wireless OFDMA resource allocation (assoc, bw)
-        using the currently selected SB3 algorithm (`aspor`, `spor`, `ppo`, `ddpg`, or `fp`).
+        Compute next 3D UAV target in Gazebo + 5G NR OFDMA resource allocation (assoc, bw)
+        using the currently selected SB3 algorithm (`spor`, `ppo`, `ddpg`, or `fp`).
         """
         pose = uav_poses.get("uav_1", {})
         gx = float(pose.get("x", -65.0))
@@ -246,24 +241,6 @@ class PPOFleetBridge:
             v_norm = np.zeros(3, dtype=np.float64)
             assoc = np.ones(num_users, dtype=np.int32)
             bw = np.full(num_users, 1.0 / max(1, num_users), dtype=np.float64)
-        elif algo == "aspor":
-            model, vn = self.models["aspor"]
-            obs, active_idx = build_aspor_obs(uav_wpos, user_xy, demands, snr_db)
-            norm_obs = vn.normalize_obs(obs[None, :])
-            raw_act = model.predict(norm_obs, deterministic=True)[0][0]
-            v_norm, assoc, bw = decode_aspor_action(
-                raw_act, active_idx, num_users, demands, snr_db
-            )
-            # Advance wireless target smoothly (step horizon = 2.0s so Gazebo P-tracker has crisp lead)
-            lead_s = 2.5
-            next_wpos = np.array(
-                [
-                    np.clip(uav_wpos[0] + v_norm[0] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
-                    np.clip(uav_wpos[1] + v_norm[1] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
-                    np.clip(uav_wpos[2] + v_norm[2] * V_MAX_MPS * lead_s * 0.35, H_MIN_M, H_MAX_M),
-                ],
-                dtype=np.float64,
-            )
         else:
             model, vn = self.models[algo]
             obs, active_idx = build_baseline_obs(uav_wpos, user_xy, demands)

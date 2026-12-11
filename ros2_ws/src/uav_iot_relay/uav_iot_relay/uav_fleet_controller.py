@@ -9,7 +9,7 @@ Supported modes controllable live from Web Dashboard & ROS 2 CLI:
   - `hover`   : Holds current 3D pose
   - `patrol`  : Patrols circular/figure-8 path over the disaster area
   - `land`    : Returns to Helipad (-65, -65) and lands smoothly
-  - `aspor`   : Proposed SB3 Attention SFE-PPO + Feasibility-Guided OFDMA
+  - `spor`    : Primary SB3 SFE-PPO + SGDR (5G NR A2G OFDMA)
   - `spor`    : Baseline Paper (Chu et al., 2026) 256x256 SFE-PPO
   - `ppo`     : Standard SB3 PPO without SFE
   - `ddpg`    : Standard SB3 Off-Policy DDPG
@@ -30,7 +30,7 @@ from std_msgs.msg import String, Bool
 
 HELIPAD_SPAWN = (-65.0, -65.0, 0.34)
 CRUISE_ALT_GZ = 15.0  # 15m Gazebo = 75m Wireless (range [10m..20m] <-> [50m..100m])
-DRL_MODES = ("aspor", "spor", "ppo", "ddpg", "fp")
+DRL_MODES = ("spor", "ppo", "ddpg", "fp")
 VALID_MODES = ("standby", "takeoff", "hover", "patrol", "land", "manual") + DRL_MODES
 
 
@@ -128,7 +128,7 @@ class UAVFleetController(Node):
             data = json.loads(msg.data)
             cmd_mode = str(data.get("mode", "")).lower().strip()
             if cmd_mode == "optimal":
-                cmd_mode = "aspor"
+                cmd_mode = "spor"
             if cmd_mode in VALID_MODES:
                 self.mode = cmd_mode
                 self.mode_start_time = time.time()

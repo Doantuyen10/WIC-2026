@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Comprehensive Evaluation & Plotting Suite for SB3 UAV Emergency Wireless Optimization:
-  Compares `ASPOR (Proposed)` vs `SPOR (Baseline Paper)` vs `PPO` vs `DDPG` vs `FP`:
+Comprehensive Evaluation & Plotting Suite for SB3 UAV 5G NR Emergency Optimization:
+  Compares `SPOR (Primary SFE-PPO)` vs `PPO` vs `DDPG` vs `FP`:
     1. Held-out 30-episode evaluation (J=30, P_i=0.5): Reward, Normalized Data Rate,
        Sum Throughput (Mbps), Service Ratio, Average Service Distance (m), Energy Efficiency.
     2. Convergence curves over 3,000 training episodes (matching Figures 4, 5, 6, 7 of baseline).
@@ -28,23 +28,20 @@ if str(PROJECT_DIR) not in sys.path:
 
 from ppo.train_ppo import evaluate_algo_episodes
 from ppo.uav_relay_env import (
-    ASPOREmergencyEnv,
     BaselineEmergencyEnv,
     DEFAULT_DEMAND_PROB,
     DEFAULT_NUM_USERS,
 )
 
 
-ALGO_ORDER = ("aspor", "spor", "ppo", "ddpg", "fp")
+ALGO_ORDER = ("spor", "ppo", "ddpg", "fp")
 ALGO_LABELS = {
-    "aspor": "ASPOR (Proposed)",
-    "spor": "SPOR (Baseline)",
+    "spor": "SPOR (Primary)",
     "ppo": "PPO (No SFE)",
     "ddpg": "DDPG",
     "fp": "FP (Fixed-Pos)",
 }
 ALGO_COLORS = {
-    "aspor": "#0284c7",
     "spor": "#16a34a",
     "ppo": "#f59e0b",
     "ddpg": "#7c3aed",
@@ -54,11 +51,10 @@ ALGO_COLORS = {
 
 def load_trained_models(models_dir: Path) -> Dict[str, Tuple[object, VecNormalize]]:
     loaded = {}
-    for algo in ("aspor", "spor", "ppo", "ddpg"):
-        env_cls = ASPOREmergencyEnv if algo == "aspor" else BaselineEmergencyEnv
+    for algo in ("spor", "ppo", "ddpg"):
         vn_path = models_dir / f"vecnorm_{algo}.pkl"
         m_path = models_dir / f"{algo}_uav.zip"
-        vn = VecNormalize.load(str(vn_path), DummyVecEnv([lambda cls=env_cls: cls()]))
+        vn = VecNormalize.load(str(vn_path), DummyVecEnv([lambda: BaselineEmergencyEnv()]))
         vn.training = False
         vn.norm_reward = False
         loader = DDPG if algo == "ddpg" else PPO
@@ -83,9 +79,9 @@ def plot_convergence_curves(histories: dict, results_dir: Path):
                 continue
             eps = [r["episode"] for r in rows]
             vals = [r[key] for r in rows]
-            marker = "o" if algo == "aspor" else ("s" if algo == "spor" else "^")
+            marker = "s" if algo == "spor" else "^"
             ls = "--" if algo == "fp" else "-"
-            lw = 2.4 if algo == "aspor" else 1.8
+            lw = 2.4 if algo == "spor" else 1.8
             ax.plot(
                 eps,
                 vals,
@@ -103,7 +99,7 @@ def plot_convergence_curves(histories: dict, results_dir: Path):
         ax.legend(fontsize=8)
 
     fig.suptitle(
-        "SB3 Training Convergence: Proposed ASPOR vs Baseline SPOR, PPO, DDPG & FP (3,000 Episodes)",
+        "SB3 Training Convergence: SPOR vs PPO, DDPG & FP (3,000 Episodes)",
         fontsize=13,
         fontweight="bold",
     )
@@ -166,7 +162,7 @@ def plot_scalability_and_demand(scale_res: dict, demand_res: dict, results_dir: 
 
 def plot_spatial_snapshot(model, vecnorm: VecNormalize, results_dir: Path):
     """Generate representative episode trajectory & converged snapshot (matching Figure 10)."""
-    env = ASPOREmergencyEnv(
+    env = BaselineEmergencyEnv(
         num_users=DEFAULT_NUM_USERS,
         demand_prob=DEFAULT_DEMAND_PROB,
         randomize_start=False,
@@ -203,7 +199,7 @@ def plot_spatial_snapshot(model, vecnorm: VecNormalize, results_dir: Path):
         color="#0284c7",
         lw=2.0,
         alpha=0.75,
-        label="ASPOR 3D Flight Trajectory",
+        label="SPOR 3D Flight Trajectory",
     )
     ax.scatter(
         uav_traj[0, 0],
@@ -296,7 +292,7 @@ def plot_spatial_snapshot(model, vecnorm: VecNormalize, results_dir: Path):
     ax.set_xlabel("X Position (m)")
     ax.set_ylabel("Y Position (m)")
     ax.set_title(
-        "ASPOR UAV Emergency Service Snapshot & OFDMA Resource Allocation (Fig. 10)",
+        "SPOR UAV 5G NR Emergency Service Snapshot & OFDMA Resource Allocation",
         fontweight="bold",
     )
     ax.legend(loc="upper right", fontsize=8.5)
@@ -328,28 +324,28 @@ def main():
             f"EE={res['ee_mbit_per_j']:.3f} Mb/J"
         )
 
-    # Compute relative gains of ASPOR over SPOR, PPO, DDPG, FP
-    aspor_r = heldout_30["aspor"]
+    # Compute relative gains of SPOR over PPO, DDPG, FP
     spor_r = heldout_30["spor"]
     ppo_r = heldout_30["ppo"]
+    ddpg_r = heldout_30["ddpg"]
     gains = {
-        "vs_spor": {
-            "rate_gain_pct": round(100.0 * (aspor_r["sum_rate_mbps"] - spor_r["sum_rate_mbps"]) / max(1e-6, spor_r["sum_rate_mbps"]), 2),
-            "service_ratio_gain_pct": round(100.0 * (aspor_r["service_ratio"] - spor_r["service_ratio"]) / max(1e-6, spor_r["service_ratio"]), 2),
-            "dist_reduction_pct": round(100.0 * (spor_r["avg_service_dist_m"] - aspor_r["avg_service_dist_m"]) / max(1e-6, spor_r["avg_service_dist_m"]), 2),
-        },
         "vs_ppo": {
-            "rate_gain_pct": round(100.0 * (aspor_r["sum_rate_mbps"] - ppo_r["sum_rate_mbps"]) / max(1e-6, ppo_r["sum_rate_mbps"]), 2),
-            "service_ratio_gain_pct": round(100.0 * (aspor_r["service_ratio"] - ppo_r["service_ratio"]) / max(1e-6, ppo_r["service_ratio"]), 2),
-            "dist_reduction_pct": round(100.0 * (ppo_r["avg_service_dist_m"] - aspor_r["avg_service_dist_m"]) / max(1e-6, ppo_r["avg_service_dist_m"]), 2),
+            "rate_gain_pct": round(100.0 * (spor_r["sum_rate_mbps"] - ppo_r["sum_rate_mbps"]) / max(1e-6, ppo_r["sum_rate_mbps"]), 2),
+            "service_ratio_gain_pct": round(100.0 * (spor_r["service_ratio"] - ppo_r["service_ratio"]) / max(1e-6, ppo_r["service_ratio"]), 2),
+            "dist_reduction_pct": round(100.0 * (ppo_r["avg_service_dist_m"] - spor_r["avg_service_dist_m"]) / max(1e-6, ppo_r["avg_service_dist_m"]), 2),
+        },
+        "vs_ddpg": {
+            "rate_gain_pct": round(100.0 * (spor_r["sum_rate_mbps"] - ddpg_r["sum_rate_mbps"]) / max(1e-6, ddpg_r["sum_rate_mbps"]), 2),
+            "service_ratio_gain_pct": round(100.0 * (spor_r["service_ratio"] - ddpg_r["service_ratio"]) / max(1e-6, ddpg_r["service_ratio"]), 2),
+            "dist_reduction_pct": round(100.0 * (ddpg_r["avg_service_dist_m"] - spor_r["avg_service_dist_m"]) / max(1e-6, ddpg_r["avg_service_dist_m"]), 2),
         },
     }
-    print(f"\n  -> ASPOR vs Baseline SPOR : +{gains['vs_spor']['rate_gain_pct']}% Data Rate, "
-          f"+{gains['vs_spor']['service_ratio_gain_pct']}% Service Ratio, "
-          f"-{gains['vs_spor']['dist_reduction_pct']}% Avg Distance")
-    print(f"  -> ASPOR vs Standard PPO  : +{gains['vs_ppo']['rate_gain_pct']}% Data Rate, "
+    print(f"\n  -> SPOR vs Standard PPO  : +{gains['vs_ppo']['rate_gain_pct']}% Data Rate, "
           f"+{gains['vs_ppo']['service_ratio_gain_pct']}% Service Ratio, "
           f"-{gains['vs_ppo']['dist_reduction_pct']}% Avg Distance")
+    print(f"  -> SPOR vs DDPG          : +{gains['vs_ddpg']['rate_gain_pct']}% Data Rate, "
+          f"+{gains['vs_ddpg']['service_ratio_gain_pct']}% Service Ratio, "
+          f"-{gains['vs_ddpg']['dist_reduction_pct']}% Avg Distance")
 
     print("\n================ 2. USER SCALABILITY EVALUATION (J in 20, 40, 60, 80) ================")
     scalability = {}
@@ -386,11 +382,11 @@ def main():
         plot_convergence_curves(histories, results_dir)
 
     plot_scalability_and_demand(scalability, demand_eval, results_dir)
-    plot_spatial_snapshot(loaded["aspor"][0], loaded["aspor"][1], results_dir)
+    plot_spatial_snapshot(loaded["spor"][0], loaded["spor"][1], results_dir)
 
     report = {
         "heldout_30ep_j30_pi05": heldout_30,
-        "aspor_improvements": gains,
+        "spor_improvements": gains,
         "scalability_by_user_count": scalability,
         "robustness_by_demand_prob": demand_eval,
     }

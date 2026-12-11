@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
-ROS 2 <-> NS-3 Closed-Loop Co-Simulation Bridge Node
-Synchronizes 3D UAV positions from Gazebo/ROS 2 with the C++ NS-3 wireless simulator
-(uav_iot_ns3_server) over UDP and publishes real-time network metrics and relayed packets.
+ROS 2 <-> NS-3 Closed-Loop Emergency OFDMA Co-Simulation Bridge (`ns3_co_sim_bridge`)
+Synchronizes Gazebo 3D UAV pose, 30 Maxwell-Boltzmann mobile users, Poisson service demands,
+and SB3 OFDMA bandwidth/association decisions with C++ NS-3 (`uav_iot_ns3_server`) over UDP 9999.
 """
 
 import json
-import random
 import socket
 import time
 
@@ -17,22 +16,7 @@ from geometry_msgs.msg import Point
 from visualization_msgs.msg import Marker, MarkerArray
 
 
-IOT_POSITIONS = {
-    "iot_01": (-48.0, 38.0, 1.2),
-    "iot_02": (-25.0, 38.0, 1.2),
-    "iot_03": (-48.0, 15.0, 1.2),
-    "iot_04": (-25.0, 15.0, 1.2),
-    "iot_05": (25.0, 38.0, 1.2),
-    "iot_06": (48.0, 38.0, 1.2),
-    "iot_07": (25.0, 15.0, 1.2),
-    "iot_08": (48.0, 15.0, 1.2),
-    "iot_09": (-18.0, -4.0, 1.2),
-    "iot_10": (18.0, -4.0, 1.2),
-    "iot_11": (-18.0, -23.0, 1.2),
-    "iot_12": (18.0, -23.0, 1.2),
-}
-
-BASE_STATION_POS = (0.0, -52.0, 11.0)
+DRL_MODES = ("spor", "ppo", "ddpg", "fp")
 
 
 class NS3CoSimBridge(Node):
@@ -47,17 +31,24 @@ class NS3CoSimBridge(Node):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.settimeout(0.15)
 
-        self.uav_poses = {
-            "uav_1": {"x": -36.5, "y": 26.5, "z": 14.0, "vx": 0.0, "vy": 0.0, "vz": 0.0},
-            "uav_2": {"x": 36.5, "y": 26.5, "z": 15.0, "vx": 0.0, "vy": 0.0, "vz": 0.0},
-            "uav_3": {"x": 0.0, "y": -13.5, "z": 12.5, "vx": 0.0, "vy": 0.0, "vz": 0.0},
+        self.uav_pose = {
+            "x": -65.0,
+            "y": -65.0,
+            "z": 0.34,
+            "wx": 350.0,
+            "wy": 350.0,
+            "wh": 75.0,
+            "motors_enabled": False,
         }
-        self.flight_mode = "patrol"
-        self.latest_iot_data = {}
-        self.total_packets_sent = 0
-        self.total_packets_relayed = 0
-        self.total_packets_dropped = 0
-        self.recent_relayed_logs = []
+        self.flight_mode = "standby"
+        self.latest_users = []
+        self.demand_prob = 0.5
+        self.mobility_enabled = True
+        self.latest_alloc = None
+
+        self.total_demands_seen = 0
+        self.total_demands_served = 0
+        self.recent_logs = []
 
         self.fleet_sub = self.create_subscription(
             String, "/uav_fleet/state", self.on_fleet_state, 10
@@ -65,54 +56,80 @@ class NS3CoSimBridge(Node):
         self.iot_sub = self.create_subscription(
             String, "/iot/telemetry", self.on_iot_telemetry, 10
         )
-
-        self.net_state_pub = self.create_publisher(
-            String, "/ns3/network_state", 10
-        )
-        self.bs_rx_pub = self.create_publisher(
-            String, "/ground_station/relayed_packets", 10
-        )
-        self.marker_pub = self.create_publisher(
-            MarkerArray, "/rviz/network_markers", 10
+        self.alloc_sub = self.create_subscription(
+            String, "/uav_fleet/resource_alloc", self.on_resource_alloc, 10
         )
 
-        self.timer = self.create_timer(0.15, self.step_ns3)  # ~6.7 Hz co-simulation
+        self.net_state_pub = self.create_publisher(String, "/ns3/network_state", 10)
+        self.bs_rx_pub = self.create_publisher(String, "/ground_station/relayed_packets", 10)
+        self.marker_pub = self.create_publisher(MarkerArray, "/rviz/network_markers", 10)
+
+        self.timer = self.create_timer(0.15, self.step_ns3)  # ~6.7 Hz
         self.get_logger().info(
-            f"NS-3 Co-Simulation Bridge connected to {self.ns3_host}:{self.ns3_port}"
+            f"NS-3 Emergency OFDMA Co-Sim Bridge connected to {self.ns3_host}:{self.ns3_port}"
         )
 
     def on_fleet_state(self, msg: String):
         try:
             data = json.loads(msg.data)
-            self.flight_mode = data.get("mode", "patrol")
-            for uid, udata in data.get("uavs", {}).items():
-                if uid in self.uav_poses:
-                    self.uav_poses[uid].update(udata)
+            self.flight_mode = data.get("mode", self.flight_mode)
+            u1 = data.get("uavs", {}).get("uav_1")
+            if u1:
+                self.uav_pose.update(u1)
         except Exception:
             pass
 
     def on_iot_telemetry(self, msg: String):
         try:
             data = json.loads(msg.data)
-            self.latest_iot_data = data.get("stations", {})
+            self.latest_users = data.get("users", self.latest_users)
+            self.demand_prob = float(data.get("demand_prob", self.demand_prob))
+            self.mobility_enabled = bool(data.get("mobility_enabled", self.mobility_enabled))
+        except Exception:
+            pass
+
+    def on_resource_alloc(self, msg: String):
+        try:
+            self.latest_alloc = json.loads(msg.data)
         except Exception:
             pass
 
     def step_ns3(self):
-        u1 = self.uav_poses["uav_1"]
-        u2 = self.uav_poses["uav_2"]
-        u3 = self.uav_poses["uav_3"]
+        if not self.latest_users:
+            return
 
-        cmd = (
-            f"POS {u1['x']:.2f} {u1['y']:.2f} {u1['z']:.2f} "
-            f"{u2['x']:.2f} {u2['y']:.2f} {u2['z']:.2f} "
-            f"{u3['x']:.2f} {u3['y']:.2f} {u3['z']:.2f}"
-        )
+        wx = float(self.uav_pose.get("wx", (self.uav_pose["x"] + 100.0) * 10.0))
+        wy = float(self.uav_pose.get("wy", (self.uav_pose["y"] + 100.0) * 10.0))
+        wh = float(self.uav_pose.get("wh", max(5.0, self.uav_pose["z"] * 5.0)))
+
+        flat_xy = []
+        demands = []
+        role_map = {}
+        for u in self.latest_users:
+            flat_xy.extend([float(u["x"]), float(u["y"])])
+            demands.append(int(u["demand"]))
+            role_map[u["id"]] = u.get("role", "Emergency User")
+
+        n_u = len(self.latest_users)
+        req_payload = {
+            "uav": [round(wx, 2), round(wy, 2), round(wh, 2)],
+            "users": [round(v, 2) for v in flat_xy],
+            "demands": demands,
+        }
+
+        if (
+            self.flight_mode in DRL_MODES
+            and self.latest_alloc
+            and len(self.latest_alloc.get("assoc", [])) == n_u
+        ):
+            req_payload["assoc"] = self.latest_alloc["assoc"]
+            req_payload["bw"] = self.latest_alloc["bw"]
 
         try:
-            self.sock.sendto(cmd.encode("utf-8"), (self.ns3_host, self.ns3_port))
-            raw, _ = self.sock.recvfrom(16384)
-            ns3_res = json.loads(raw.decode("utf-8"))
+            raw_req = json.dumps(req_payload).encode("utf-8")
+            self.sock.sendto(raw_req, (self.ns3_host, self.ns3_port))
+            raw_res, _ = self.sock.recvfrom(65535)
+            ns3_res = json.loads(raw_res.decode("utf-8"))
         except Exception as exc:
             self.get_logger().warning(
                 f"Waiting for NS-3 server on {self.ns3_host}:{self.ns3_port}: {exc}",
@@ -120,99 +137,75 @@ class NS3CoSimBridge(Node):
             )
             return
 
-        # Simulate packet relay decisions using NS-3 link PDR
-        for link in ns3_res.get("iot_links", []):
-            sid = link["id"]
-            pdr_prob = link["pdr_pct"] / 100.0
-            self.total_packets_sent += 1
+        users_res = ns3_res.get("users", [])
+        for idx, u in enumerate(users_res):
+            u["role"] = role_map.get(u["id"], "Emergency User")
+            if u.get("demand") == 1:
+                self.total_demands_seen += 1
+                if u.get("served") == 1:
+                    self.total_demands_served += 1
 
-            sensor_info = self.latest_iot_data.get(sid, {})
-            if random.random() <= pdr_prob:
-                self.total_packets_relayed += 1
-                status = "DELIVERED"
-            else:
-                self.total_packets_dropped += 1
-                status = "DROPPED"
-
-            link["temperature_c"] = sensor_info.get("temperature_c", 27.0)
-            link["humidity_pct"] = sensor_info.get("humidity_pct", 65.0)
-            link["soil_moisture_pct"] = sensor_info.get("soil_moisture_pct", 50.0)
-            link["battery_pct"] = sensor_info.get("battery_pct", 95.0)
-            link["sensor_type"] = sensor_info.get("sensor_type", "IoT Sensor")
-            link["zone"] = sensor_info.get("zone", "Valley")
-            link["last_status"] = status
-
-            if self.total_packets_sent % 4 == 0:
-                log_entry = {
+            if ns3_res.get("step", 0) % 5 == 0 and u.get("demand") == 1 and idx % 5 == 0:
+                status = "SERVED" if u.get("served") == 1 else "UNSERVED"
+                entry = {
                     "time": time.strftime("%H:%M:%S"),
-                    "iot_id": sid,
-                    "relay_uav": link["uav"],
-                    "rssi_dbm": link["rssi_dbm"],
-                    "snr_db": link["snr_db"],
-                    "tput_kbps": link["tput_kbps"],
-                    "delay_ms": link["delay_ms"],
-                    "temp_c": link["temperature_c"],
-                    "humidity_pct": link["humidity_pct"],
+                    "user_id": u["id"],
+                    "role": u["role"],
+                    "snr_db": round(float(u["snr_db"]), 1),
+                    "bw_mhz": round(float(u["bw_mhz"]), 2),
+                    "rate_mbps": round(float(u["rate_mbps"]), 2),
+                    "dist_m": round(float(u["horiz_dist_m"]), 1),
                     "status": status,
                 }
-                self.recent_relayed_logs.insert(0, log_entry)
-                self.recent_relayed_logs = self.recent_relayed_logs[:25]
+                self.recent_logs.insert(0, entry)
+                self.recent_logs = self.recent_logs[:25]
 
                 rx_msg = String()
-                rx_msg.data = json.dumps(log_entry)
+                rx_msg.data = json.dumps(entry)
                 self.bs_rx_pub.publish(rx_msg)
 
         ns3_res["flight_mode"] = self.flight_mode
-        ns3_res["uav_poses"] = self.uav_poses
-        ns3_res["counters"] = {
-            "sent": self.total_packets_sent,
-            "relayed": self.total_packets_relayed,
-            "dropped": self.total_packets_dropped,
-            "delivery_rate_pct": round(
-                100.0 * self.total_packets_relayed / max(1, self.total_packets_sent),
-                2,
-            ),
+        ns3_res["uav_poses"] = {"uav_1": self.uav_pose}
+        ns3_res["scenario"] = {
+            "num_users": n_u,
+            "demand_prob": self.demand_prob,
+            "mobility_enabled": self.mobility_enabled,
         }
-        ns3_res["recent_logs"] = self.recent_relayed_logs[:12]
+        ns3_res["counters"] = {
+            "sent": self.total_demands_seen,
+            "relayed": self.total_demands_served,
+            "dropped": self.total_demands_seen - self.total_demands_served,
+        }
+        ns3_res["recent_logs"] = self.recent_logs[:14]
 
         out_msg = String()
         out_msg.data = json.dumps(ns3_res)
         self.net_state_pub.publish(out_msg)
-
         self.publish_rviz_markers(ns3_res)
 
     def publish_rviz_markers(self, ns3_res: dict):
         ma = MarkerArray()
         line_marker = Marker()
         line_marker.header.frame_id = "world"
-        line_marker.ns = "wireless_links"
+        line_marker.ns = "ofdma_links"
         line_marker.id = 1
         line_marker.type = Marker.LINE_LIST
         line_marker.action = Marker.ADD
-        line_marker.scale.x = 0.25
+        line_marker.scale.x = 0.22
 
-        for link in ns3_res.get("iot_links", []):
-            sid = link["id"]
-            uid = link["uav"]
-            if sid in IOT_POSITIONS and uid in self.uav_poses:
-                ix, iy, iz = IOT_POSITIONS[sid]
-                u = self.uav_poses[uid]
-                p1 = Point(x=float(ix), y=float(iy), z=float(iz))
-                p2 = Point(x=float(u["x"]), y=float(u["y"]), z=float(u["z"]))
-                line_marker.points.extend([p1, p2])
-                c = ColorRGBA(r=0.1, g=0.95, b=0.45, a=0.85)
+        ux = float(self.uav_pose["x"])
+        uy = float(self.uav_pose["y"])
+        uz = float(self.uav_pose["z"])
+        p_uav = Point(x=ux, y=uy, z=uz)
+
+        for u in ns3_res.get("users", []):
+            if u.get("served") == 1:
+                gx = (float(u["x"]) / 10.0) - 100.0
+                gy = (float(u["y"]) / 10.0) - 100.0
+                p_usr = Point(x=gx, y=gy, z=0.5)
+                line_marker.points.extend([p_uav, p_usr])
+                c = ColorRGBA(r=0.1, g=0.92, b=0.42, a=0.85)
                 line_marker.colors.extend([c, c])
-
-        for uid, u in self.uav_poses.items():
-            p1 = Point(x=float(u["x"]), y=float(u["y"]), z=float(u["z"]))
-            p2 = Point(
-                x=float(BASE_STATION_POS[0]),
-                y=float(BASE_STATION_POS[1]),
-                z=float(BASE_STATION_POS[2]),
-            )
-            line_marker.points.extend([p1, p2])
-            c = ColorRGBA(r=0.0, g=0.8, b=1.0, a=0.95)
-            line_marker.colors.extend([c, c])
 
         ma.markers.append(line_marker)
         self.marker_pub.publish(ma)

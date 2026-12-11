@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR="/home/doantuyen/WIC-2026"
 NS3_DIR="/home/doantuyen/ns-3-dev"
 SRC="$PROJECT_DIR/ns3_sim/uav_iot_ns3_server.cc"
 OUT_BIN="$PROJECT_DIR/ns3_sim/uav_iot_ns3_server"
 
-echo "[Build] Compiling NS-3 Dual-Tier UAV-IoT Relay Server against $NS3_DIR..."
+echo "[Build] Compiling NS-3 5G NR A2G UAV-IoT Server against $NS3_DIR..."
 
 g++ -std=c++20 -O2 -Wall -Wextra \
   -I"$NS3_DIR/build/include" \
@@ -17,7 +17,6 @@ g++ -std=c++20 -O2 -Wall -Wextra \
   -lns3-dev-network-default \
   -lns3-dev-mobility-default \
   -lns3-dev-propagation-default \
-  -lns3-dev-wifi-default \
   -lns3-dev-internet-default \
   -lns3-dev-applications-default \
   -o "$OUT_BIN"

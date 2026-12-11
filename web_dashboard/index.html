@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ROS 2 + NS-3 + Gazebo + SB3 | UAV Emergency OFDMA Communication Network</title>
+  <title>ROS 2 + NS-3 + Gazebo + SB3 | UAV 5G NR Emergency Communication Network</title>
   <style>
     :root {
       --bg: #0b101b;
@@ -162,6 +162,33 @@
       border: 1px solid #1e293b;
     }
     .log-line { padding: 3px 0; border-bottom: 1px dashed #1e293b; }
+    .rec-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .rec-status {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      background: #0f172a;
+      border: 1px solid #233252;
+      border-radius: 6px;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn-rec-on {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fca5a5;
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.35);
+    }
     @media (max-width: 1220px) {
       .main-grid { grid-template-columns: 1fr; }
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -172,11 +199,11 @@
   <header>
     <div class="title-group">
       <h1>
-        <span>🚁 Mạng Truyền Thông Khẩn Cấp UAV OFDMA (Gazebo 3D + ROS 2 + NS-3 + SB3)</span>
+        <span>🚁 Mạng Truyền Thông Khẩn Cấp UAV 5G NR (Gazebo 3D + ROS 2 + NS-3 + SB3)</span>
         <span class="live-badge">● LIVE CO-SIMULATION</span>
       </h1>
       <div style="font-size: 0.78rem; color: var(--muted); margin-top: 3px;">
-        1 Aerial Base Station UAV · 30 User Di Động Maxwell–Boltzmann · Nhu Cầu Poisson · Phân Bổ Băng Thông OFDMA 10 MHz
+        1 Aerial Base Station UAV · 30 User Di Động Maxwell–Boltzmann · Nhu Cầu Poisson · 5G NR n78 (3.5 GHz, 20 MHz)
       </div>
     </div>
     <div class="controls">
@@ -186,8 +213,7 @@
       <button class="btn" id="btn-hover" onclick="setMode('hover')" style="border-color:#f59e0b;">⏸ Đứng yên</button>
       <button class="btn" id="btn-land" onclick="setMode('land')" style="border-color:#ef4444;">🛬 Hạ cánh</button>
       <span style="color:#475569;">|</span>
-      <button class="btn" id="btn-aspor" onclick="setMode('aspor')" style="border-color:#0ea5e9;" title="Mô hình đề xuất: Attention SFE-PPO + Feasibility-Guided OFDMA">🚀 ASPOR (Đề xuất)</button>
-      <button class="btn" id="btn-spor" onclick="setMode('spor')" style="border-color:#22c55e;" title="Baseline bài báo Drones 2026, 10, 233 (256x256 SFE-PPO + SGDR)">📘 SPOR (Baseline)</button>
+      <button class="btn" id="btn-spor" onclick="setMode('spor')" style="border-color:#22c55e;" title="Mô hình chính: 256x256 SFE-PPO + SGDR">🚀 SPOR (SFE-PPO)</button>
       <button class="btn" id="btn-ppo" onclick="setMode('ppo')" style="border-color:#f59e0b;">🤖 PPO Chuẩn</button>
       <button class="btn" id="btn-ddpg" onclick="setMode('ddpg')" style="border-color:#a855f7;">⚡ DDPG</button>
       <button class="btn" id="btn-fp" onclick="setMode('fp')" style="border-color:#94a3b8;">📍 Fixed-Pos (FP)</button>
@@ -196,9 +222,9 @@
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-label">Tốc Độ Truyền Dữ Liệu OFDMA</div>
+      <div class="kpi-label">Tốc Độ Truyền Dữ Liệu 5G NR</div>
       <div class="kpi-val" id="kpi-rate">-- Mbps</div>
-      <div class="kpi-sub" id="kpi-dtr">Chuẩn hóa r_dtr: -- (B = 10 MHz)</div>
+      <div class="kpi-sub" id="kpi-dtr">Chuẩn hóa r_dtr: -- (B = 20 MHz)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Tỷ Lệ Phục Vụ Khẩn Cấp R_s(t)</div>
@@ -234,7 +260,7 @@
           <label>Số User (J): </label>
           <select id="selUsers" onchange="pushConfig()">
             <option value="20">20 Users</option>
-            <option value="30" selected>30 Users (Chuẩn Baseline)</option>
+            <option value="30" selected>30 Users</option>
             <option value="40">40 Users</option>
             <option value="60">60 Users</option>
             <option value="80">80 Users</option>
@@ -245,7 +271,7 @@
           <select id="selPi" onchange="pushConfig()">
             <option value="0.2">0.2</option>
             <option value="0.4">0.4</option>
-            <option value="0.5" selected>0.5 (Chuẩn Baseline)</option>
+            <option value="0.5" selected>0.5</option>
             <option value="0.6">0.6</option>
             <option value="0.8">0.8</option>
           </select>
@@ -257,33 +283,10 @@
     </div>
 
     <div class="right-col">
-      <!-- Benchmark Comparison Table -->
+      <!-- Per-User 5G NR & Channel Table -->
       <div class="panel">
-        <h2>
-          <span>🏆 Bảng Đối Chứng Thực Nghiệm SB3 (30 Tập Kiểm Thử Độc Lập, J=30, P_i=0.5)</span>
-          <span style="font-size:0.74rem;color:#4ade80;" id="gainBadge">Đang tải kết quả huấn luyện...</span>
-        </h2>
-        <table>
-          <thead>
-            <tr>
-              <th>Thuật Toán</th>
-              <th>Reward TB</th>
-              <th>Tốc Độ Dữ Liệu (Mbps / r_dtr)</th>
-              <th>Tỷ Lệ Phục Vụ R_s</th>
-              <th>K/c Phục Vụ d̄</th>
-              <th>Chạy Thử</th>
-            </tr>
-          </thead>
-          <tbody id="benchBody">
-            <tr><td colspan="6" style="color:var(--muted);text-align:center;">Đang tải báo cáo đánh giá từ ppo/results/evaluation.json...</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Per-User OFDMA & Channel Table -->
-      <div class="panel">
-        <h2>📡 Phân Bổ Băng Thông OFDMA & Kênh A2G NS-3 Thời Gian Thực (30 Mobile Users)</h2>
-        <div style="max-height: 270px; overflow-y: auto;">
+        <h2>📡 Phân Bổ Tài Nguyên 5G NR & Kênh A2G NS-3 Thời Gian Thực</h2>
+        <div style="max-height: 360px; overflow-y: auto;">
           <table>
             <thead>
               <tr>
@@ -305,8 +308,8 @@
 
       <!-- Live Emergency Service Log -->
       <div class="panel">
-        <h2>⚡ Nhật Ký Cấp Phát Kênh & Dịch Vụ Khẩn Cấp Thời Gian Thực (/ns3/network_state)</h2>
-        <div class="log-box" id="packetLogs"></div>
+        <h2>⚡ Nhật Ký Cấp Phát Kênh 5G NR Thời Gian Thực (/ns3/network_state)</h2>
+        <div class="log-box" id="packetLogs" style="height: 220px;"></div>
       </div>
     </div>
   </div>
@@ -540,40 +543,6 @@
       requestAnimationFrame(drawMap);
     }
 
-    async function loadBenchmarks() {
-      try {
-        const res = await fetch('/api/benchmarks');
-        const data = await res.json();
-        const h = data.heldout_30ep_j30_pi05;
-        if (!h) return;
-        const names = [
-          ['aspor', '🚀 ASPOR (Đề xuất)', '#38bdf8'],
-          ['spor', '📘 SPOR (Baseline)', '#4ade80'],
-          ['ppo', '🤖 PPO (No SFE)', '#fbbf24'],
-          ['ddpg', '⚡ DDPG', '#c084fc'],
-          ['fp', '📍 Fixed-Pos (FP)', '#94a3b8']
-        ];
-        document.getElementById('benchBody').innerHTML = names.map(([k, label, col]) => {
-          const r = h[k];
-          if (!r) return '';
-          return `<tr>
-            <td style="color:${col};font-weight:700;">${label}</td>
-            <td><b>${r.mean_step_reward.toFixed(4)}</b></td>
-            <td><b>${r.sum_rate_mbps.toFixed(2)} Mbps</b> (${r.norm_dtr.toFixed(3)})</td>
-            <td style="color:#4ade80;font-weight:700;">${(r.service_ratio * 100).toFixed(1)} %</td>
-            <td>${r.avg_service_dist_m.toFixed(1)} m</td>
-            <td><button class="btn" style="padding:3px 8px;font-size:0.72rem;" onclick="setMode('${k}')">Kích hoạt</button></td>
-          </tr>`;
-        }).join('');
-
-        if (data.aspor_improvements && data.aspor_improvements.vs_spor) {
-          const g = data.aspor_improvements.vs_spor;
-          document.getElementById('gainBadge').textContent =
-            `ASPOR vượt SPOR: +${g.rate_gain_pct}% Tốc độ · +${g.service_ratio_gain_pct}% Tỷ lệ phục vụ · -${g.dist_reduction_pct}% Khoảng cách`;
-        }
-      } catch (e) {}
-    }
-
     async function pollTelemetry() {
       try {
         const res = await fetch('/api/state');
@@ -584,7 +553,7 @@
         const sum = data.summary;
         const uav = data.uav || { x: 350, y: 350, h: 75, gz_x: -65, gz_y: -65, gz_z: 15 };
         document.getElementById('kpi-rate').textContent = `${sum.total_rate_mbps.toFixed(2)} Mbps`;
-        document.getElementById('kpi-dtr').textContent = `Chuẩn hóa r_dtr: ${sum.norm_dtr.toFixed(3)} (B = 10 MHz)`;
+        document.getElementById('kpi-dtr').textContent = `Chuẩn hóa r_dtr: ${sum.norm_dtr.toFixed(3)} (B = 20 MHz)`;
         document.getElementById('kpi-sr').textContent = `${sum.service_ratio_pct.toFixed(1)} %`;
         document.getElementById('kpi-counts').textContent =
           `Phục vụ: ${sum.served_count} / ${sum.demanding_count} cần DV (Tổng ${sum.total_users} user)`;
@@ -601,15 +570,14 @@
           patrol: 'BAY TUẦN TRA',
           hover: 'ĐỨNG YÊN',
           land: 'ĐANG HẠ CÁNH',
-          aspor: 'SB3: ASPOR (ĐỀ XUẤT)',
-          spor: 'SB3: SPOR (BASELINE)',
+          spor: 'SB3: SPOR (SFE-PPO)',
           ppo: 'SB3: PPO CHUẨN',
           ddpg: 'SB3: DDPG',
           fp: 'FIXED-POSITION (FP)',
           manual: 'BAY ĐIỂM CHỌN'
         };
         document.getElementById('kpi-mode').textContent = labels[rawMode] || rawMode.toUpperCase();
-        ['takeoff', 'patrol', 'hover', 'land', 'aspor', 'spor', 'ppo', 'ddpg', 'fp'].forEach(m => {
+        ['takeoff', 'patrol', 'hover', 'land', 'spor', 'ppo', 'ddpg', 'fp'].forEach(m => {
           const b = document.getElementById('btn-' + m);
           if (b) b.classList.toggle('active', m === rawMode);
         });
@@ -653,8 +621,6 @@
       } catch (e) {}
     }
 
-    loadBenchmarks();
-    setInterval(loadBenchmarks, 10000);
     setInterval(pollTelemetry, 200);
     requestAnimationFrame(drawMap);
   </script>

@@ -1,0 +1,6 @@
+﻿Variant,Reward_Mean,Mbps_Mean,ServiceRatioPct_Mean,AvgDistM_Mean,EE_MbitPerJ_Mean
+fp,0.3129,40.24,39.26,1071.0,0.2388
+ddpg,0.5546,152.13,37.55,1077.3,0.9037
+ppo,0.5885,148.04,40.04,811.9,1.0415
+spor,0.6925,147.3,64.94,764.7,0.9989
+spor_feas,0.7177,147.03,71.39,764.7,0.997

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR="/home/doantuyen/WIC-2026"
 export DISPLAY="${DISPLAY:-:0}"
 export GZ_SIM_RESOURCE_PATH="$PROJECT_DIR/models:${GZ_SIM_RESOURCE_PATH:-}"
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
@@ -9,7 +9,7 @@ export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 echo "================================================================"
 echo " Starting UAV Emergency OFDMA Co-Simulation (Gazebo + ROS 2 + NS-3 + SB3)"
 echo "  * 1 Aerial Base Station UAV | 30 Mobile Users (Maxwell-Boltzmann + Poisson)"
-echo "  * Algorithms: ASPOR (Proposed), SPOR (Baseline), PPO, DDPG, FP"
+echo "  * Algorithms: SPOR (Primary), PPO, DDPG, FP (5G NR A2G)"
 echo "================================================================"
 
 pkill -f "uav_iot_ns3_server" 2>/dev/null || true

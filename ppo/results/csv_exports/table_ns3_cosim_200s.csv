@@ -1,0 +1,5 @@
+﻿Algorithm,FullEp_Mbps,Steady_Mbps,FullEp_ServiceRatioPct,Steady_ServiceRatioPct,Steady_Delay_ms,RMS_Track_Lag_m,CPU_Inference_Median_ms
+SPOR,155.44,157.4,79.35,82.85,2.24,1.46,0.389
+PPO,142.83,146.45,44.81,46.97,1.81,1.53,0.347
+DDPG,125.16,125.97,36.06,35.44,1.69,0.09,0.292
+FP,35.15,35.76,40.84,40.76,1.76,0.0,

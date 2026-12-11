@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ROS 2 Launch file for Single-UAV Assisted Post-Disaster Emergency Communication Network
-(Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + SB3 ASPOR/SPOR/PPO/DDPG)
+(Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + SB3 SPOR/PPO/DDPG)
 """
 
 import os
@@ -10,7 +10,7 @@ from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironment
 from launch_ros.actions import Node
 
 
-PROJECT_DIR = "/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR = "/home/doantuyen/WIC-2026"
 MODELS_DIR = os.path.join(PROJECT_DIR, "models")
 NS3_BIN = os.path.join(PROJECT_DIR, "ns3_sim", "uav_iot_ns3_server")
 

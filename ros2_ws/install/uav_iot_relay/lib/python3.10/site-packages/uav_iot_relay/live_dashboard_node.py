@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ROS 2 Node: Live Emergency Communication Web Dashboard Server (`http://localhost:8080`)
-Streams real-time Gazebo + ROS 2 + NS-3 + SB3 state, benchmark evaluation results,
+Streams real-time Gazebo + ROS 2 + NS-3 + SB3 state,
 and forwards interactive flight/algorithm commands (`/uav_fleet/command`) and
 scenario parameters (`/emergency/config`: user count J, Poisson P_i, mobility).
 """
@@ -16,11 +16,10 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
-PROJECT_DIR = "/home/doantuyen/uav_relay_ros2_ns3"
+PROJECT_DIR = "/home/doantuyen/WIC-2026"
 DASHBOARD_DIR = os.path.join(PROJECT_DIR, "web_dashboard")
 DASHBOARD_HTML_PATH = os.path.join(DASHBOARD_DIR, "index.html")
 AERIAL_PNG_PATH = os.path.join(DASHBOARD_DIR, "valley_aerial.png")
-EVAL_JSON_PATH = os.path.join(PROJECT_DIR, "ppo", "results", "evaluation.json")
 
 
 class LiveDashboardNode(Node):
@@ -101,20 +100,6 @@ class LiveDashboardNode(Node):
                         self.wfile.write(content)
                     except Exception as exc:
                         self.send_error(404, str(exc))
-                elif self.path.startswith("/api/benchmarks"):
-                    try:
-                        if os.path.isfile(EVAL_JSON_PATH):
-                            with open(EVAL_JSON_PATH, "rb") as f:
-                                content = f.read()
-                        else:
-                            content = b"{}"
-                        self.send_response(200)
-                        self.send_header("Content-Type", "application/json")
-                        self.send_header("Content-Length", str(len(content)))
-                        self.end_headers()
-                        self.wfile.write(content)
-                    except Exception as exc:
-                        self.send_error(500, str(exc))
                 elif self.path.startswith("/api/state"):
                     with node_ref.state_lock:
                         raw_state = node_ref.latest_state_json

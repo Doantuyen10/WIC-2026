@@ -25,24 +25,24 @@ namespace {
 constexpr int MAX_USERS = 80;
 constexpr int DEFAULT_USERS = 30;
 
-// Baseline Paper Parameters (Chu et al., Drones 2026, 10, 233 - Table 2 & Section 2.2)
-constexpr double kTxPowerWatts = 0.5;                       // Pt = 0.5 W
-constexpr double kTxPowerDbm = 26.989700043360187;          // 10 * log10(0.5 / 1e-3) dBm
-constexpr double kTotalBandwidthHz = 10.0e6;                // B = 10 MHz
-constexpr double kTotalBandwidthMhz = 10.0;
-constexpr double kNoiseDbm = -105.0;                        // sigma^2 = -105 dBm
+// 5G NR Sub-6 GHz (3GPP n78, 3.5 GHz, 20 MHz) A2G Parameters
+constexpr double kTxPowerWatts = 4.0;                       // Pt = 4.0 W (36.02 dBm, 5G NR UAV-gNB)
+constexpr double kTxPowerDbm = 36.020599913279625;          // 10 * log10(4.0 / 1e-3) dBm
+constexpr double kTotalBandwidthHz = 20.0e6;                // B = 20 MHz (5G NR n78)
+constexpr double kTotalBandwidthMhz = 20.0;
+constexpr double kNoiseDbm = -101.0;                        // Thermal noise + NF over 20 MHz
 constexpr double kSnrThresholdDb = 15.0;                    // delta = 15 dB
-constexpr double kEnvEta = 9.61;                            // Al-Hourani urban LoS param eta
-constexpr double kEnvVarSigma = 0.16;                       // Al-Hourani urban LoS param varsigma
-constexpr double kAlphaLosDb = 39.44;                       // 2.0 GHz FSPL @ 1m (38.44) + 1.0 dB LoS
-constexpr double kAlphaNlosDb = 58.44;                      // 2.0 GHz FSPL @ 1m (38.44) + 20.0 dB NLoS
+constexpr double kEnvEta = 9.61;                            // Urban LoS param eta
+constexpr double kEnvVarSigma = 0.16;                       // Urban LoS param varsigma
+constexpr double kAlphaLosDb = 44.32;                       // 3.5 GHz FSPL @ 1m (43.32) + 1.0 dB LoS
+constexpr double kAlphaNlosDb = 63.32;                      // 3.5 GHz FSPL @ 1m (43.32) + 20.0 dB NLoS
 constexpr double kBetaLos = 20.0;
 constexpr double kBetaNlos = 20.0;
-constexpr double kSnrMaxRefDb = 28.0;                       // Reference SNR_max for normalized rate r_dtr
+constexpr double kSnrMaxRefDb = 27.0;                       // Reference SNR_max for normalized rate r_dtr
 
 /**
  * Custom NS-3 PropagationLossModel implementing the probabilistic LoS/NLoS
- * Air-to-Ground emergency communication channel of Chu et al. (Drones 2026, 10, 233, Eqs. 5-9).
+ * 5G NR Air-to-Ground emergency communication channel (3GPP n78, 3.5 GHz).
  */
 class AlHouraniEmergencyLossModel : public PropagationLossModel {
 public:
@@ -216,9 +216,9 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  std::cout << "[NS-3] UAV-Assisted Emergency OFDMA Network Server listening on UDP port "
+  std::cout << "[NS-3] UAV-Assisted 5G NR Emergency Network Server listening on UDP port "
             << port << " (1 Aerial BS UAV, up to " << MAX_USERS
-            << " Maxwell-Boltzmann Mobile Users, B=10 MHz, Pt=0.5 W)\n"
+            << " Maxwell-Boltzmann Mobile Users, 3.5 GHz n78, B=20 MHz, Pt=4.0 W)\n"
             << std::flush;
 
   uint64_t stepCount = 0;

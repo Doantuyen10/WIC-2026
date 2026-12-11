@@ -1,0 +1,67 @@
+{
+  "aspor": {
+    "algo": "aspor",
+    "steps": 240000,
+    "episode": 2400,
+    "elapsed_s": 234.6,
+    "mean_step_reward": 0.8192,
+    "episode_return": 81.922,
+    "norm_dtr": 1.0902,
+    "sum_rate_mbps": 100.046,
+    "service_ratio": 0.6864,
+    "avg_service_dist_m": 731.39,
+    "ee_mbit_per_j": 0.6811,
+    "training_seconds": 291.7
+  },
+  "spor": {
+    "algo": "spor",
+    "steps": 300000,
+    "episode": 3000,
+    "elapsed_s": 115.8,
+    "mean_step_reward": 0.6869,
+    "episode_return": 68.688,
+    "norm_dtr": 0.8328,
+    "sum_rate_mbps": 74.723,
+    "service_ratio": 0.6224,
+    "avg_service_dist_m": 761.73,
+    "ee_mbit_per_j": 0.5091,
+    "training_seconds": 116.2
+  },
+  "ppo": {
+    "algo": "ppo",
+    "steps": 300000,
+    "episode": 3000,
+    "elapsed_s": 100.7,
+    "mean_step_reward": 0.5759,
+    "episode_return": 57.595,
+    "norm_dtr": 0.8009,
+    "sum_rate_mbps": 71.929,
+    "service_ratio": 0.3935,
+    "avg_service_dist_m": 814.53,
+    "ee_mbit_per_j": 0.5072,
+    "training_seconds": 101.0
+  },
+  "ddpg": {
+    "algo": "ddpg",
+    "steps": 300000,
+    "episode": 3000,
+    "elapsed_s": 436.3,
+    "mean_step_reward": 0.4315,
+    "episode_return": 43.154,
+    "norm_dtr": 0.7395,
+    "sum_rate_mbps": 66.742,
+    "service_ratio": 0.2224,
+    "avg_service_dist_m": 1225.67,
+    "ee_mbit_per_j": 0.3469,
+    "training_seconds": 436.3
+  },
+  "fp": {
+    "mean_step_reward": 0.2917,
+    "episode_return": 29.173,
+    "norm_dtr": 0.2015,
+    "sum_rate_mbps": 18.082,
+    "service_ratio": 0.3639,
+    "avg_service_dist_m": 1075.6,
+    "ee_mbit_per_j": 0.1073
+  }
+}
