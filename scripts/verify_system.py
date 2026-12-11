@@ -2,12 +2,13 @@
 """
 End-to-End Integration Verification for UAV 5G NR Emergency System:
   1. Validates XML structure of Gazebo SDF world & 3D post-disaster urban map + PBR textures
-  2. Verifies SHA-256 integrity & loading of all 3 SB3 models (SPOR, PPO, DDPG) in PPOFleetBridge
+  2. Verifies SHA-256 integrity & loading of the SPOR SB3 model in PPOFleetBridge
   3. Spawns the compiled C++ NS-3 server (`uav_iot_ns3_server`) on a test UDP port and verifies
-     live closed-loop JSON co-simulation across all 4 algorithms (`spor`, `ppo`, `ddpg`, `fp`).
+     live closed-loop JSON co-simulation for `spor` and `vehicle_direct` (direct vehicle-to-user 5G).
 """
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -17,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT_DIR = Path("/home/doantuyen/WIC-2026")
+PROJECT_DIR = Path(os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026"))
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
@@ -41,7 +42,7 @@ def main():
         assert p.is_file() and p.stat().st_size > 1024, f"Missing or empty asset: {p}"
     print("  -> SDF XML & visual/plot assets OK!")
 
-    print("[2/3] Loading PPOFleetBridge & Verifying SHA-256 Contract for SPOR, PPO, DDPG...")
+    print("[2/3] Loading PPOFleetBridge & Verifying SHA-256 Contract for SPOR...")
     bridge = PPOFleetBridge(PROJECT_DIR / "ppo", verify_hashes=True)
     assert bridge.hashes_verified, "SHA-256 verification failed"
     print(f"  -> Loaded models: {list(bridge.models.keys())} (SHA-256 verified!)")
@@ -81,7 +82,7 @@ def main():
         raw0, _ = sock.recvfrom(65535)
         ns3_state = json.loads(raw0.decode("utf-8"))
 
-        for algo in ("spor", "ppo", "ddpg", "fp"):
+        for algo in ("spor",):
             bridge.set_algorithm(algo)
             targets, alloc, metrics = bridge.step_closed_loop(uav_poses, iot_telemetry, ns3_state)
             req = {
@@ -104,6 +105,23 @@ def main():
                 f"ServiceRatio={s['service_ratio_pct']:5.1f}% ({s['served_count']}/{s['demanding_count']}) | "
                 f"Next Target=({targets['uav_1']['wx']}, {targets['uav_1']['wy']}, H={targets['uav_1']['wh']}m)"
             )
+
+        # Verify Direct Vehicle-to-User 5G NR mode
+        req_veh = {
+            "deterministic": True,
+            "direct_vehicle": True,
+            "uav": [350.0, 350.0, 1.7],
+            "users": users_xy.ravel().tolist(),
+            "demands": demands,
+        }
+        sock.sendto(json.dumps(req_veh).encode("utf-8"), ("127.0.0.1", test_port))
+        res_veh = json.loads(sock.recvfrom(65535)[0].decode("utf-8"))
+        assert res_veh["backhaul"]["status"] == "DIRECT_TX"
+        sv = res_veh["summary"]
+        print(
+            f"  -> Direct Mode [VEH  ]: NS-3 Rate={sv['total_rate_mbps']:6.2f} Mbps | "
+            f"ServiceRatio={sv['service_ratio_pct']:5.1f}% ({sv['served_count']}/{sv['demanding_count']})"
+        )
     finally:
         sock.close()
         proc.terminate()

@@ -1,11 +1,8 @@
 """
 Closed-Loop SB3 Inference & Resource Allocation Bridge for ROS 2 + Gazebo + NS-3.
 
-Supports live runtime switching between all 4 methods on the Web Dashboard:
-  - `spor`  : Primary SFE-PPO + SGDR (256x256 Shared Feature Extraction PPO)
-  - `ppo`   : Standard SB3 PPO without SFE
-  - `ddpg`  : Standard SB3 Off-Policy DDPG
-  - `fp`    : Fixed-Position Strategy at Emergency Helipad (350, 350, 75m)
+Uses SPOR (256x256 Shared Feature Extraction PPO + SGDR) for 3D UAV-gNB trajectory
+control and 5G NR OFDMA resource allocation.
 """
 
 import hashlib
@@ -43,7 +40,7 @@ def _sha256(path: Path) -> str:
 class PPOFleetBridge:
     """Manages closed-loop SB3 trajectory & OFDMA bandwidth allocation for `uav_1`."""
 
-    SUPPORTED_ALGOS = ("spor", "ppo", "ddpg", "fp")
+    SUPPORTED_ALGOS = ("spor",)
 
     def __init__(self, ppo_dir: Path, verify_hashes: bool = True):
         self.ppo_dir = Path(ppo_dir)
@@ -80,18 +77,17 @@ class PPOFleetBridge:
             self.hashes_verified = True
 
         self.models: Dict[str, Tuple[object, VecNormalize]] = {}
-        for algo in ("spor", "ppo", "ddpg"):
-            art = self.meta["artifacts"][algo]
-            mp = self.models_dir / art["model_file"]
-            vp = self.models_dir / art["vecnorm_file"]
-            vn = VecNormalize.load(str(vp), DummyVecEnv([lambda: BaselineEmergencyEnv()]))
-            vn.training = False
-            vn.norm_reward = False
-            loader = DDPG if algo == "ddpg" else PPO
-            model = loader.load(str(mp), env=vn, device="cpu")
-            self.models[algo] = (model, vn)
+        art = self.meta["artifacts"]["spor"]
+        mp = self.models_dir / art["model_file"]
+        vp = self.models_dir / art["vecnorm_file"]
+        vn = VecNormalize.load(str(vp), DummyVecEnv([lambda: BaselineEmergencyEnv()]))
+        vn.training = False
+        vn.norm_reward = False
+        model = PPO.load(str(mp), env=vn, device="cpu")
+        self.models["spor"] = (model, vn)
 
         self.active_algo = "spor"
+        self._smooth_v = np.zeros(3, dtype=np.float64)
         self.energy_j = E_MAX_JOULES
         self.energy_used_j = 0.0
         self.total_bits = 0.0
@@ -130,6 +126,8 @@ class PPOFleetBridge:
         if algo == "ppo_std":
             algo = "ppo"
         if algo in self.SUPPORTED_ALGOS:
+            if algo != self.active_algo:
+                self._smooth_v = np.zeros(3, dtype=np.float64)
             self.active_algo = algo
 
     def _extract_users_from_state(
@@ -221,7 +219,7 @@ class PPOFleetBridge:
     ) -> Tuple[dict, dict, dict]:
         """
         Compute next 3D UAV target in Gazebo + 5G NR OFDMA resource allocation (assoc, bw)
-        using the currently selected SB3 algorithm (`spor`, `ppo`, `ddpg`, or `fp`).
+        using SPOR.
         """
         pose = uav_poses.get("uav_1", {})
         gx = float(pose.get("x", -65.0))
@@ -235,27 +233,24 @@ class PPOFleetBridge:
         )
         num_users = len(demands)
 
-        algo = self.active_algo
-        if algo == "fp":
-            next_wpos = INITIAL_UAV_POS.copy()
-            v_norm = np.zeros(3, dtype=np.float64)
-            assoc = np.ones(num_users, dtype=np.int32)
-            bw = np.full(num_users, 1.0 / max(1, num_users), dtype=np.float64)
-        else:
-            model, vn = self.models[algo]
-            obs, active_idx = build_baseline_obs(uav_wpos, user_xy, demands)
-            norm_obs = vn.normalize_obs(obs[None, :])
-            raw_act = model.predict(norm_obs, deterministic=True)[0][0]
-            v_norm, assoc, bw = decode_baseline_action(raw_act, active_idx, num_users)
-            lead_s = 2.5
-            next_wpos = np.array(
-                [
-                    np.clip(uav_wpos[0] + v_norm[0] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
-                    np.clip(uav_wpos[1] + v_norm[1] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
-                    np.clip(uav_wpos[2] + v_norm[2] * V_MAX_MPS * lead_s * 0.35, H_MIN_M, H_MAX_M),
-                ],
-                dtype=np.float64,
-            )
+        algo = "spor"
+        model, vn = self.models["spor"]
+        obs, active_idx = build_baseline_obs(uav_wpos, user_xy, demands)
+        norm_obs = vn.normalize_obs(obs[None, :])
+        raw_act = model.predict(norm_obs, deterministic=True)[0][0]
+        v_raw, assoc, bw = decode_baseline_action(raw_act, active_idx, num_users)
+        # Low-pass filter DRL velocity so Poisson user re-indexing never causes sudden jumps
+        self._smooth_v = 0.35 * v_raw + 0.65 * self._smooth_v
+        v_norm = self._smooth_v
+        lead_s = 2.0
+        next_wpos = np.array(
+            [
+                np.clip(uav_wpos[0] + v_norm[0] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
+                np.clip(uav_wpos[1] + v_norm[1] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
+                np.clip(uav_wpos[2] + v_norm[2] * V_MAX_MPS * lead_s * 0.35, H_MIN_M, H_MAX_M),
+            ],
+            dtype=np.float64,
+        )
 
         tgx, tgy, tgz = wireless_to_gazebo(next_wpos[0], next_wpos[1], next_wpos[2])
         w_speed = float(np.hypot(v_norm[0] * V_MAX_MPS, v_norm[1] * V_MAX_MPS))

@@ -35,7 +35,7 @@ EPISODE_STEPS = 100          # 100 slots * 2.0s = 200s mission per episode
 POLICY_DT = 0.5              # ROS 2 closed-loop control update period (2 Hz)
 
 DEFAULT_NUM_USERS = 30
-MODEL_USER_SLOTS = 30
+MODEL_USER_SLOTS = 80
 USER_V_RMS_MPS = 2.2         # Maxwell-Boltzmann RMS speed per axis
 DEFAULT_DEMAND_PROB = 0.5    # P_i = 0.5 (Table 2)
 T_SERVICE_MIN = 2
@@ -48,13 +48,13 @@ BANDWIDTH_HZ = 20.0e6
 BANDWIDTH_MHZ = 20.0
 NOISE_DBM = -101.0
 SNR_THRESHOLD_DB = 15.0
-ENV_ETA = 9.61
-ENV_VARSIGMA = 0.16
+ENV_ETA = 12.08
+ENV_VARSIGMA = 0.11
 ALPHA_LOS_DB = 44.32
 ALPHA_NLOS_DB = 63.32
 BETA_LOS = 20.0
 BETA_NLOS = 20.0
-SHADOW_STD_DB = 1.0
+SHADOW_STD_DB = 2.0
 SNR_MAX_REF_DB = 27.0
 SPEC_EFF_REF = math.log2(1.0 + 10.0 ** (SNR_MAX_REF_DB / 10.0))  # ~8.972 bps/Hz
 D_MAX_PENALTY_M = 1600.0
@@ -437,23 +437,31 @@ class BaselineEmergencyEnv(gym.Env):
         demand_prob: float = DEFAULT_DEMAND_PROB,
         shadow_std_db: float = SHADOW_STD_DB,
         randomize_start: bool = False,
+        randomize_users: bool = False,
     ):
         super().__init__()
+        self.randomize_users = bool(randomize_users)
         self.core = EmergencyWirelessCore(
             num_users=num_users,
             demand_prob=demand_prob,
             shadow_std_db=shadow_std_db,
             randomize_start=randomize_start,
         )
-        obs_dim = 3 + 3 * MODEL_USER_SLOTS   # 93
-        act_dim = 3 + 2 * MODEL_USER_SLOTS   # 63
+        obs_dim = 3 + 3 * MODEL_USER_SLOTS   # 243
+        act_dim = 3 + 2 * MODEL_USER_SLOTS   # 163
         self.observation_space = spaces.Box(-2.0, 2.0, shape=(obs_dim,), dtype=np.float32)
         self.action_space = spaces.Box(-1.0, 1.0, shape=(act_dim,), dtype=np.float32)
         self._active_idx = np.arange(min(num_users, MODEL_USER_SLOTS), dtype=np.int64)
 
     def reset(self, seed: Optional[int] = None, options: Optional[dict] = None):
         super().reset(seed=seed)
-        self.core.reset(seed=seed, options=options)
+        if self.randomize_users and (options is None or "num_users" not in options):
+            j_choice = int(self.np_random.choice([20, 30, 40, 60, 80]))
+            opts = dict(options or {})
+            opts["num_users"] = j_choice
+            self.core.reset(seed=seed, options=opts)
+        else:
+            self.core.reset(seed=seed, options=options)
         obs, self._active_idx = build_baseline_obs(
             self.core.uav_pos, self.core.user_xy, self.core.demands
         )

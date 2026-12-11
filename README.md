@@ -1,101 +1,134 @@
 # WIC-2026: UAV-gNB 5G NR Emergency Communication Network (Gazebo + ROS 2 + NS-3 + SPOR)
 
-Hệ thống tối ưu hóa quỹ đạo bay 3D và phân bổ tài nguyên vô tuyến **5G NR** cho trạm phát sóng bay không người lái (**UAV-gNB**) phục vụ mạng truyền thông khẩn cấp sau thảm họa, tích hợp nền tảng đồng mô phỏng vòng kín thời gian thực **Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + Stable-Baselines3 (`SPOR`) + Web Live Dashboard**.
+Hệ thống tối ưu hóa quỹ đạo bay 3D và phân bổ tài nguyên vô tuyến **5G NR** cho trạm phát sóng bay không người lái (**UAV-gNB**) phối hợp cùng **Xe thông tin quân sự cơ động 6×6 (5G IAB Backhaul)** phục vụ mạng truyền thông khẩn cấp sau thiên tai. Hệ thống tích hợp nền tảng đồng mô phỏng vòng kín thời gian thực **Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + Stable-Baselines3 (`SPOR`) + Web Live Dashboard**.
 
 ---
 
-## 1. Tổng quan kiến trúc hệ thống
+## 1. Kiến trúc hệ thống & Tính năng chính
 
-Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, UAV-gNB mang bộ thu phát **5G NR (3GPP n78, 3.5 GHz, 20 MHz)** được điều động từ bãi đáp khẩn cấp (`Helipad: (350, 350, 75 m)`) để phục vụ các người dùng di động trên mặt đất trong vùng thảm họa `2000 m × 2000 m`.
+Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, **Xe thông tin quân sự 6×6** được triển khai cơ động tại bãi chỉ huy (`(-76, -76)` $\leftrightarrow$ `(240, 240 m)`) cùng **UAV-gNB** cất cánh từ Helipad (`(-65, -65)` $\leftrightarrow$ `(350, 350 m)`) để phủ sóng **5G NR (3GPP n78, 3.5 GHz, 20 MHz)** cho tối đa `80` người dùng di động trong vùng thảm họa `2000 m × 2000 m`.
 
 Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
-1. **Mô phỏng vật lý 3D (Gazebo Sim 8 + `worlds/`)**: Mô phỏng động lực học UAV quadrotor 3D và bản đồ đô thị thảm họa tỷ lệ `1:10` (`[-100, 100]² m`).
+1. **Mô phỏng vật lý 3D (Gazebo Sim 8 + `worlds/` + `models/`)**:
+   - Bản đồ đô thị thảm họa tỷ lệ `1:10` (`[-100, 100]² m`) với các tòa nhà cao tầng (`25–34 m`) và `96` cây xanh tạo hiệu ứng che khuất **Dense Urban NLoS**.
+   - Mô hình UAV quadrotor 3D (`x500_base`) và **Xe thông tin quân sự 6×6** (`ground_base_station`) trang bị cột ăng-ten rút (`telescopic mast`) và chảo vệ tinh 5G NTN.
 2. **Điều phối phân tán (ROS 2 Humble — `ros2_ws/`)**:
-   - `uav_fleet_controller.py`: Bộ điều khiển bám quỹ đạo `20 Hz` với động học quán tính và chuyển đổi chế độ bay.
-   - `ppo_policy_node.py`: Node suy luận chính sách DRL (`2 Hz`) với kiểm tra toàn vẹn `SHA-256` (`PPOFleetBridge`).
-   - `ns3_co_sim_bridge.py`: Cầu nối UDP giao tiếp thời gian thực với máy chủ vô tuyến C++ NS-3.
-   - `live_dashboard_node.py`: Máy chủ Web Dashboard theo dõi & điều khiển trực tiếp.
-3. **Mô phỏng kênh truyền 5G NR (C++ NS-3 — `ns3_sim/`)**: `uav_iot_ns3_server.cc` cài đặt mô hình suy hao xác suất LoS/NLoS Air-to-Ground 5G NR n78 (`AlHouraniEmergencyLossModel`) qua UDP socket.
-4. **Tác tử Học tăng cường sâu (Stable-Baselines3 — `ppo/`)**:
-   - **SPOR (Thuật toán chính)**: Shared Feature Extraction PPO (`256 → 256` ReLU SFE trunk dùng chung giữa Actor và Critic) kết hợp lịch học **SGDR** (*Cosine Annealing with Warm Restarts*).
-   - **Các thuật toán đối chứng**: **PPO** chuẩn (MLP tách rời, không SFE), **DDPG** (Off-policy) và **FP** (Fixed-Position tại Helipad).
+   - `uav_fleet_controller`: Bộ điều khiển bám quỹ đạo `20 Hz` với bộ lọc làm mượt mục tiêu.
+   - `ppo_policy_node`: Node suy luận chính sách **`SPOR`** (`2 Hz`) với kiểm tra toàn vẹn `SHA-256` (`PPOFleetBridge`).
+   - `ns3_co_sim_bridge`: Cầu nối UDP giao tiếp thời gian thực với máy chủ vô tuyến C++ NS-3.
+   - `live_dashboard_node`: Máy chủ Web Dashboard tại cổng `8080`.
+3. **Mô phỏng kênh truyền 5G NR (C++ NS-3 — `ns3_sim/`)**:
+   - Kênh Access **5G NR n78** (`3.5 GHz`, `20 MHz`, `Pt = 4.0 W`) với mô hình che khuất **Dense Urban NLoS** (`η = 12.08, ς = 0.11, σ_sh = 2.0 dB`).
+   - Ánh xạ **CQI (`1–15`) / MCS (`0–27`) / Modulation (`QPSK`–`256QAM`)** chuẩn 3GPP TS 38.214.
+   - **5G Network Slicing**: Slice **`URLLC`** (ưu tiên đội cứu hộ/y tế với trọng số lập lịch `×1.35` và độ trễ xử lý `0.5 ms`) và Slice **`eMBB`**.
+   - **5G IAB Backhaul**: Tính toán trực tiếp liên kết truyền dẫn ngược giữa **UAV-gNB $\leftrightarrow$ Xe Quân Sự** (`40 MHz`, MIMO beamforming `12 dBi`).
+   - **Kịch bản đối chứng `vehicle_direct`**: Cho phép **Xe Quân Sự phát 5G trực tiếp** từ cột ăng-ten `25 m` tới các user (không dùng UAV) để so sánh trực tiếp hiệu quả khi có UAV bay hỗ trợ.
+4. **Tác tử AI điều phối (`ppo/`)**:
+   - Sử dụng duy nhất thuật toán **`SPOR`** (*Shared Feature Extraction PPO + SGDR*), hỗ trợ tối đa **`80` user** (`MODEL_USER_SLOTS = 80`).
 
 ---
 
-## 2. Tham số mô hình 5G NR & Môi trường
+## 2. Tham số kỹ thuật 5G NR
 
 | Tham số | Ký hiệu | Giá trị |
 |---|---|---|
 | Vùng hoạt động 3D | $\Omega$ | `2000 × 2000 m`, độ cao UAV $h \in [50, 100]\text{ m}$ |
-| Vận tốc tối đa & bước thời gian | $v_{\max}, \Delta t$ | `15 m/s`, `2.0 s` (`100 slots/episode = 200 s`) |
-| Số người dùng & vận tốc RMS | $J, v_{\mathrm{rms}}$ | `30` (mở rộng `20–80`), `2.2 m/s` (Maxwell–Boltzmann) |
-| Nhu cầu dịch vụ Poisson | $P_i, [T_{\min}, T_{\max}]$ | `0.5` (`0.2–0.8`), $\mathcal{U}\{2, 6\}$ slots |
-| Chuẩn & băng tần 5G NR | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` |
+| Vận tốc tối đa & bước thời gian | $v_{\max}, \Delta t$ | `15 m/s`, `2.0 s` |
+| Số người dùng & di động | $J, v_{\mathrm{rms}}$ | `20–80` (mặc định `30`), `2.2 m/s` (Maxwell–Boltzmann) |
+| Nhu cầu dịch vụ Poisson | $P_i, [T_{\min}, T_{\max}]$ | `0.2–0.8` (mặc định `0.5`), $\mathcal{U}\{2, 6\}$ slots |
+| Băng tần & Băng thông Access | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` |
 | Công suất phát & nhiễu nền | $P_t, \sigma^2$ | `4.0 W` (`36.02 dBm`), `-101 dBm` |
-| Ngưỡng SNR giải mã | $\delta$ | `15 dB` |
-| Tham số kênh A2G (3.5 GHz) | $\alpha_{\mathrm{LoS}}, \alpha_{\mathrm{NLoS}}, \sigma_{\mathrm{sh}}$ | `44.32 dB`, `63.32 dB`, `1.0 dB` ($\eta=9.61, \varsigma=0.16$) |
-| Trọng số hàm thưởng | $k_1, k_2, k_3$ | `0.40` (tốc độ), `0.40` (tỷ lệ phục vụ), `0.20` (khoảng cách) |
+| Kênh Dense Urban NLoS | $\eta, \varsigma, \sigma_{\mathrm{sh}}$ | `12.08`, `0.11`, `2.0 dB` ($\alpha_{\mathrm{LoS}}=44.32, \alpha_{\mathrm{NLoS}}=63.32\text{ dB}$) |
+| Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe | Kênh `40 MHz`, gain `12 dBi`, cột xe `25 m` tại `(240, 240 m)` |
 
 ---
 
-## 3. Kết quả đánh giá thực nghiệm (5G NR)
-
-### Đánh giá chuẩn 30 tập độc lập (`J = 30, P_i = 0.5`)
-
-| Thuật toán | Step Reward | Tốc độ tổng (Mbps) | Tỷ lệ phục vụ $R_s$ (%) | Khoảng cách TB $\bar{d}$ (m) | Hiệu suất NL (Mbit/J) |
-|---|---:|---:|---:|---:|---:|
-| **FP (Fixed-Pos)** | `0.3129 ± 0.0698` | `40.24 ± 10.95` | `39.26 ± 8.51%` | `1071.0 ± 101.1` | `0.2388 ± 0.0650` |
-| **DDPG** | `0.5546 ± 0.0687` | `152.13 ± 16.41` | `37.55 ± 7.69%` | `1077.3 ± 103.0` | `0.9037 ± 0.0974` |
-| **PPO (No SFE)** | `0.5885 ± 0.0503` | `148.04 ± 13.56` | `40.04 ± 5.36%` | `811.9 ± 89.2` | `1.0415 ± 0.0967` |
-| **SPOR (Chính)** | **`0.6925 ± 0.0435`** | `147.30 ± 7.31` | **`64.94 ± 7.46%`** | **`764.7 ± 59.2`** | `0.9989 ± 0.0499` |
-
-- **SPOR** tăng **+62.19%** tỷ lệ phục vụ $R_s$ so với PPO chuẩn và **+72.94%** so với DDPG, đồng thời giảm **29.02%** khoảng cách phục vụ trung bình so với DDPG.
-- Trong đồng mô phỏng vòng kín C++ NS-3 (`200 s`), **SPOR** đạt tốc độ steady-state **157.40 Mbps**, tỷ lệ phục vụ **82.85%**, độ trễ suy luận CPU **0.39 ms** (`ns-3` UDP RTT **0.25 ms**) và sai số bám quỹ đạo **1.46 m**.
-
----
-
-## 4. Cấu trúc thư mục
+## 3. Cấu trúc thư mục
 
 ```text
 WIC-2026/
-├── ns3_sim/            # Mã nguồn & binary máy chủ kênh truyền 5G NR C++ NS-3
-├── ppo/                # Môi trường Gymnasium, kiến trúc SPOR, huấn luyện, đánh giá & model đã lưu
-├── ppo_retrain_new/    # Kết quả huấn luyện lại độc lập để đối chiếu
-├── ros2_ws/            # Workspace ROS 2 (uav_iot_relay: controller, policy node, NS-3 bridge, launch)
-├── scripts/            # Các script build NS-3, kiểm thử hệ thống, huấn luyện & khởi chạy live
-├── web_dashboard/      # Giao diện Web Live Dashboard theo dõi & chuyển đổi thuật toán trực tiếp
-├── worlds/             # Bản đồ 3D Gazebo Sim 8 (khu đô thị thảm họa)
-├── models/             # Mô hình 3D UAV & vật thể Gazebo
-└── documents/          # Tài liệu tham khảo kỹ thuật
+├── Dockerfile              # Đóng gói môi trường ROS 2 Humble + Gazebo + NS-3 + SB3
+├── docker-compose.yml      # Khởi chạy nhanh container (cổng 8080 + tùy chọn GUI X11)
+├── requirements.txt        # Thư viện Python (PyTorch, Stable-Baselines3, Gymnasium...)
+├── ns3_sim/                # Mã nguồn C++ máy chủ kênh truyền 5G NR NS-3
+├── ppo/                    # Môi trường Gymnasium, mô hình SPOR (80-user) & bridge suy luận
+├── ros2_ws/                # Workspace ROS 2 (uav_iot_relay)
+├── scripts/                # Script build NS-3, kiểm thử hệ thống, huấn luyện & khởi chạy live
+├── web_dashboard/          # Giao diện Web Live Dashboard (:8080)
+├── worlds/                 # Bản đồ 3D Gazebo Sim 8
+└── models/                 # Mô hình 3D UAV, xe thông tin quân sự 6x6, khu đô thị
 ```
 
 ---
 
-## 5. Hướng dẫn cài đặt và chạy nhanh
+## 4. Hướng dẫn cài đặt và chạy
 
-### Bước 1: Biên dịch máy chủ 5G NR NS-3
-```bash
-bash scripts/build_ns3_server.sh
-```
+### Cách 1: Chạy bằng Docker (Khuyên dùng khi clone từ Git)
 
-### Bước 2: Kiểm tra toàn vẹn hệ thống (Gazebo SDF + SHA-256 Model + C++ NS-3)
-```bash
-python3 scripts/verify_system.py
-```
+**Yêu cầu:** Máy đã cài `Docker` và `Docker Compose`.
 
-### Bước 3: Chạy đánh giá lại mô hình & xuất kết quả CSV
-```bash
-python3 ppo/evaluate_ppo.py
-python3 scripts/export_all_csv.py
-```
+1. **Clone repository:**
+   ```bash
+   git clone <URL_REPO_CUA_BAN>
+   cd WIC-2026
+   ```
+2. **Build và chạy ở chế độ Headless (xem trực quan qua Web Dashboard):**
+   ```bash
+   docker compose up --build
+   ```
+   Sau khi khởi động xong, mở trình duyệt tại **`http://localhost:8080`**.
+3. **Chạy kèm cửa sổ Gazebo 3D (trên máy Linux có màn hình X11):**
+   ```bash
+   xhost +local:docker
+   HEADLESS=false docker compose up --build
+   ```
+4. **Dừng hệ thống:**
+   ```bash
+   docker compose down
+   ```
 
-### Bước 4: Huấn luyện lại bộ mô hình DRL (`SPOR`, `PPO`, `DDPG`) *(tùy chọn)*
-```bash
-bash scripts/train_ppo.sh
-```
+---
 
-### Bước 5: Khởi chạy đồng mô phỏng trực tiếp & Web Dashboard
-```bash
-bash scripts/start_live.sh
-```
-Sau khi khởi chạy, mở trình duyệt tại địa chỉ Web Dashboard để quan sát bản đồ 3D, thông số 5G NR theo thời gian thực và chuyển đổi nóng giữa các chế độ `SPOR`, `PPO`, `DDPG`, `FP`.
+### Cách 2: Chạy trực tiếp trên máy Ubuntu (Host)
+
+**Yêu cầu:** Ubuntu 22.04, ROS 2 Humble, Gazebo Sim, `ns-3-dev` (mặc định ở `/home/doantuyen/ns-3-dev` hoặc đặt biến môi trường `NS3_DIR`), Python 3.10+.
+
+1. **Cài đặt thư viện Python:**
+   ```bash
+   pip3 install -r requirements.txt
+   ```
+2. **Biên dịch máy chủ 5G NR NS-3:**
+   ```bash
+   bash scripts/build_ns3_server.sh
+   ```
+3. **Build workspace ROS 2:**
+   ```bash
+   source /opt/ros/humble/setup.bash
+   cd ros2_ws && colcon build --packages-select uav_iot_relay && cd ..
+   ```
+4. **Kiểm tra toàn vẹn hệ thống (Gazebo SDF + SHA-256 `SPOR` + NS-3 5G NR):**
+   ```bash
+   python3 scripts/verify_system.py
+   ```
+5. **Khởi chạy mô phỏng 3D + ROS 2 + NS-3 + Web Dashboard:**
+   ```bash
+   bash scripts/start_live.sh
+   ```
+   *(Để chạy không mở cửa sổ Gazebo GUI: `HEADLESS=true bash scripts/start_live.sh`)*.
+6. *(Tùy chọn)* **Huấn luyện lại mô hình `SPOR`:**
+   ```bash
+   bash scripts/train_ppo.sh
+   ```
+
+---
+
+## 5. Hướng dẫn sử dụng & Demo trên Web Dashboard (`http://localhost:8080`)
+
+1. **Chuyển đổi 2 kịch bản chính để đối chứng khi thuyết trình:**
+   - Nhấn **`🚚 Xe Phát Trực Tiếp`**: UAV đỗ tại Helipad, chỉ dùng cột ăng-ten `25 m` của xe quân sự phát 5G trực tiếp xuống user (bị nhà cao tầng che khuất NLoS nên tỷ lệ phục vụ thấp).
+   - Nhấn **`🚀 SPOR (UAV 5G NR)`**: UAV tự động cất cánh lên độ cao `50–100 m`, bay vào tâm vùng thảm họa bám theo cụm user di động và thiết lập tuyến **5G IAB Backhaul** về xe quân sự, giúp tỷ lệ phục vụ tăng mạnh.
+2. **Điều khiển bay thủ công:** Dùng các nút **`Cất cánh`**, **`Tuần tra`**, **`Đứng yên`**, **`Hạ cánh`**, hoặc **click trực tiếp lên bản đồ** để điều động UAV tới vị trí bất kỳ.
+3. **Thay đổi tải mạng theo thời gian thực:** Điều chỉnh **`Số User (J)`** (`20, 30, 40, 60, 80`) và **`Xác suất nhu cầu Poisson (P_i)`** (`0.2` – `0.8`) hoặc bật/tắt di động ngay dưới bản đồ.
+4. **Quan sát thông số 5G NR trực tiếp:**
+   - Thanh KPI trên cùng: Tốc độ tổng (`Mbps`), `CQI` trung bình, số user `URLLC`/`eMBB`, tỷ lệ phục vụ $R_s$, và trạng thái **5G IAB Backhaul (UAV ↔ Xe)**.
+   - Bảng chi tiết từng user: Hiển thị **Slice (`URLLC` / `eMBB`)**, **SNR**, **CQI & Điều chế (`QPSK`–`256QAM`)**, **Băng thông (`MHz`)** và **Tốc độ (`Mbps`)**.

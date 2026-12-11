@@ -3,9 +3,7 @@
   "baseline_paper": "Chu et al., Trajectory Optimization and Resource Allocation for UAV-Assisted Emergency Communication Networks, Drones 2026, 10, 233",
   "primary_algorithm": "spor",
   "algorithms_trained": [
-    "spor",
-    "ppo",
-    "ddpg"
+    "spor"
   ],
   "num_users_default": 30,
   "demand_prob_default": 0.5,
@@ -30,70 +28,21 @@
       "avg_service_dist_m": 772.52,
       "ee_mbit_per_j": 0.4718,
       "training_seconds": 109.8
-    },
-    "ppo": {
-      "algo": "ppo",
-      "steps": 300000,
-      "episode": 3000,
-      "elapsed_s": 93.3,
-      "mean_step_reward": 0.5497,
-      "episode_return": 54.966,
-      "norm_dtr": 0.8205,
-      "sum_rate_mbps": 73.801,
-      "service_ratio": 0.3177,
-      "avg_service_dist_m": 845.02,
-      "ee_mbit_per_j": 0.4727,
-      "training_seconds": 93.7
-    },
-    "ddpg": {
-      "algo": "ddpg",
-      "steps": 0,
-      "episode": 0,
-      "elapsed_s": 0.2,
-      "mean_step_reward": 0.5404,
-      "episode_return": 54.035,
-      "norm_dtr": 0.8345,
-      "sum_rate_mbps": 74.922,
-      "service_ratio": 0.3551,
-      "avg_service_dist_m": 1084.08,
-      "ee_mbit_per_j": 0.4452,
-      "training_seconds": 385.0
-    },
-    "fp": {
-      "mean_step_reward": 0.5441,
-      "episode_return": 54.406,
-      "norm_dtr": 0.8324,
-      "sum_rate_mbps": 74.71,
-      "service_ratio": 0.3639,
-      "avg_service_dist_m": 1075.6,
-      "ee_mbit_per_j": 0.4434
     }
   },
   "model_file": "spor_uav.zip",
   "vecnorm_file": "vecnorm_spor.pkl",
-  "model_sha256": "26339adf5cee33ff967f2aefffbc119b955f8d88bdcdcea8891177000ea30c61",
-  "vecnorm_sha256": "469b22ed2bfd5dc64220dd306338ab1ea9b8eda0c5a070b02e9c47678383b1c5",
-  "env_sha256": "eb572de7cfddca752849a62b6ed18b34c08a9ba723430b15b991fc7ca59ae9db",
+  "model_sha256": "b5d537612af87fda10634c660814a3e0b214431e9de678db900a305ce0d07a61",
+  "vecnorm_sha256": "416226b68f51ce69a0d3280133dcfb32972043fcae5bf70701078b1ee9564ef8",
+  "env_sha256": "ba790d1f514057b2a862801740253e543378f0488f912638c853d4092f1aee71",
   "spor_models_sha256": "5b6e968e206b5c7a6d0ae7e224e48ed61f132311d3838e256339d6db92401925",
   "base_env_sha256": "f94b0821456f842b73d00f4d863b81ce061051df83274293ef36010b0e9c47e9",
   "artifacts": {
     "spor": {
       "model_file": "spor_uav.zip",
       "vecnorm_file": "vecnorm_spor.pkl",
-      "model_sha256": "26339adf5cee33ff967f2aefffbc119b955f8d88bdcdcea8891177000ea30c61",
-      "vecnorm_sha256": "469b22ed2bfd5dc64220dd306338ab1ea9b8eda0c5a070b02e9c47678383b1c5"
-    },
-    "ppo": {
-      "model_file": "ppo_uav.zip",
-      "vecnorm_file": "vecnorm_ppo.pkl",
-      "model_sha256": "e697e205e520b83296cf80b0f28a56e79c93da208e5b39673d8e0860881bba8d",
-      "vecnorm_sha256": "b79d0fb5419aa8377726f432df1638c050dc4b75c3c5a176d06bd563c4fdb5ca"
-    },
-    "ddpg": {
-      "model_file": "ddpg_uav.zip",
-      "vecnorm_file": "vecnorm_ddpg.pkl",
-      "model_sha256": "2e131b3e8e3e090eb37e5b57d383eaaee25f0844bb9b86394da19e205ab3982f",
-      "vecnorm_sha256": "f5d249183c603d0879f4f538432ab44c18e6eff4d228d2f0744f2896618e917f"
+      "model_sha256": "b5d537612af87fda10634c660814a3e0b214431e9de678db900a305ce0d07a61",
+      "vecnorm_sha256": "416226b68f51ce69a0d3280133dcfb32972043fcae5bf70701078b1ee9564ef8"
     }
   }
 }

@@ -3,155 +3,175 @@
   <model name="ground_base_station">
     <static>true</static>
     <link name="base_station_link">
-      <!-- Raised Concrete Platform -->
-      <visual name="foundation">
-        <pose>0 0 0.12 0 0 0</pose>
+      <!-- Heavy-Duty 6x6 Military Chassis Frame -->
+      <visual name="chassis_frame">
+        <pose>0 0 0.72 0 0 0</pose>
         <geometry>
-          <box>
-            <size>8.5 7.5 0.24</size>
-          </box>
+          <box><size>7.4 2.35 0.42</size></box>
         </geometry>
         <material>
-          <ambient>0.46 0.48 0.50 1</ambient>
-          <diffuse>0.58 0.60 0.63 1</diffuse>
+          <ambient>0.14 0.16 0.12 1</ambient>
+          <diffuse>0.20 0.23 0.17 1</diffuse>
         </material>
       </visual>
 
-      <!-- Modern Control Center Building with PBR Facade Texture -->
-      <visual name="control_shelter">
-        <pose>-1.8 0 1.85 0 0 0</pose>
+      <!-- Front Armored Bumper & Grille -->
+      <visual name="front_bumper">
+        <pose>3.78 0 0.75 0 0 0</pose>
         <geometry>
-          <box>
-            <size>4.2 4.6 3.2</size>
-          </box>
+          <box><size>0.32 2.48 0.46</size></box>
         </geometry>
         <material>
-          <diffuse>1 1 1 1</diffuse>
-          <specular>0.35 0.35 0.4 1</specular>
-          <pbr>
-            <metal>
-              <albedo_map>model://ground_base_station/textures/building_facade.png</albedo_map>
-              <roughness>0.4</roughness>
-            </metal>
-          </pbr>
+          <ambient>0.10 0.11 0.10 1</ambient>
+          <diffuse>0.16 0.18 0.15 1</diffuse>
         </material>
       </visual>
 
-      <!-- Overhanging Modern Roof -->
-      <visual name="shelter_roof">
-        <pose>-1.8 0 3.55 0 0 0</pose>
+      <!-- Armored Military Cab (Olive Drab) -->
+      <visual name="armored_cab">
+        <pose>2.45 0 1.72 0 0 0</pose>
         <geometry>
-          <box>
-            <size>4.6 5.0 0.22</size>
-          </box>
+          <box><size>2.25 2.42 1.62</size></box>
         </geometry>
         <material>
-          <ambient>0.14 0.24 0.38 1</ambient>
-          <diffuse>0.18 0.32 0.50 1</diffuse>
+          <ambient>0.22 0.27 0.16 1</ambient>
+          <diffuse>0.31 0.38 0.22 1</diffuse>
+          <specular>0.15 0.15 0.12 1</specular>
         </material>
       </visual>
 
-      <!-- Rooftop HVAC & Satellite Dish -->
-      <visual name="rooftop_hvac">
-        <pose>-2.4 -1.1 3.95 0 0 0</pose>
+      <!-- Armored Windshield Visor -->
+      <visual name="cab_windshield">
+        <pose>3.58 0 2.02 0 0 0</pose>
         <geometry>
-          <box><size>1.1 0.9 0.55</size></box>
+          <box><size>0.06 2.05 0.62</size></box>
         </geometry>
         <material>
-          <ambient>0.65 0.68 0.70 1</ambient>
-          <diffuse>0.78 0.80 0.82 1</diffuse>
+          <ambient>0.05 0.08 0.12 1</ambient>
+          <diffuse>0.08 0.14 0.20 1</diffuse>
+          <specular>0.6 0.7 0.8 1</specular>
         </material>
       </visual>
 
+      <!-- Headlights -->
+      <visual name="headlight_l">
+        <pose>3.95 0.88 0.82 0 0 0</pose>
+        <geometry><box><size>0.06 0.28 0.16</size></box></geometry>
+        <material><ambient>0.9 0.9 0.7 1</ambient><diffuse>1 1 0.85 1</diffuse><emissive>0.7 0.7 0.4 1</emissive></material>
+      </visual>
+      <visual name="headlight_r">
+        <pose>3.95 -0.88 0.82 0 0 0</pose>
+        <geometry><box><size>0.06 0.28 0.16</size></box></geometry>
+        <material><ambient>0.9 0.9 0.7 1</ambient><diffuse>1 1 0.85 1</diffuse><emissive>0.7 0.7 0.4 1</emissive></material>
+      </visual>
+
+      <!-- Tactical 5G NR Command & Comms Shelter (Rear Module) -->
+      <visual name="comms_shelter">
+        <pose>-1.25 0 2.02 0 0 0</pose>
+        <geometry>
+          <box><size>4.65 2.52 2.18</size></box>
+        </geometry>
+        <material>
+          <ambient>0.20 0.25 0.15 1</ambient>
+          <diffuse>0.29 0.35 0.20 1</diffuse>
+          <specular>0.15 0.15 0.12 1</specular>
+        </material>
+      </visual>
+
+      <!-- Side Tactical Equipment Boxes & HVAC Unit -->
+      <visual name="shelter_hvac">
+        <pose>0.65 0 3.35 0 0 0</pose>
+        <geometry>
+          <box><size>0.95 1.35 0.48</size></box>
+        </geometry>
+        <material>
+          <ambient>0.26 0.30 0.22 1</ambient>
+          <diffuse>0.36 0.40 0.30 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- 6x6 Off-Road Military Tires (3 Axles) -->
+      <visual name="wheel_fl">
+        <pose>2.35 1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="wheel_fr">
+        <pose>2.35 -1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="wheel_ml">
+        <pose>-0.65 1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="wheel_mr">
+        <pose>-0.65 -1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="wheel_rl">
+        <pose>-2.35 1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+      <visual name="wheel_rr">
+        <pose>-2.35 -1.24 0.56 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.56</radius><length>0.42</length></cylinder></geometry>
+        <material><ambient>0.07 0.07 0.07 1</ambient><diffuse>0.12 0.12 0.12 1</diffuse></material>
+      </visual>
+
+      <!-- Tactical 5G NTN Satellite Backhaul Dish on Shelter Roof -->
       <visual name="sat_dish_mast">
-        <pose>-1.2 1.2 3.92 0 0 0</pose>
-        <geometry>
-          <cylinder><radius>0.08</radius><length>0.65</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.5 0.52 0.55 1</ambient>
-          <diffuse>0.7 0.72 0.75 1</diffuse>
-        </material>
+        <pose>-0.75 0.45 3.38 0 0 0</pose>
+        <geometry><cylinder><radius>0.08</radius><length>0.55</length></cylinder></geometry>
+        <material><ambient>0.25 0.28 0.22 1</ambient><diffuse>0.35 0.38 0.32 1</diffuse></material>
       </visual>
       <visual name="sat_dish">
-        <pose>-1.2 1.2 4.25 0 -0.55 0.4</pose>
-        <geometry>
-          <cylinder><radius>0.75</radius><length>0.12</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.9 0.92 0.95 1</ambient>
-          <diffuse>0.98 0.98 1.0 1</diffuse>
-        </material>
+        <pose>-0.75 0.45 3.72 0 -0.55 0.4</pose>
+        <geometry><cylinder><radius>0.68</radius><length>0.10</length></cylinder></geometry>
+        <material><ambient>0.75 0.78 0.72 1</ambient><diffuse>0.88 0.90 0.85 1</diffuse></material>
       </visual>
 
-      <!-- Red & White Telecom Lattice Tower (4-tier) -->
-      <visual name="tower_tier_1">
-        <pose>2.2 0 1.8 0 0 0</pose>
-        <geometry>
-          <cylinder><radius>0.38</radius><length>3.2</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.86 0.16 0.12 1</ambient>
-          <diffuse>0.94 0.20 0.15 1</diffuse>
-        </material>
+      <!-- Deployable Telescopic 5G NR Backhaul / Relay Mast (Rear-Mounted) -->
+      <visual name="telescopic_mast_base">
+        <pose>-3.15 0 3.15 0 0 0</pose>
+        <geometry><cylinder><radius>0.20</radius><length>2.4</length></cylinder></geometry>
+        <material><ambient>0.22 0.25 0.19 1</ambient><diffuse>0.30 0.34 0.26 1</diffuse></material>
+      </visual>
+      <visual name="telescopic_mast_mid">
+        <pose>-3.15 0 5.30 0 0 0</pose>
+        <geometry><cylinder><radius>0.14</radius><length>2.2</length></cylinder></geometry>
+        <material><ambient>0.45 0.48 0.45 1</ambient><diffuse>0.62 0.65 0.62 1</diffuse></material>
+      </visual>
+      <visual name="telescopic_mast_top">
+        <pose>-3.15 0 7.15 0 0 0</pose>
+        <geometry><cylinder><radius>0.09</radius><length>1.8</length></cylinder></geometry>
+        <material><ambient>0.60 0.62 0.60 1</ambient><diffuse>0.75 0.78 0.75 1</diffuse></material>
       </visual>
 
-      <visual name="tower_tier_2">
-        <pose>2.2 0 4.8 0 0 0</pose>
-        <geometry>
-          <cylinder><radius>0.31</radius><length>2.8</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.92 0.92 0.94 1</ambient>
-          <diffuse>0.98 0.98 1.0 1</diffuse>
-        </material>
-      </visual>
-
-      <visual name="tower_tier_3">
-        <pose>2.2 0 7.6 0 0 0</pose>
-        <geometry>
-          <cylinder><radius>0.24</radius><length>2.8</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.86 0.16 0.12 1</ambient>
-          <diffuse>0.94 0.20 0.15 1</diffuse>
-        </material>
-      </visual>
-
-      <visual name="tower_tier_4">
-        <pose>2.2 0 10.2 0 0 0</pose>
-        <geometry>
-          <cylinder><radius>0.18</radius><length>2.4</length></cylinder>
-        </geometry>
-        <material>
-          <ambient>0.92 0.92 0.94 1</ambient>
-          <diffuse>0.98 0.98 1.0 1</diffuse>
-        </material>
-      </visual>
-
-      <!-- High-Gain 5GHz MIMO Sector Antenna Array -->
+      <!-- 5G NR MIMO Sector Antenna Array on Telescopic Mast -->
       <visual name="sector_1">
-        <pose>2.2 0.48 10.6 0 0 0</pose>
-        <geometry><box><size>0.26 0.12 1.5</size></box></geometry>
-        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        <pose>-3.15 0.34 7.45 0 0 0</pose>
+        <geometry><box><size>0.22 0.10 1.25</size></box></geometry>
+        <material><ambient>0.82 0.84 0.80 1</ambient><diffuse>0.92 0.94 0.90 1</diffuse></material>
       </visual>
       <visual name="sector_2">
-        <pose>1.82 -0.26 10.6 0 0 1.047</pose>
-        <geometry><box><size>0.26 0.12 1.5</size></box></geometry>
-        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        <pose>-3.44 -0.18 7.45 0 0 1.047</pose>
+        <geometry><box><size>0.22 0.10 1.25</size></box></geometry>
+        <material><ambient>0.82 0.84 0.80 1</ambient><diffuse>0.92 0.94 0.90 1</diffuse></material>
       </visual>
       <visual name="sector_3">
-        <pose>2.58 -0.26 10.6 0 0 -1.047</pose>
-        <geometry><box><size>0.26 0.12 1.5</size></box></geometry>
-        <material><ambient>0.9 0.9 0.9 1</ambient><diffuse>1 1 1 1</diffuse></material>
+        <pose>-2.86 -0.18 7.45 0 0 -1.047</pose>
+        <geometry><box><size>0.22 0.10 1.25</size></box></geometry>
+        <material><ambient>0.82 0.84 0.80 1</ambient><diffuse>0.92 0.94 0.90 1</diffuse></material>
       </visual>
 
-      <!-- Aviation Warning Beacon Top -->
+      <!-- Tactical Status Beacon -->
       <visual name="tower_beacon">
-        <pose>2.2 0 11.65 0 0 0</pose>
-        <geometry>
-          <sphere><radius>0.26</radius></sphere>
-        </geometry>
+        <pose>-3.15 0 8.22 0 0 0</pose>
+        <geometry><sphere><radius>0.18</radius></sphere></geometry>
         <material>
           <ambient>0.0 0.85 1.0 1</ambient>
           <diffuse>0.0 0.95 1.0 1</diffuse>
@@ -159,10 +179,10 @@
         </material>
       </visual>
 
-      <collision name="shelter_collision">
-        <pose>0 0 2.0 0 0 0</pose>
+      <collision name="vehicle_collision">
+        <pose>0.1 0 1.65 0 0 0</pose>
         <geometry>
-          <box><size>7.0 6.0 4.0</size></box>
+          <box><size>7.6 2.65 3.1</size></box>
         </geometry>
       </collision>
     </link>

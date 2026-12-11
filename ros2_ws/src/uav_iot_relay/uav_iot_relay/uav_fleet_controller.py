@@ -30,8 +30,8 @@ from std_msgs.msg import String, Bool
 
 HELIPAD_SPAWN = (-65.0, -65.0, 0.34)
 CRUISE_ALT_GZ = 15.0  # 15m Gazebo = 75m Wireless (range [10m..20m] <-> [50m..100m])
-DRL_MODES = ("spor", "ppo", "ddpg", "fp")
-VALID_MODES = ("standby", "takeoff", "hover", "patrol", "land", "manual") + DRL_MODES
+DRL_MODES = ("spor",)
+VALID_MODES = ("standby", "takeoff", "hover", "patrol", "land", "manual", "vehicle_direct") + DRL_MODES
 
 
 def quat_to_yaw(qx: float, qy: float, qz: float, qw: float) -> float:
@@ -95,7 +95,13 @@ class UAVFleetController(Node):
         if self.st["odom_is_relative"] is None:
             dist_from_origin = math.hypot(ox, oy)
             dist_from_spawn = math.hypot(ox - sx, oy - sy)
-            self.st["odom_is_relative"] = dist_from_origin < dist_from_spawn
+            # Guard against initial (0,0,0) odom frame before Gazebo physics steps
+            if dist_from_spawn < 5.0:
+                self.st["odom_is_relative"] = False
+            elif dist_from_origin > 0.25:
+                self.st["odom_is_relative"] = dist_from_origin < dist_from_spawn
+            else:
+                return
 
         if self.st["odom_is_relative"]:
             self.st["x"] = sx + ox
@@ -118,8 +124,20 @@ class UAVFleetController(Node):
             data = json.loads(msg.data)
             tgt = data.get("targets", {}).get("uav_1")
             if tgt and "x" in tgt and "y" in tgt:
-                tz = float(tgt.get("z", CRUISE_ALT_GZ))
-                self.st["ppo_target"] = (float(tgt["x"]), float(tgt["y"]), tz)
+                nx = max(-96.0, min(96.0, float(tgt["x"])))
+                ny = max(-96.0, min(96.0, float(tgt["y"])))
+                nz = max(10.0, min(20.0, float(tgt.get("z", CRUISE_ALT_GZ))))
+                prev = self.st["ppo_target"]
+                if prev is None:
+                    self.st["ppo_target"] = (nx, ny, nz)
+                else:
+                    # Smooth 2 Hz target updates to prevent sudden quadrotor jerks
+                    a = 0.40
+                    self.st["ppo_target"] = (
+                        a * nx + (1.0 - a) * prev[0],
+                        a * ny + (1.0 - a) * prev[1],
+                        a * nz + (1.0 - a) * prev[2],
+                    )
         except Exception:
             pass
 
@@ -132,6 +150,7 @@ class UAVFleetController(Node):
             if cmd_mode in VALID_MODES:
                 self.mode = cmd_mode
                 self.mode_start_time = time.time()
+                self.st["ppo_target"] = None
                 self.get_logger().info(f"Switched UAV flight/DRL mode -> {self.mode}")
 
                 if cmd_mode == "takeoff":
@@ -170,7 +189,7 @@ class UAVFleetController(Node):
 
     def compute_target(self, elapsed: float):
         sx, sy, sz = HELIPAD_SPAWN
-        if self.mode == "standby":
+        if self.mode in ("standby", "vehicle_direct"):
             return (sx, sy, sz)
         if self.mode == "takeoff":
             return (self.st["target_x"], self.st["target_y"], CRUISE_ALT_GZ)
@@ -213,7 +232,7 @@ class UAVFleetController(Node):
         self.st["target_x"], self.st["target_y"], self.st["target_z"] = tx, ty, tz
 
         horiz_to_pad = math.hypot(self.st["x"] - sx, self.st["y"] - sy)
-        is_landed = (self.mode == "standby") or (
+        is_landed = (self.mode in ("standby", "vehicle_direct")) or (
             self.mode == "land" and self.st["z"] <= 0.50 and horiz_to_pad <= 2.0
         )
 
@@ -234,10 +253,10 @@ class UAVFleetController(Node):
             ey = ty - self.st["y"]
             ez = tz - self.st["z"]
 
-            kp_xy = 0.95
-            kp_z = 1.35
-            max_vxy = 5.5
-            max_vz = 3.2 if self.mode != "land" else 2.2
+            kp_xy = 0.65
+            kp_z = 1.10
+            max_vxy = 2.5
+            max_vz = 2.0 if self.mode != "land" else 1.8
 
             if self.st["z"] < 5.0 and self.mode != "land":
                 vx_w = max(-0.8, min(0.8, kp_xy * ex * 0.3))

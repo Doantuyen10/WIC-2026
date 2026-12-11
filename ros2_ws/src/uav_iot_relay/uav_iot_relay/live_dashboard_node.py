@@ -16,7 +16,7 @@ from rclpy.node import Node
 from std_msgs.msg import String
 
 
-PROJECT_DIR = "/home/doantuyen/WIC-2026"
+PROJECT_DIR = os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026")
 DASHBOARD_DIR = os.path.join(PROJECT_DIR, "web_dashboard")
 DASHBOARD_HTML_PATH = os.path.join(DASHBOARD_DIR, "index.html")
 AERIAL_PNG_PATH = os.path.join(DASHBOARD_DIR, "valley_aerial.png")

@@ -79,7 +79,7 @@
     }
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(6, 1fr);
       gap: 11px;
       margin-bottom: 13px;
     }
@@ -213,10 +213,8 @@
       <button class="btn" id="btn-hover" onclick="setMode('hover')" style="border-color:#f59e0b;">⏸ Đứng yên</button>
       <button class="btn" id="btn-land" onclick="setMode('land')" style="border-color:#ef4444;">🛬 Hạ cánh</button>
       <span style="color:#475569;">|</span>
-      <button class="btn" id="btn-spor" onclick="setMode('spor')" style="border-color:#22c55e;" title="Mô hình chính: 256x256 SFE-PPO + SGDR">🚀 SPOR (SFE-PPO)</button>
-      <button class="btn" id="btn-ppo" onclick="setMode('ppo')" style="border-color:#f59e0b;">🤖 PPO Chuẩn</button>
-      <button class="btn" id="btn-ddpg" onclick="setMode('ddpg')" style="border-color:#a855f7;">⚡ DDPG</button>
-      <button class="btn" id="btn-fp" onclick="setMode('fp')" style="border-color:#94a3b8;">📍 Fixed-Pos (FP)</button>
+      <button class="btn" id="btn-spor" onclick="setMode('spor')" style="border-color:#22c55e;" title="AI điều phối UAV-gNB 5G NR (SPOR)">🚀 SPOR (UAV 5G NR)</button>
+      <button class="btn" id="btn-vehicle_direct" onclick="setMode('vehicle_direct')" style="border-color:#bef264;" title="Kịch bản đối chứng: Xe quân sự phát 5G trực tiếp không qua UAV">🚚 Xe Phát Trực Tiếp</button>
     </div>
   </header>
 
@@ -245,6 +243,11 @@
       <div class="kpi-label">Chế Độ / Thuật Toán SB3</div>
       <div class="kpi-val" id="kpi-mode" style="color:#38bdf8;font-size:1.25rem;">STANDBY</div>
       <div class="kpi-sub" id="kpi-batt">Công suất: -- W · Pin: -- %</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">5G IAB Backhaul (UAV ↔ Xe)</div>
+      <div class="kpi-val" id="kpi-bh-rate" style="color:#bef264;font-size:1.35rem;">-- Mbps</div>
+      <div class="kpi-sub" id="kpi-bh-sub">SNR: -- dB · CQI: -- · LoS: --%</div>
     </div>
   </div>
 
@@ -283,6 +286,36 @@
     </div>
 
     <div class="right-col">
+      <!-- 5G IAB Backhaul Telemetry Panel -->
+      <div class="panel" style="padding: 10px 14px;">
+        <h2 style="margin-bottom: 6px;">
+          <span>🚚 Liên Kết 5G IAB Backhaul: UAV-gNB ↔ Xe Thông Tin Quân Sự (240, 240 m)</span>
+          <span id="bh-status-badge" class="tag tag-ok">CONNECTED</span>
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:0.78rem;">
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 9px;">
+            <div style="color:var(--muted);font-size:0.68rem;">DUNG LƯỢNG IAB</div>
+            <div id="bh-cap" style="font-weight:700;color:#bef264;font-size:0.98rem;">-- Mbps</div>
+          </div>
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 9px;">
+            <div style="color:var(--muted);font-size:0.68rem;">SNR BACKHAUL</div>
+            <div id="bh-snr" style="font-weight:700;color:#38bdf8;font-size:0.98rem;">-- dB</div>
+          </div>
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 9px;">
+            <div style="color:var(--muted);font-size:0.68rem;">CQI / ĐIỀU CHẾ</div>
+            <div id="bh-cqi" style="font-weight:700;color:#fbbf24;font-size:0.98rem;">CQI --</div>
+          </div>
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 9px;">
+            <div style="color:var(--muted);font-size:0.68rem;">K/C TỚI XE 3D</div>
+            <div id="bh-dist" style="font-weight:700;color:#e2e8f0;font-size:0.98rem;">-- m</div>
+          </div>
+          <div style="background:#0f172a;border:1px solid #1e293b;border-radius:6px;padding:6px 9px;">
+            <div style="color:var(--muted);font-size:0.68rem;">XÁC SUẤT LoS</div>
+            <div id="bh-los" style="font-weight:700;color:#4ade80;font-size:0.98rem;">-- %</div>
+          </div>
+        </div>
+      </div>
+
       <!-- Per-User 5G NR & Channel Table -->
       <div class="panel">
         <h2>📡 Phân Bổ Tài Nguyên 5G NR & Kênh A2G NS-3 Thời Gian Thực</h2>
@@ -291,12 +324,11 @@
             <thead>
               <tr>
                 <th>User</th>
-                <th>Vai Trò</th>
+                <th>Slice 5G</th>
                 <th>Tọa Độ (x, y)</th>
-                <th>Nhu Cầu ρ_j</th>
-                <th>K/c Ngang</th>
-                <th>SNR (dB)</th>
-                <th>Băng Thông B_j</th>
+                <th>Nhu Cầu</th>
+                <th>SNR / CQI (Mod)</th>
+                <th>Băng Thông</th>
                 <th>Tốc Độ R_j</th>
                 <th>Trạng Thái</th>
               </tr>
@@ -441,19 +473,53 @@
       ctx.font = 'bold 9px sans-serif';
       ctx.fillText('H (Command)', hpx - 28, hpy + 22);
 
+      // Tactical Military 5G IAB Vehicle at (-76, -76) <-> (240, 240)
+      const [vx, vy] = worldToCanvas(240, 240);
+      ctx.fillStyle = '#65a30d';
+      ctx.strokeStyle = '#bef264';
+      ctx.lineWidth = 1.6;
+      ctx.fillRect(vx - 8, vy - 5, 16, 10);
+      ctx.strokeRect(vx - 8, vy - 5, 16, 10);
+      ctx.fillStyle = '#bef264';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('Xe 5G IAB', vx - 22, vy + 17);
+
       if (latestState && latestState.uav) {
         const uav = latestState.uav;
         const users = latestState.users || [];
         const [ux, uy] = worldToCanvas(uav.x, uav.y);
+        const isVehDirect = (latestState.flight_mode === 'vehicle_direct') ||
+                            (latestState.backhaul && latestState.backhaul.status === 'DIRECT_TX');
+        const txX = isVehDirect ? vx : ux;
+        const txY = isVehDirect ? vy : uy;
 
-        // Effective 15 dB coverage circle (~920m wireless = 92m Gazebo at H=95m)
-        const covRadM = 580.0 + (uav.h - 50.0) * 6.8;
+        // 5G IAB Backhaul Link (only when UAV is active relay)
+        const bh = latestState.backhaul;
+        if (!isVehDirect) {
+          ctx.strokeStyle = (bh && bh.status === 'DEGRADED') ? '#f59e0b' : '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath(); ctx.moveTo(vx, vy); ctx.lineTo(ux, uy); ctx.stroke();
+          ctx.setLineDash([]);
+          if (bh) {
+            const mx = (vx + ux) * 0.5;
+            const my = (vy + uy) * 0.5;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fillRect(mx - 42, my - 10, 84, 14);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 8.5px sans-serif';
+            ctx.fillText(`IAB ${bh.capacity_mbps.toFixed(0)} Mbps`, mx - 38, my);
+          }
+        }
+
+        // Effective 15 dB coverage circle
+        const covRadM = isVehDirect ? 380.0 : (580.0 + (uav.h - 50.0) * 6.8);
         const covPx = ((covRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
-        ctx.fillStyle = 'rgba(34, 197, 94, 0.08)';
-        ctx.strokeStyle = 'rgba(34, 197, 94, 0.45)';
+        ctx.fillStyle = isVehDirect ? 'rgba(190, 242, 100, 0.08)' : 'rgba(34, 197, 94, 0.08)';
+        ctx.strokeStyle = isVehDirect ? 'rgba(190, 242, 100, 0.55)' : 'rgba(34, 197, 94, 0.45)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 4]);
-        ctx.beginPath(); ctx.arc(ux, uy, covPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(txX, txY, covPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.setLineDash([]);
 
         // UAV Trail
@@ -471,18 +537,18 @@
           ctx.globalAlpha = 1.0;
         }
 
-        // Solid green OFDMA active links (width proportional to allocated bandwidth MHz!)
+        // Solid green OFDMA active links (from UAV or from Military Vehicle in direct mode)
         users.forEach(u => {
           if (u.served === 1) {
             const [jx, jy] = worldToCanvas(u.x, u.y);
-            ctx.strokeStyle = '#22c55e';
+            ctx.strokeStyle = isVehDirect ? '#bef264' : '#22c55e';
             ctx.lineWidth = Math.min(6.5, 1.2 + u.bw_mhz * 0.9);
             ctx.globalAlpha = 0.78;
-            ctx.beginPath(); ctx.moveTo(ux, uy); ctx.lineTo(jx, jy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(txX, txY); ctx.lineTo(jx, jy); ctx.stroke();
             ctx.globalAlpha = 1.0;
 
-            const px = ux + (jx - ux) * animPhase;
-            const py = uy + (jy - uy) * animPhase;
+            const px = txX + (jx - txX) * animPhase;
+            const py = txY + (jy - txY) * animPhase;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
           }
@@ -553,7 +619,10 @@
         const sum = data.summary;
         const uav = data.uav || { x: 350, y: 350, h: 75, gz_x: -65, gz_y: -65, gz_z: 15 };
         document.getElementById('kpi-rate').textContent = `${sum.total_rate_mbps.toFixed(2)} Mbps`;
-        document.getElementById('kpi-dtr').textContent = `Chuẩn hóa r_dtr: ${sum.norm_dtr.toFixed(3)} (B = 20 MHz)`;
+        const avgCqi = (sum.avg_cqi !== undefined) ? sum.avg_cqi.toFixed(1) : '--';
+        const urllcN = sum.urllc_served ?? 0;
+        const embbN = sum.embb_served ?? 0;
+        document.getElementById('kpi-dtr').textContent = `CQI TB: ${avgCqi} · URLLC: ${urllcN} · eMBB: ${embbN} (B = 20 MHz)`;
         document.getElementById('kpi-sr').textContent = `${sum.service_ratio_pct.toFixed(1)} %`;
         document.getElementById('kpi-counts').textContent =
           `Phục vụ: ${sum.served_count} / ${sum.demanding_count} cần DV (Tổng ${sum.total_users} user)`;
@@ -570,22 +639,34 @@
           patrol: 'BAY TUẦN TRA',
           hover: 'ĐỨNG YÊN',
           land: 'ĐANG HẠ CÁNH',
-          spor: 'SB3: SPOR (SFE-PPO)',
-          ppo: 'SB3: PPO CHUẨN',
-          ddpg: 'SB3: DDPG',
-          fp: 'FIXED-POSITION (FP)',
+          spor: 'AI: SPOR (UAV 5G NR)',
+          vehicle_direct: 'XE PHÁT TRỰC TIẾP',
           manual: 'BAY ĐIỂM CHỌN'
         };
         document.getElementById('kpi-mode').textContent = labels[rawMode] || rawMode.toUpperCase();
-        ['takeoff', 'patrol', 'hover', 'land', 'spor', 'ppo', 'ddpg', 'fp'].forEach(m => {
+        ['takeoff', 'patrol', 'hover', 'land', 'spor', 'vehicle_direct'].forEach(m => {
           const b = document.getElementById('btn-' + m);
           if (b) b.classList.toggle('active', m === rawMode);
         });
 
+        const bh = data.backhaul;
+        if (bh) {
+          document.getElementById('kpi-bh-rate').textContent = `${bh.capacity_mbps.toFixed(1)} Mbps`;
+          document.getElementById('kpi-bh-sub').textContent =
+            `SNR: ${bh.snr_db.toFixed(1)} dB · CQI ${bh.cqi} (${bh.modulation}) · LoS: ${(bh.los_prob * 100).toFixed(0)}%`;
+          document.getElementById('bh-cap').textContent = `${bh.capacity_mbps.toFixed(2)} Mbps`;
+          document.getElementById('bh-snr').textContent = `${bh.snr_db.toFixed(1)} dB`;
+          document.getElementById('bh-cqi').textContent = `CQI ${bh.cqi} · ${bh.modulation}`;
+          document.getElementById('bh-dist').textContent = `${bh.dist_m.toFixed(0)} m`;
+          document.getElementById('bh-los').textContent = `${(bh.los_prob * 100).toFixed(1)} %`;
+          const badge = document.getElementById('bh-status-badge');
+          badge.textContent = bh.status || 'CONNECTED';
+          badge.className = (bh.status === 'DEGRADED') ? 'tag tag-wait' : 'tag tag-ok';
+        }
         if (data.ppo && data.ppo.uavs && data.ppo.uavs.uav_1) {
           const pu = data.ppo.uavs.uav_1;
           document.getElementById('kpi-batt').textContent =
-            `Công suất Zeng: ${pu.power_w.toFixed(1)} W · Pin: ${pu.battery_pct.toFixed(1)} %`;
+            `Công suất: ${pu.power_w.toFixed(1)} W · Pin: ${pu.battery_pct.toFixed(1)}%`;
         }
 
         uavTrail.push([uav.x, uav.y]);
@@ -599,13 +680,16 @@
               ? '<span class="tag tag-ok">ĐANG PHỤC VỤ</span>'
               : '<span class="tag tag-wait">CHỜ / NGOÀI VÙNG</span>';
           }
+          const sliceTag = (u.slice === 'URLLC')
+            ? '<span class="tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid #ef4444;">URLLC</span>'
+            : '<span class="tag" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid #0284c7;">eMBB</span>';
+          const cqiTxt = (u.cqi !== undefined) ? `CQI ${u.cqi} (${u.modulation || 'QPSK'})` : '--';
           return `<tr>
             <td><b>${u.id}</b></td>
-            <td>${u.role || ''}</td>
+            <td>${sliceTag}</td>
             <td>(${u.x.toFixed(0)}, ${u.y.toFixed(0)})</td>
             <td>${u.demand === 1 ? '<b style="color:#f87171;">ρ = 1</b>' : '<span style="color:#94a3b8;">ρ = 0</span>'}</td>
-            <td>${u.horiz_dist_m.toFixed(0)} m</td>
-            <td>${u.snr_db.toFixed(1)} dB</td>
+            <td>${u.snr_db.toFixed(1)} dB · <span style="color:#fbbf24;">${cqiTxt}</span></td>
             <td style="color:#38bdf8;font-weight:600;">${u.bw_mhz.toFixed(2)} MHz</td>
             <td style="color:#4ade80;font-weight:700;">${u.rate_mbps.toFixed(2)} Mbps</td>
             <td>${stBadge}</td>
@@ -616,7 +700,9 @@
           const b = lg.status === 'SERVED'
             ? '<span class="tag tag-ok">SERVED</span>'
             : '<span class="tag tag-wait">OUTAGE</span>';
-          return `<div class="log-line">[${lg.time}] <b>${lg.user_id}</b> (${lg.role}) | Dist=${lg.dist_m}m | SNR=${lg.snr_db}dB | BW=${lg.bw_mhz}MHz | Rate=<b>${lg.rate_mbps}Mbps</b> ${b}</div>`;
+          const sl = lg.slice || 'eMBB';
+          const cq = (lg.cqi !== undefined) ? `CQI=${lg.cqi} (${lg.modulation || ''}) | ` : '';
+          return `<div class="log-line">[${lg.time}] <b>${lg.user_id}</b> [${sl}] | ${cq}SNR=${lg.snr_db}dB | BW=${lg.bw_mhz}MHz | Rate=<b>${lg.rate_mbps}Mbps</b> ${b}</div>`;
         }).join('');
       } catch (e) {}
     }

@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <iomanip>
@@ -32,13 +33,20 @@ constexpr double kTotalBandwidthHz = 20.0e6;                // B = 20 MHz (5G NR
 constexpr double kTotalBandwidthMhz = 20.0;
 constexpr double kNoiseDbm = -101.0;                        // Thermal noise + NF over 20 MHz
 constexpr double kSnrThresholdDb = 15.0;                    // delta = 15 dB
-constexpr double kEnvEta = 9.61;                            // Urban LoS param eta
-constexpr double kEnvVarSigma = 0.16;                       // Urban LoS param varsigma
+constexpr double kEnvEta = 12.08;                           // Dense Urban + Foliage NLoS param eta
+constexpr double kEnvVarSigma = 0.11;                       // Dense Urban + Foliage NLoS param varsigma
 constexpr double kAlphaLosDb = 44.32;                       // 3.5 GHz FSPL @ 1m (43.32) + 1.0 dB LoS
 constexpr double kAlphaNlosDb = 63.32;                      // 3.5 GHz FSPL @ 1m (43.32) + 20.0 dB NLoS
 constexpr double kBetaLos = 20.0;
 constexpr double kBetaNlos = 20.0;
 constexpr double kSnrMaxRefDb = 27.0;                       // Reference SNR_max for normalized rate r_dtr
+
+// Tactical Military Vehicle 5G IAB Backhaul Parameters (Gazebo (-76, -76) <-> (240, 240))
+constexpr double kVehicleX = 240.0;
+constexpr double kVehicleY = 240.0;
+constexpr double kVehicleMastH = 25.0;                      // Elevated telescopic mast (m)
+constexpr double kIabBeamGainDb = 12.0;                     // Directional MIMO beamforming gain (dBi)
+constexpr double kIabBandwidthMhz = 40.0;                   // Dedicated 5G IAB backhaul carrier (MHz)
 
 /**
  * Custom NS-3 PropagationLossModel implementing the probabilistic LoS/NLoS
@@ -58,7 +66,7 @@ public:
   AlHouraniEmergencyLossModel() {
     m_shadowRng = CreateObject<NormalRandomVariable>();
     m_shadowRng->SetAttribute("Mean", DoubleValue(0.0));
-    m_shadowRng->SetAttribute("Variance", DoubleValue(1.0)); // sigma_G = 1.0 dB
+    m_shadowRng->SetAttribute("Variance", DoubleValue(4.0)); // sigma_G = 2.0 dB (dense buildings + trees)
   }
 
   ~AlHouraniEmergencyLossModel() override = default;
@@ -110,6 +118,36 @@ private:
 };
 
 NS_OBJECT_ENSURE_REGISTERED(AlHouraniEmergencyLossModel);
+
+/**
+ * Map downlink SNR (dB) to 3GPP TS 38.214 5G NR CQI (1-15), MCS (0-27), and Modulation.
+ */
+void Compute5gNrLinkMetrics(double snrDb, int &cqi, int &mcs,
+                            const char *&modulation) {
+  if (snrDb < 0.0) {
+    cqi = 1; mcs = 0; modulation = "QPSK";
+  } else if (snrDb < 4.0) {
+    cqi = 3; mcs = 2; modulation = "QPSK";
+  } else if (snrDb < 8.0) {
+    cqi = 5; mcs = 5; modulation = "QPSK";
+  } else if (snrDb < 12.0) {
+    cqi = 7; mcs = 10; modulation = "16QAM";
+  } else if (snrDb < 15.0) {
+    cqi = 9; mcs = 14; modulation = "16QAM";
+  } else if (snrDb < 18.0) {
+    cqi = 10; mcs = 17; modulation = "64QAM";
+  } else if (snrDb < 21.0) {
+    cqi = 11; mcs = 19; modulation = "64QAM";
+  } else if (snrDb < 24.0) {
+    cqi = 12; mcs = 21; modulation = "64QAM";
+  } else if (snrDb < 27.0) {
+    cqi = 13; mcs = 23; modulation = "256QAM";
+  } else if (snrDb < 30.0) {
+    cqi = 14; mcs = 25; modulation = "256QAM";
+  } else {
+    cqi = 15; mcs = 27; modulation = "256QAM";
+  }
+}
 
 std::vector<double> ExtractArray(const std::string &json,
                                  const std::string &key) {
@@ -174,16 +212,23 @@ int main(int argc, char *argv[]) {
   NodeContainer uavNode;
   uavNode.Create(1);
 
+  NodeContainer vehicleNode;
+  vehicleNode.Create(1);
+
   NodeContainer userNodes;
   userNodes.Create(MAX_USERS);
 
   MobilityHelper mobility;
   mobility.SetMobilityModel("ns3::ConstantPositionMobilityModel");
   mobility.Install(uavNode);
+  mobility.Install(vehicleNode);
   mobility.Install(userNodes);
 
   Ptr<MobilityModel> uavMob = uavNode.Get(0)->GetObject<MobilityModel>();
   uavMob->SetPosition(Vector(350.0, 350.0, 75.0));
+
+  Ptr<MobilityModel> vehicleMob = vehicleNode.Get(0)->GetObject<MobilityModel>();
+  vehicleMob->SetPosition(Vector(kVehicleX, kVehicleY, kVehicleMastH));
 
   for (int i = 0; i < MAX_USERS; ++i) {
     double ux = 200.0 + (1600.0 * (i % 6)) / 5.0;
@@ -244,8 +289,10 @@ int main(int argc, char *argv[]) {
     buffer[n] = '\0';
     std::string req(buffer, static_cast<size_t>(n));
 
+    bool directVehicle = false;
     if (!req.empty() && req[0] == '{') {
       bool det = ExtractBool(req, "deterministic", false);
+      directVehicle = ExtractBool(req, "direct_vehicle", false);
       a2gLoss->SetShadowEnabled(!det);
 
       std::vector<double> uavArr = ExtractArray(req, "uav");
@@ -315,6 +362,8 @@ int main(int argc, char *argv[]) {
 
     stepCount++;
     Vector uPos = uavMob->GetPosition();
+    Ptr<MobilityModel> txMob = directVehicle ? vehicleMob : uavMob;
+    Vector txPos = txMob->GetPosition();
 
     struct UserEval {
       double x = 0.0;
@@ -332,6 +381,10 @@ int main(int argc, char *argv[]) {
       double bwMhz = 0.0;
       double rateMbps = 0.0;
       double delayMs = 50.0;
+      int cqi = 1;
+      int mcs = 0;
+      const char *modulation = "QPSK";
+      const char *slice = "eMBB";
     };
 
     std::vector<UserEval> evals(activeUsers);
@@ -340,20 +393,20 @@ int main(int argc, char *argv[]) {
     int servedCount = 0;
     double sumDemandHorizDist = 0.0;
 
-    // Pass 1: Physical channel & coverage evaluation in NS-3
+    // Pass 1: Physical channel & coverage evaluation in NS-3 (UAV-gNB or Direct Vehicle)
     for (int i = 0; i < activeUsers; ++i) {
       Ptr<MobilityModel> jMob = userNodes.Get(i)->GetObject<MobilityModel>();
       Vector jPos = jMob->GetPosition();
-      double dx = uPos.x - jPos.x;
-      double dy = uPos.y - jPos.y;
+      double dx = txPos.x - jPos.x;
+      double dy = txPos.y - jPos.y;
       double hDist = std::hypot(dx, dy);
-      double d3d = uavMob->GetDistanceFrom(jMob);
+      double d3d = txMob->GetDistanceFrom(jMob);
 
-      double rxDbm = a2gLoss->CalcRxPower(kTxPowerDbm, uavMob, jMob);
+      double rxDbm = a2gLoss->CalcRxPower(kTxPowerDbm, txMob, jMob);
       double snrDb = rxDbm - kNoiseDbm;
       double snrLin = std::pow(10.0, std::max(-20.0, snrDb) / 10.0);
       double spec = std::log2(1.0 + snrLin);
-      double pLos = a2gLoss->CalcLosProb(uavMob, jMob);
+      double pLos = a2gLoss->CalcLosProb(txMob, jMob);
 
       evals[i].x = jPos.x;
       evals[i].y = jPos.y;
@@ -365,6 +418,8 @@ int main(int argc, char *argv[]) {
       evals[i].losProb = pLos;
       evals[i].demand = demands[i];
       evals[i].covered = (snrDb >= kSnrThresholdDb) ? 1 : 0;
+      evals[i].slice = (i % 5 == 0) ? "URLLC" : "eMBB";
+      Compute5gNrLinkMetrics(snrDb, evals[i].cqi, evals[i].mcs, evals[i].modulation);
 
       if (evals[i].demand == 1) {
         demandingCount++;
@@ -396,33 +451,46 @@ int main(int argc, char *argv[]) {
       }
     }
 
-    // Pass 2: Enforce OFDMA total bandwidth constraint C6: sum_{j in M(t)} b_j(t) = 1
+    // Pass 2: Enforce 5G NR OFDMA bandwidth budget with URLLC slice priority boost
     double bwWeightSum = 0.0;
     for (int i = 0; i < activeUsers; ++i) {
       if (evals[i].served == 1) {
-        bwWeightSum += std::max(1e-6, reqBw[i]);
+        double sliceBoost = (std::strcmp(evals[i].slice, "URLLC") == 0) ? 1.35 : 1.0;
+        bwWeightSum += std::max(1e-6, reqBw[i]) * sliceBoost;
       }
     }
 
     double totalRateMbps = 0.0;
     double sumSnrServed = 0.0;
     double sumDelayServed = 0.0;
+    double sumCqiServed = 0.0;
+    int urllcServed = 0;
+    int embbServed = 0;
 
     for (int i = 0; i < activeUsers; ++i) {
       if (evals[i].served == 1 && bwWeightSum > 0.0) {
-        evals[i].bwRatio = std::max(1e-6, reqBw[i]) / bwWeightSum;
+        bool isUrllc = (std::strcmp(evals[i].slice, "URLLC") == 0);
+        double sliceBoost = isUrllc ? 1.35 : 1.0;
+        evals[i].bwRatio = (std::max(1e-6, reqBw[i]) * sliceBoost) / bwWeightSum;
         evals[i].bwMhz = evals[i].bwRatio * kTotalBandwidthMhz;
-        // Eq. (15): R_j(t) = B_j(t) * log2(1 + Gamma_j(t))
+        // R_j(t) = B_j(t) * log2(1 + Gamma_j(t))
         evals[i].rateMbps = evals[i].bwMhz * evals[i].specEff;
-        // Packet transmission + propagation delay for 1024-byte emergency frame
+        // 5G NR slot + propagation + transmission delay (URLLC mini-slot vs eMBB)
         double propMs = (evals[i].dist3d / 3.0e8) * 1000.0;
         double txMs = (1024.0 * 8.0) /
                       std::max(1e4, evals[i].rateMbps * 1.0e6) * 1000.0;
-        evals[i].delayMs = 1.2 + propMs + txMs;
+        double procMs = isUrllc ? 0.5 : 1.2;
+        evals[i].delayMs = procMs + propMs + txMs;
 
         totalRateMbps += evals[i].rateMbps;
         sumSnrServed += evals[i].snrDb;
         sumDelayServed += evals[i].delayMs;
+        sumCqiServed += static_cast<double>(evals[i].cqi);
+        if (isUrllc) {
+          urllcServed++;
+        } else {
+          embbServed++;
+        }
       } else {
         evals[i].bwRatio = 0.0;
         evals[i].bwMhz = 0.0;
@@ -441,16 +509,55 @@ int main(int argc, char *argv[]) {
     double avgSnrDb = (servedCount > 0) ? (sumSnrServed / servedCount) : 0.0;
     double avgDelayMs =
         (servedCount > 0) ? (sumDelayServed / servedCount) : 45.0;
+    double avgCqi = (servedCount > 0) ? (sumCqiServed / servedCount) : 0.0;
 
     double gzX = (uPos.x / 10.0) - 100.0;
     double gzY = (uPos.y / 10.0) - 100.0;
     double gzZ = uPos.z / 5.0;
+
+    // 5G IAB Backhaul Link evaluation (UAV-gNB <-> Tactical Military Vehicle)
+    double bhDx = uPos.x - kVehicleX;
+    double bhDy = uPos.y - kVehicleY;
+    double bhDz = std::max(1.0, uPos.z - kVehicleMastH);
+    double bhHorizM = std::hypot(bhDx, bhDy);
+    double bhDist3d = std::max(1.0, std::sqrt(bhDx * bhDx + bhDy * bhDy + bhDz * bhDz));
+    double bhPhiDeg = std::asin(std::clamp(bhDz / bhDist3d, 0.0, 1.0)) * (180.0 / M_PI);
+    // Elevated mast-to-UAV link experiences significantly higher LoS probability
+    double bhLosProb = 1.0 / (1.0 + 4.88 * std::exp(-0.43 * (bhPhiDeg - 4.88)));
+    double bhLogD = std::log10(bhDist3d);
+    double bhLossDb = bhLosProb * (kAlphaLosDb + kBetaLos * bhLogD) +
+                      (1.0 - bhLosProb) * (kAlphaNlosDb + kBetaNlos * bhLogD);
+    double bhNoiseDbm = kNoiseDbm + 3.01; // 40 MHz vs 20 MHz (+3 dB)
+    double bhSnrDb = (kTxPowerDbm + kIabBeamGainDb - bhLossDb) - bhNoiseDbm;
+    double bhSnrLin = std::pow(10.0, std::max(-20.0, bhSnrDb) / 10.0);
+    double bhCapMbps = kIabBandwidthMhz * std::log2(1.0 + bhSnrLin);
+    int bhCqi = 1, bhMcs = 0;
+    const char *bhMod = "QPSK";
+    const char *bhStatus = (bhSnrDb >= 10.0) ? "CONNECTED" : "DEGRADED";
+    if (directVehicle) {
+      bhStatus = "DIRECT_TX";
+      bhCapMbps = totalRateMbps;
+      bhSnrDb = avgSnrDb;
+      bhDist3d = 0.0;
+      bhHorizM = 0.0;
+      bhLosProb = 1.0;
+      bhCqi = static_cast<int>(std::round(avgCqi));
+    }
+    Compute5gNrLinkMetrics(bhSnrDb, bhCqi, bhMcs, bhMod);
 
     std::ostringstream json;
     json << std::fixed << std::setprecision(3);
     json << "{\"step\":" << stepCount << ",\"uav\":{"
          << "\"x\":" << uPos.x << ",\"y\":" << uPos.y << ",\"h\":" << uPos.z
          << ",\"gz_x\":" << gzX << ",\"gz_y\":" << gzY << ",\"gz_z\":" << gzZ
+         << "},\"backhaul\":{"
+         << "\"vehicle_x\":" << kVehicleX << ",\"vehicle_y\":" << kVehicleY
+         << ",\"dist_m\":" << bhDist3d << ",\"horiz_m\":" << bhHorizM
+         << ",\"los_prob\":" << bhLosProb << ",\"snr_db\":" << bhSnrDb
+         << ",\"cqi\":" << bhCqi << ",\"mcs\":" << bhMcs
+         << ",\"modulation\":\"" << bhMod << "\""
+         << ",\"capacity_mbps\":" << bhCapMbps
+         << ",\"status\":\"" << bhStatus << "\""
          << "},\"users\":[";
 
     for (int i = 0; i < activeUsers; ++i) {
@@ -472,7 +579,11 @@ int main(int argc, char *argv[]) {
            << ",\"bw_ratio\":" << evals[i].bwRatio
            << ",\"bw_mhz\":" << evals[i].bwMhz
            << ",\"rate_mbps\":" << evals[i].rateMbps
-           << ",\"delay_ms\":" << evals[i].delayMs << "}";
+           << ",\"delay_ms\":" << evals[i].delayMs
+           << ",\"cqi\":" << evals[i].cqi
+           << ",\"mcs\":" << evals[i].mcs
+           << ",\"modulation\":\"" << evals[i].modulation << "\""
+           << ",\"slice\":\"" << evals[i].slice << "\"}";
     }
 
     json << "],\"summary\":{"
@@ -488,7 +599,10 @@ int main(int argc, char *argv[]) {
          << ",\"served_count\":" << servedCount
          << ",\"total_users\":" << activeUsers
          << ",\"avg_snr_db\":" << avgSnrDb
-         << ",\"avg_delay_ms\":" << avgDelayMs << "}}\n";
+         << ",\"avg_delay_ms\":" << avgDelayMs
+         << ",\"avg_cqi\":" << avgCqi
+         << ",\"urllc_served\":" << urllcServed
+         << ",\"embb_served\":" << embbServed << "}}\n";
 
     std::string reply = json.str();
     sendto(sockfd, reply.c_str(), reply.size(), 0,
@@ -497,24 +611,28 @@ int main(int argc, char *argv[]) {
     if (stepCount % 7 == 1) {
       std::ostringstream termLog;
       termLog << std::fixed << std::setprecision(2);
-      termLog << "\n================ [NS-3 EMERGENCY OFDMA STEP #" << stepCount
+      termLog << "\n================ [NS-3 5G NR n78 STEP #" << stepCount
               << "] ================\n"
-              << "  * UAV Aerial BS : Wireless=(" << uPos.x << ", " << uPos.y
+              << "  * UAV-gNB (5G NR) : Wireless=(" << uPos.x << ", " << uPos.y
               << ", H=" << uPos.z << "m) | Gazebo=(" << gzX << ", " << gzY
               << ", " << gzZ << "m)\n"
-              << "  * Service Status: Serving " << servedCount << " / "
-              << demandingCount << " demanding users (Covered="
-              << coveredDemandCount << ", Total J=" << activeUsers
-              << ") -> Service Ratio = " << (serviceRatio * 100.0) << "%\n"
-              << "  * OFDMA 10 MHz  : Sum Rate = " << totalRateMbps
-              << " Mbps (r_dtr=" << normDtr
+              << "  * Network Slicing : Serving " << servedCount << " / "
+              << demandingCount << " (URLLC=" << urllcServed << ", eMBB=" << embbServed
+              << ", J=" << activeUsers << ") -> Service Ratio = " << (serviceRatio * 100.0) << "%\n"
+              << "  * 5G NR 20 MHz    : Sum Rate = " << totalRateMbps
+              << " Mbps (Avg CQI=" << avgCqi
               << ") | Avg Dist = " << avgServiceDistM
               << " m | Avg SNR = " << avgSnrDb
-              << " dB | Avg Delay = " << avgDelayMs << " ms\n";
+              << " dB | Avg Delay = " << avgDelayMs << " ms\n"
+              << "  * 5G IAB Backhaul : UAV <-> Military Vehicle (240,240) Dist=" << bhDist3d
+              << " m | LoS=" << (bhLosProb * 100.0) << "% | SNR=" << bhSnrDb
+              << " dB (CQI " << bhCqi << " " << bhMod << ") | Cap=" << bhCapMbps
+              << " Mbps [" << bhStatus << "]\n";
       std::cout << termLog.str() << std::flush;
 
-      std::ofstream logFile("/home/doantuyen/uav_relay_ros2_ns3/ns3_live.log",
-                            std::ios::out | std::ios::app);
+      const char *projEnv = std::getenv("WIC_PROJECT_DIR");
+      std::string logPath = std::string(projEnv ? projEnv : "/home/doantuyen/WIC-2026") + "/ns3_live.log";
+      std::ofstream logFile(logPath, std::ios::out | std::ios::app);
       if (logFile.is_open()) {
         logFile << termLog.str();
       }

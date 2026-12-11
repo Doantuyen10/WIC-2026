@@ -35,69 +35,69 @@ WORLD_SPAN_GZ = 280.0
 # Placed cleanly inside the 16 city blocks away from all roads (x=0,+-48,+-94; y=0,+-48,+-94; y=x)
 # and keeping central UAV cruise/takeoff airspace clear!
 URBAN_BUILDINGS = [
-    # --- NW Quadrant (Mix of 19.5m Skyscraper, 14.5m Ruin, Mid-rise & 2.8m-4.2m Low-rise) ---
-    ("bldg_nw_1", -63.0, 63.0, 11.0, 9.5, 14.5, "ruined"),
-    ("bldg_nw_5", -80.0, 80.0, 8.5, 7.0, 3.4, "collapsed"),
-    ("bldg_nw_7", -80.0, 61.0, 7.5, 6.8, 2.8, "lowrise"),
-    ("bldg_nw_2", -19.0, 65.0, 11.5, 10.0, 19.5, "skyscraper"),
-    ("bldg_nw_6", -35.0, 80.0, 9.0, 7.0, 4.2, "residential"),
-    ("bldg_nw_8", -35.0, 61.0, 8.0, 6.8, 8.4, "damaged"),
-    ("bldg_nw_3", -74.0, 28.0, 11.0, 10.0, 5.2, "collapsed"),
-    ("bldg_nw_9", -60.0, 14.0, 8.8, 7.5, 12.2, "damaged"),
-    ("bldg_nw_4", -28.0, 28.0, 9.8, 9.0, 9.6, "ruined"),
-    ("bldg_nw_10", -14.0, 15.0, 7.6, 6.8, 3.1, "lowrise"),
+    # --- NW Quadrant (Tall 28-31m Skyscrapers, 20-23m Ruins, 12-16m Mid-rise & 5-7m Low-rise for NLoS) ---
+    ("bldg_nw_1", -63.0, 63.0, 11.0, 9.5, 22.0, "ruined"),
+    ("bldg_nw_5", -80.0, 80.0, 8.5, 7.0, 6.2, "collapsed"),
+    ("bldg_nw_7", -80.0, 61.0, 7.5, 6.8, 5.4, "lowrise"),
+    ("bldg_nw_2", -19.0, 65.0, 11.5, 10.0, 30.0, "skyscraper"),
+    ("bldg_nw_6", -35.0, 80.0, 9.0, 7.0, 7.8, "residential"),
+    ("bldg_nw_8", -35.0, 61.0, 8.0, 6.8, 13.5, "damaged"),
+    ("bldg_nw_3", -74.0, 28.0, 11.0, 10.0, 9.2, "collapsed"),
+    ("bldg_nw_9", -60.0, 14.0, 8.8, 7.5, 19.0, "damaged"),
+    ("bldg_nw_4", -28.0, 28.0, 9.8, 9.0, 15.5, "ruined"),
+    ("bldg_nw_10", -14.0, 15.0, 7.6, 6.8, 5.8, "lowrise"),
 
-    # --- NE Quadrant (21.5m Landmark Skyscraper, 17.2m Damaged High-Rise & Low-rise contrast) ---
-    ("bldg_ne_1", 20.0, 73.0, 12.0, 10.0, 21.5, "skyscraper"),
-    ("bldg_ne_7", 36.0, 81.0, 8.2, 6.8, 3.5, "lowrise"),
-    ("bldg_ne_8", 16.0, 58.0, 8.0, 6.5, 7.2, "residential"),
-    ("bldg_ne_6", 60.0, 81.0, 9.2, 7.6, 4.6, "collapsed"),
-    ("bldg_ne_2", 79.0, 60.0, 10.5, 8.8, 13.8, "ruined"),
-    ("bldg_ne_3", 75.0, 28.0, 11.5, 9.5, 17.2, "highrise_damaged"),
-    ("bldg_ne_9", 60.0, 15.0, 8.5, 7.2, 3.0, "lowrise"),
-    ("bldg_ne_4", 34.0, 15.0, 8.5, 7.2, 4.5, "collapsed"),
-    ("bldg_ne_5", 15.0, 34.0, 8.4, 7.4, 9.2, "office"),
+    # --- NE Quadrant (34m Landmark Skyscraper, 26m Damaged High-Rise & Dense Mid-rise) ---
+    ("bldg_ne_1", 20.0, 73.0, 12.0, 10.0, 34.0, "skyscraper"),
+    ("bldg_ne_7", 36.0, 81.0, 8.2, 6.8, 6.5, "lowrise"),
+    ("bldg_ne_8", 16.0, 58.0, 8.0, 6.5, 12.0, "residential"),
+    ("bldg_ne_6", 60.0, 81.0, 9.2, 7.6, 8.2, "collapsed"),
+    ("bldg_ne_2", 79.0, 60.0, 10.5, 8.8, 21.5, "ruined"),
+    ("bldg_ne_3", 75.0, 28.0, 11.5, 9.5, 26.5, "highrise_damaged"),
+    ("bldg_ne_9", 60.0, 15.0, 8.5, 7.2, 5.6, "lowrise"),
+    ("bldg_ne_4", 34.0, 15.0, 8.5, 7.2, 8.0, "collapsed"),
+    ("bldg_ne_5", 15.0, 34.0, 8.4, 7.4, 15.0, "office"),
 
-    # --- SW Quadrant (16.0m West Tower, 12.6m Apt, Low-rise & Open Helipad Takeoff Corridor) ---
-    ("bldg_sw_1", -74.0, -20.0, 11.2, 9.2, 16.0, "skyscraper"),
-    ("bldg_sw_5", -60.0, -35.0, 8.2, 7.0, 2.9, "lowrise"),
-    ("bldg_sw_2", -20.0, -74.0, 11.0, 9.2, 5.4, "collapsed"),
-    ("bldg_sw_6", -36.0, -60.0, 8.8, 7.5, 12.6, "damaged"),
-    ("bldg_sw_3", -34.0, -15.0, 8.6, 7.4, 7.4, "ruined"),
-    ("bldg_sw_4", -15.0, -34.0, 8.4, 7.4, 3.8, "collapsed"),
+    # --- SW Quadrant (25m West Tower, 19.5m Apt & Open Helipad Takeoff Corridor) ---
+    ("bldg_sw_1", -74.0, -20.0, 11.2, 9.2, 25.0, "skyscraper"),
+    ("bldg_sw_5", -60.0, -35.0, 8.2, 7.0, 5.5, "lowrise"),
+    ("bldg_sw_2", -20.0, -74.0, 11.0, 9.2, 9.5, "collapsed"),
+    ("bldg_sw_6", -36.0, -60.0, 8.8, 7.5, 19.5, "damaged"),
+    ("bldg_sw_3", -34.0, -15.0, 8.6, 7.4, 12.2, "ruined"),
+    ("bldg_sw_4", -15.0, -34.0, 8.4, 7.4, 6.8, "collapsed"),
 
-    # --- SE Quadrant (10.2m Hospital + 3.2m Triage Annex, 18.2m South Tower, 15.4m High-rise) ---
-    ("bldg_se_1", 22.0, -18.0, 11.0, 9.0, 10.2, "hospital"),
-    ("bldg_se_2", 35.0, -34.0, 8.5, 7.2, 3.2, "lowrise"),
-    ("bldg_se_3", 20.0, -73.0, 11.5, 9.5, 18.2, "skyscraper"),
-    ("bldg_se_7", 36.0, -61.0, 8.4, 7.0, 4.0, "residential"),
-    ("bldg_se_4", 73.0, -26.0, 11.2, 9.5, 15.4, "highrise_damaged"),
-    ("bldg_se_8", 59.0, -14.0, 8.0, 6.8, 2.6, "lowrise"),
-    ("bldg_se_5", 63.0, -64.0, 11.5, 9.0, 5.2, "collapsed"),
-    ("bldg_se_6", 80.0, -80.0, 9.2, 7.5, 9.8, "damaged"),
+    # --- SE Quadrant (16m Hospital, 29m South Tower, 24m High-rise) ---
+    ("bldg_se_1", 22.0, -18.0, 11.0, 9.0, 16.0, "hospital"),
+    ("bldg_se_2", 35.0, -34.0, 8.5, 7.2, 5.8, "lowrise"),
+    ("bldg_se_3", 20.0, -73.0, 11.5, 9.5, 29.0, "skyscraper"),
+    ("bldg_se_7", 36.0, -61.0, 8.4, 7.0, 7.2, "residential"),
+    ("bldg_se_4", 73.0, -26.0, 11.2, 9.5, 24.0, "highrise_damaged"),
+    ("bldg_se_8", 59.0, -14.0, 8.0, 6.8, 5.2, "lowrise"),
+    ("bldg_se_5", 63.0, -64.0, 11.5, 9.0, 9.2, "collapsed"),
+    ("bldg_se_6", 80.0, -80.0, 9.2, 7.5, 15.8, "damaged"),
 
-    # --- Outer Suburban Ring (Low 1-2 story houses & mid suburban ruins outside +-94m Ring) ---
-    ("bldg_out_n1", -56.0, 108.0, 10.5, 8.2, 4.8, "collapsed"),
-    ("bldg_out_n2", 26.0, 108.0, 9.5, 7.8, 7.6, "ruined"),
-    ("bldg_out_n3", 52.0, 106.0, 7.5, 6.5, 2.8, "lowrise"),
-    ("bldg_out_e1", 108.0, 58.0, 10.2, 8.8, 5.4, "collapsed"),
-    ("bldg_out_e2", 108.0, -26.0, 9.8, 8.0, 8.2, "damaged"),
-    ("bldg_out_e3", 106.0, -52.0, 7.6, 6.4, 3.0, "lowrise"),
-    ("bldg_out_s1", -24.0, -108.0, 10.2, 8.2, 6.4, "ruined"),
-    ("bldg_out_s2", 56.0, -108.0, 9.5, 8.0, 3.6, "collapsed"),
-    ("bldg_out_w1", -108.0, 56.0, 10.0, 8.5, 7.2, "ruined"),
-    ("bldg_out_w2", -108.0, -24.0, 9.8, 8.0, 3.9, "collapsed"),
+    # --- Outer Suburban Ring (Dense mid-rise & suburban structures outside +-94m Ring) ---
+    ("bldg_out_n1", -56.0, 108.0, 10.5, 8.2, 8.5, "collapsed"),
+    ("bldg_out_n2", 26.0, 108.0, 9.5, 7.8, 12.5, "ruined"),
+    ("bldg_out_n3", 52.0, 106.0, 7.5, 6.5, 5.4, "lowrise"),
+    ("bldg_out_e1", 108.0, 58.0, 10.2, 8.8, 9.2, "collapsed"),
+    ("bldg_out_e2", 108.0, -26.0, 9.8, 8.0, 13.5, "damaged"),
+    ("bldg_out_e3", 106.0, -52.0, 7.6, 6.4, 5.6, "lowrise"),
+    ("bldg_out_s1", -24.0, -108.0, 10.2, 8.2, 10.8, "ruined"),
+    ("bldg_out_s2", 56.0, -108.0, 9.5, 8.0, 6.6, "collapsed"),
+    ("bldg_out_w1", -108.0, 56.0, 10.0, 8.5, 12.0, "ruined"),
+    ("bldg_out_w2", -108.0, -24.0, 9.8, 8.0, 7.0, "collapsed"),
 ]
 
 FIRE_HOTSPOTS = [
-    (-63.0, 63.0, 9.2),
-    (34.0, 15.0, 4.8),
-    (-20.0, -74.0, 5.6),
-    (73.0, -26.0, 11.2),
-    (79.0, 60.0, 9.2),
-    (-34.0, -15.0, 5.8),
-    (108.0, 58.0, 5.6),
-    (-108.0, -24.0, 4.2),
+    (-63.0, 63.0, 13.5),
+    (34.0, 15.0, 8.2),
+    (-20.0, -74.0, 9.6),
+    (73.0, -26.0, 16.5),
+    (79.0, 60.0, 13.5),
+    (-34.0, -15.0, 8.8),
+    (108.0, 58.0, 9.2),
+    (-108.0, -24.0, 7.2),
 ]
 
 MUD_FLOOD_ZONES = [
@@ -130,17 +130,36 @@ RESCUE_VEHICLES = [
 ]
 
 STANDING_TREES = [
+    # Outer greenbelt & perimeter trees (dense foliage for NLoS attenuation)
     (-114, 88, "pine"), (-98, 108, "broadleaf"), (-82, 112, "pine"), (-38, 114, "broadleaf"),
-    (38, 116, "pine"), (84, 112, "broadleaf"), (112, 88, "pine"), (116, 36, "broadleaf"),
-    (116, -40, "pine"), (112, -96, "broadleaf"), (84, -114, "pine"), (36, -116, "broadleaf"),
-    (-44, -114, "pine"), (-96, -104, "broadleaf"), (-114, -84, "pine"), (-116, -42, "broadleaf"),
-    (-116, 36, "pine"), (-84, 42, "broadleaf"), (-58, 82, "scorched"), (-38, 40, "pine"),
-    (-10, 84, "broadleaf"), (10, 84, "pine"), (38, 64, "broadleaf"), (60, 40, "scorched"),
-    (84, 42, "pine"), (-84, 12, "pine"), (-78, 42, "broadleaf"), (-40, 14, "scorched"),
-    (38, 38, "pine"), (84, 12, "pine"),
-    (-84, -38, "broadleaf"), (-60, -14, "scorched"), (-10, -84, "pine"),
-    (10, -84, "broadleaf"), (38, -82, "pine"), (60, -40, "scorched"), (84, -42, "broadleaf"),
-    (84, -60, "pine"), (38, -12, "broadleaf"), (-38, -82, "pine"),
+    (-110, 72, "broadleaf"), (-106, 96, "pine"), (-72, 116, "broadleaf"), (-54, 118, "pine"),
+    (-22, 116, "pine"), (-8, 114, "broadleaf"), (12, 118, "pine"), (24, 114, "broadleaf"),
+    (38, 116, "pine"), (64, 114, "broadleaf"), (84, 112, "pine"), (104, 104, "broadleaf"),
+    (112, 88, "pine"), (118, 68, "broadleaf"), (116, 36, "broadleaf"), (118, 14, "pine"),
+    (118, -14, "broadleaf"), (116, -40, "pine"), (118, -68, "broadleaf"), (112, -96, "broadleaf"),
+    (102, -108, "pine"), (84, -114, "pine"), (64, -116, "broadleaf"), (36, -116, "broadleaf"),
+    (14, -118, "pine"), (-12, -116, "broadleaf"), (-44, -114, "pine"), (-72, -114, "broadleaf"),
+    (-96, -104, "broadleaf"), (-114, -84, "pine"), (-118, -62, "broadleaf"), (-116, -42, "broadleaf"),
+    (-118, -14, "pine"), (-116, 12, "broadleaf"), (-116, 36, "pine"), (-114, 58, "broadleaf"),
+    # NW Urban Quadrant trees
+    (-84, 42, "broadleaf"), (-58, 82, "scorched"), (-38, 40, "pine"), (-10, 84, "broadleaf"),
+    (-86, 68, "pine"), (-68, 84, "broadleaf"), (-54, 56, "pine"), (-26, 84, "broadleaf"),
+    (-14, 54, "pine"), (-38, 18, "broadleaf"), (-66, 38, "pine"), (-84, 12, "pine"),
+    (-78, 42, "broadleaf"), (-40, 14, "scorched"), (-20, 38, "broadleaf"), (-12, 68, "pine"),
+    # NE Urban Quadrant trees
+    (10, 84, "pine"), (38, 64, "broadleaf"), (60, 40, "scorched"), (84, 42, "pine"),
+    (12, 64, "broadleaf"), (34, 62, "pine"), (58, 66, "broadleaf"), (82, 76, "pine"),
+    (66, 46, "broadleaf"), (38, 38, "pine"), (84, 12, "pine"), (54, 24, "broadleaf"),
+    (22, 46, "pine"), (14, 16, "broadleaf"), (44, 12, "pine"), (78, 46, "broadleaf"),
+    # SW Urban Quadrant trees (keeping (-65, -65) helipad clear)
+    (-84, -38, "broadleaf"), (-60, -14, "scorched"), (-38, -82, "pine"), (-14, -82, "broadleaf"),
+    (-84, -14, "pine"), (-76, -40, "broadleaf"), (-42, -38, "pine"), (-18, -56, "broadleaf"),
+    (-12, -16, "pine"), (-38, -28, "broadleaf"), (-82, -82, "pine"), (-56, -84, "broadleaf"),
+    # SE Urban Quadrant trees
+    (-10, -84, "pine"), (10, -84, "broadleaf"), (38, -82, "pine"), (60, -40, "scorched"),
+    (84, -42, "broadleaf"), (84, -60, "pine"), (38, -12, "broadleaf"), (12, -36, "pine"),
+    (14, -56, "broadleaf"), (36, -48, "pine"), (58, -82, "broadleaf"), (82, -16, "pine"),
+    (62, -26, "broadleaf"), (40, -72, "pine"), (76, -54, "broadleaf"), (18, -84, "pine"),
 ]
 
 FALLEN_TREES = [

@@ -1,0 +1,15 @@
+services:
+  wic-2026:
+    build: .
+    container_name: wic-2026-5g-uav
+    ports:
+      - "8080:8080"
+    environment:
+      - WIC_PROJECT_DIR=/app/WIC-2026
+      - NS3_DIR=/opt/ns-3-dev
+      - HEADLESS=${HEADLESS:-true}
+      - DISPLAY=${DISPLAY:-:0}
+      - GZ_PARTITION=wic2026_docker
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    restart: unless-stopped

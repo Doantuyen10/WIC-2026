@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="/home/doantuyen/WIC-2026"
-NS3_DIR="/home/doantuyen/ns-3-dev"
+PROJECT_DIR="${WIC_PROJECT_DIR:-/home/doantuyen/WIC-2026}"
+NS3_DIR="${NS3_DIR:-/home/doantuyen/ns-3-dev}"
 SRC="$PROJECT_DIR/ns3_sim/uav_iot_ns3_server.cc"
 OUT_BIN="$PROJECT_DIR/ns3_sim/uav_iot_ns3_server"
 

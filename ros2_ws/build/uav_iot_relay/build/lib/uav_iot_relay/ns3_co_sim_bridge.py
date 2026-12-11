@@ -16,7 +16,7 @@ from geometry_msgs.msg import Point
 from visualization_msgs.msg import Marker, MarkerArray
 
 
-DRL_MODES = ("spor", "ppo", "ddpg", "fp")
+DRL_MODES = ("spor",)
 
 
 class NS3CoSimBridge(Node):
@@ -116,6 +116,8 @@ class NS3CoSimBridge(Node):
             "users": [round(v, 2) for v in flat_xy],
             "demands": demands,
         }
+        if self.flight_mode == "vehicle_direct":
+            req_payload["direct_vehicle"] = True
 
         if (
             self.flight_mode in DRL_MODES
@@ -151,6 +153,9 @@ class NS3CoSimBridge(Node):
                     "time": time.strftime("%H:%M:%S"),
                     "user_id": u["id"],
                     "role": u["role"],
+                    "slice": u.get("slice", "eMBB"),
+                    "cqi": int(u.get("cqi", 1)),
+                    "modulation": u.get("modulation", "QPSK"),
                     "snr_db": round(float(u["snr_db"]), 1),
                     "bw_mhz": round(float(u["bw_mhz"]), 2),
                     "rate_mbps": round(float(u["rate_mbps"]), 2),
@@ -193,10 +198,13 @@ class NS3CoSimBridge(Node):
         line_marker.action = Marker.ADD
         line_marker.scale.x = 0.22
 
-        ux = float(self.uav_pose["x"])
-        uy = float(self.uav_pose["y"])
-        uz = float(self.uav_pose["z"])
-        p_uav = Point(x=ux, y=uy, z=uz)
+        if self.flight_mode == "vehicle_direct":
+            p_uav = Point(x=-76.0, y=-76.0, z=8.0)
+        else:
+            ux = float(self.uav_pose["x"])
+            uy = float(self.uav_pose["y"])
+            uz = float(self.uav_pose["z"])
+            p_uav = Point(x=ux, y=uy, z=uz)
 
         for u in ns3_res.get("users", []):
             if u.get("served") == 1:

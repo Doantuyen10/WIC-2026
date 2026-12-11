@@ -141,18 +141,18 @@
         <material><ambient>0.32 0.25 0.16 0.92</ambient><diffuse>0.40 0.31 0.20 0.92</diffuse><specular>0.6 0.6 0.6 1</specular></material>
       </visual>
       <visual name="bldg_nw_1_lower">
-        <pose>-63.0 63.0 4.21 0.03 -0.02 0</pose>
-        <geometry><box><size>11.00 9.50 8.41</size></box></geometry>
+        <pose>-63.0 63.0 6.38 0.03 -0.02 0</pose>
+        <geometry><box><size>11.00 9.50 12.76</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_1_sheared_top">
-        <pose>-64.54 63.95 10.97 0.18 -0.15 0.12</pose>
-        <geometry><box><size>7.48 7.03 6.09</size></box></geometry>
+        <pose>-64.54 63.95 16.64 0.18 -0.15 0.12</pose>
+        <geometry><box><size>7.48 7.03 9.24</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_1_cavity">
-        <pose>-59.48 59.96 5.72 0.1 0.1 0.2</pose>
-        <geometry><box><size>4.62 3.99 4.63</size></box></geometry>
+        <pose>-59.48 59.96 8.68 0.1 0.1 0.2</pose>
+        <geometry><box><size>4.62 3.99 7.02</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_1_rubble_0">
@@ -181,32 +181,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_stump">
-        <pose>-80.0 80.0 0.71 0.08 -0.06 0.05</pose>
-        <geometry><box><size>8.50 7.00 1.43</size></box></geometry>
+        <pose>-80.0 80.0 1.30 0.08 -0.06 0.05</pose>
+        <geometry><box><size>8.50 7.00 2.60</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_fallen_slab_1">
-        <pose>-77.62 78.74 1.17 0.42 0.35 0.22</pose>
+        <pose>-77.62 78.74 2.14 0.42 0.35 0.22</pose>
         <geometry><box><size>7.22 5.46 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_fallen_slab_2">
-        <pose>-81.87 81.40 1.50 -0.36 0.28 -0.30</pose>
+        <pose>-81.87 81.40 2.73 -0.36 0.28 -0.30</pose>
         <geometry><box><size>6.12 4.76 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_pillar_1">
-        <pose>-82.97 77.55 2.33 0.12 -0.08 0</pose>
+        <pose>-82.97 77.55 3.50 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_pillar_2">
-        <pose>-77.03 82.45 2.33 0.12 -0.08 0</pose>
+        <pose>-77.03 82.45 3.50 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_5_pillar_3">
-        <pose>-82.97 82.45 2.33 0.12 -0.08 0</pose>
+        <pose>-82.97 82.45 3.50 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -236,73 +236,88 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_7_walls">
-        <pose>-80.0 61.0 1.06 0 0 0</pose>
-        <geometry><box><size>7.50 6.80 2.13</size></box></geometry>
+        <pose>-80.0 61.0 2.05 0 0 0</pose>
+        <geometry><box><size>7.50 6.80 4.10</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_7_roof">
-        <pose>-80.0 61.0 2.48 0 0 0</pose>
-        <geometry><box><size>7.95 7.21 0.78</size></box></geometry>
+        <pose>-80.0 61.0 4.78 0 0 0</pose>
+        <geometry><box><size>7.95 7.21 1.51</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_podium">
-        <pose>-19.0 65.0 2.34 0 0 0</pose>
-        <geometry><box><size>11.50 10.00 4.68</size></box></geometry>
+        <pose>-19.0 65.0 3.60 0 0 0</pose>
+        <geometry><box><size>11.50 10.00 7.20</size></box></geometry>
         <material><ambient>0.34 0.38 0.44 1</ambient><diffuse>0.46 0.50 0.56 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_tower">
-        <pose>-19.0 65.0 9.55 0 0 0</pose>
-        <geometry><box><size>8.97 7.80 9.75</size></box></geometry>
+        <pose>-19.0 65.0 14.70 0 0 0</pose>
+        <geometry><box><size>8.97 7.80 15.00</size></box></geometry>
         <material><ambient>0.26 0.38 0.52 1</ambient><diffuse>0.34 0.50 0.68 1</diffuse><specular>0.55 0.65 0.75 1</specular></material>
       </visual>
       <visual name="bldg_nw_2_crown">
-        <pose>-19.0 65.0 16.96 0 0 0</pose>
-        <geometry><box><size>6.67 5.80 5.07</size></box></geometry>
+        <pose>-19.0 65.0 26.10 0 0 0</pose>
+        <geometry><box><size>6.67 5.80 7.80</size></box></geometry>
         <material><ambient>0.32 0.46 0.62 1</ambient><diffuse>0.42 0.60 0.78 1</diffuse><specular>0.65 0.75 0.85 1</specular></material>
       </visual>
       <visual name="bldg_nw_2_band_1">
-        <pose>-19.0 65.0 3.05 0 0 0</pose>
+        <pose>-19.0 65.0 3.13 0 0 0</pose>
         <geometry><box><size>11.73 10.20 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_band_2">
-        <pose>-19.0 65.0 6.11 0 0 0</pose>
-        <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
+        <pose>-19.0 65.0 6.27 0 0 0</pose>
+        <geometry><box><size>11.73 10.20 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_band_3">
-        <pose>-19.0 65.0 9.16 0 0 0</pose>
+        <pose>-19.0 65.0 9.40 0 0 0</pose>
         <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_band_4">
-        <pose>-19.0 65.0 12.22 0 0 0</pose>
+        <pose>-19.0 65.0 12.53 0 0 0</pose>
         <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_band_5">
-        <pose>-19.0 65.0 15.27 0 0 0</pose>
+        <pose>-19.0 65.0 15.67 0 0 0</pose>
+        <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_2_band_6">
+        <pose>-19.0 65.0 18.80 0 0 0</pose>
+        <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_2_band_7">
+        <pose>-19.0 65.0 21.93 0 0 0</pose>
+        <geometry><box><size>9.20 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_2_band_8">
+        <pose>-19.0 65.0 25.07 0 0 0</pose>
         <geometry><box><size>6.90 6.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_penthouse">
-        <pose>-19.0 65.0 20.05 0 0 0</pose>
+        <pose>-19.0 65.0 30.55 0 0 0</pose>
         <geometry><box><size>3.45 3.00 1.1</size></box></geometry>
         <material><ambient>0.48 0.52 0.56 1</ambient><diffuse>0.62 0.66 0.70 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_2_spire">
-        <pose>-19.0 65.0 21.70 0 0 0</pose>
+        <pose>-19.0 65.0 32.20 0 0 0</pose>
         <geometry><cylinder><radius>0.09</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.75 0.78 0.82 1</ambient><diffuse>0.90 0.92 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_6_body">
-        <pose>-35.0 80.0 2.10 0.0 0.0 0</pose>
-        <geometry><box><size>9.0 7.0 4.2</size></box></geometry>
+        <pose>-35.0 80.0 3.90 0.0 0.0 0</pose>
+        <geometry><box><size>9.0 7.0 7.8</size></box></geometry>
         <material><ambient>0.66 0.62 0.56 1</ambient><diffuse>0.80 0.75 0.68 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_8_body">
-        <pose>-35.0 61.0 4.20 0.05 -0.04 0</pose>
-        <geometry><box><size>8.0 6.8 8.4</size></box></geometry>
+        <pose>-35.0 61.0 6.75 0.05 -0.04 0</pose>
+        <geometry><box><size>8.0 6.8 13.5</size></box></geometry>
         <material><ambient>0.48 0.43 0.39 1</ambient><diffuse>0.60 0.54 0.49 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_8_fband_1">
@@ -312,6 +327,16 @@
       </visual>
       <visual name="bldg_nw_8_fband_2">
         <pose>-35.0 61.0 5.60 0.05 -0.04 0</pose>
+        <geometry><box><size>8.16 6.94 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_8_fband_3">
+        <pose>-35.0 61.0 8.40 0.05 -0.04 0</pose>
+        <geometry><box><size>8.16 6.94 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_8_fband_4">
+        <pose>-35.0 61.0 11.20 0.05 -0.04 0</pose>
         <geometry><box><size>8.16 6.94 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
@@ -331,32 +356,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_stump">
-        <pose>-74.0 28.0 1.09 0.08 -0.06 0.05</pose>
-        <geometry><box><size>11.00 10.00 2.18</size></box></geometry>
+        <pose>-74.0 28.0 1.93 0.08 -0.06 0.05</pose>
+        <geometry><box><size>11.00 10.00 3.86</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_fallen_slab_1">
-        <pose>-70.92 26.20 1.79 0.42 0.35 0.22</pose>
+        <pose>-70.92 26.20 3.17 0.42 0.35 0.22</pose>
         <geometry><box><size>9.35 7.80 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_fallen_slab_2">
-        <pose>-76.42 30.00 2.29 -0.36 0.28 -0.30</pose>
+        <pose>-76.42 30.00 4.06 -0.36 0.28 -0.30</pose>
         <geometry><box><size>7.92 6.80 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_pillar_1">
-        <pose>-77.85 24.50 3.08 0.12 -0.08 0</pose>
+        <pose>-77.85 24.50 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_pillar_2">
-        <pose>-70.15 31.50 3.08 0.12 -0.08 0</pose>
+        <pose>-70.15 31.50 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_3_pillar_3">
-        <pose>-77.85 31.50 3.08 0.12 -0.08 0</pose>
+        <pose>-77.85 31.50 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -386,8 +411,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_9_body">
-        <pose>-60.0 14.0 6.10 0.05 -0.04 0</pose>
-        <geometry><box><size>8.8 7.5 12.2</size></box></geometry>
+        <pose>-60.0 14.0 9.50 0.05 -0.04 0</pose>
+        <geometry><box><size>8.8 7.5 19.0</size></box></geometry>
         <material><ambient>0.48 0.43 0.39 1</ambient><diffuse>0.60 0.54 0.49 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_9_fband_1">
@@ -410,6 +435,16 @@
         <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
+      <visual name="bldg_nw_9_fband_5">
+        <pose>-60.0 14.0 14.00 0.05 -0.04 0</pose>
+        <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_nw_9_fband_6">
+        <pose>-60.0 14.0 16.80 0.05 -0.04 0</pose>
+        <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
       <visual name="bldg_nw_9_rubble_0">
         <pose>-53.85 13.92 0.39 0.43 -0.14 2.71</pose>
         <geometry><box><size>2.81 1.82 0.92</size></box></geometry>
@@ -426,18 +461,18 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_4_lower">
-        <pose>-28.0 28.0 2.78 0.03 -0.02 0</pose>
-        <geometry><box><size>9.80 9.00 5.57</size></box></geometry>
+        <pose>-28.0 28.0 4.50 0.03 -0.02 0</pose>
+        <geometry><box><size>9.80 9.00 8.99</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_4_sheared_top">
-        <pose>-29.37 28.90 7.26 0.18 -0.15 0.12</pose>
-        <geometry><box><size>6.66 6.66 4.03</size></box></geometry>
+        <pose>-29.37 28.90 11.72 0.18 -0.15 0.12</pose>
+        <geometry><box><size>6.66 6.66 6.51</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_4_cavity">
-        <pose>-24.86 25.12 3.79 0.1 0.1 0.2</pose>
-        <geometry><box><size>4.12 3.78 3.06</size></box></geometry>
+        <pose>-24.86 25.12 6.11 0.1 0.1 0.2</pose>
+        <geometry><box><size>4.12 3.78 4.94</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_4_rubble_0">
@@ -466,107 +501,147 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_10_walls">
-        <pose>-14.0 15.0 1.18 0 0 0</pose>
-        <geometry><box><size>7.60 6.80 2.36</size></box></geometry>
+        <pose>-14.0 15.0 2.20 0 0 0</pose>
+        <geometry><box><size>7.60 6.80 4.41</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_nw_10_roof">
-        <pose>-14.0 15.0 2.75 0 0 0</pose>
-        <geometry><box><size>8.06 7.21 0.87</size></box></geometry>
+        <pose>-14.0 15.0 5.14 0 0 0</pose>
+        <geometry><box><size>8.06 7.21 1.62</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_podium">
-        <pose>20.0 73.0 2.58 0 0 0</pose>
-        <geometry><box><size>12.00 10.00 5.16</size></box></geometry>
+        <pose>20.0 73.0 4.08 0 0 0</pose>
+        <geometry><box><size>12.00 10.00 8.16</size></box></geometry>
         <material><ambient>0.34 0.38 0.44 1</ambient><diffuse>0.46 0.50 0.56 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_tower">
-        <pose>20.0 73.0 10.54 0 0 0</pose>
-        <geometry><box><size>9.36 7.80 10.75</size></box></geometry>
+        <pose>20.0 73.0 16.66 0 0 0</pose>
+        <geometry><box><size>9.36 7.80 17.00</size></box></geometry>
         <material><ambient>0.26 0.38 0.52 1</ambient><diffuse>0.34 0.50 0.68 1</diffuse><specular>0.55 0.65 0.75 1</specular></material>
       </visual>
       <visual name="bldg_ne_1_crown">
-        <pose>20.0 73.0 18.70 0 0 0</pose>
-        <geometry><box><size>6.96 5.80 5.59</size></box></geometry>
+        <pose>20.0 73.0 29.58 0 0 0</pose>
+        <geometry><box><size>6.96 5.80 8.84</size></box></geometry>
         <material><ambient>0.32 0.46 0.62 1</ambient><diffuse>0.42 0.60 0.78 1</diffuse><specular>0.65 0.75 0.85 1</specular></material>
       </visual>
       <visual name="bldg_ne_1_band_1">
-        <pose>20.0 73.0 3.37 0 0 0</pose>
+        <pose>20.0 73.0 3.20 0 0 0</pose>
         <geometry><box><size>12.24 10.20 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_band_2">
-        <pose>20.0 73.0 6.74 0 0 0</pose>
-        <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
+        <pose>20.0 73.0 6.39 0 0 0</pose>
+        <geometry><box><size>12.24 10.20 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_band_3">
-        <pose>20.0 73.0 10.10 0 0 0</pose>
+        <pose>20.0 73.0 9.59 0 0 0</pose>
         <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_band_4">
-        <pose>20.0 73.0 13.47 0 0 0</pose>
+        <pose>20.0 73.0 12.78 0 0 0</pose>
         <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_band_5">
-        <pose>20.0 73.0 16.84 0 0 0</pose>
+        <pose>20.0 73.0 15.98 0 0 0</pose>
+        <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_1_band_6">
+        <pose>20.0 73.0 19.18 0 0 0</pose>
+        <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_1_band_7">
+        <pose>20.0 73.0 22.37 0 0 0</pose>
+        <geometry><box><size>9.60 8.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_1_band_8">
+        <pose>20.0 73.0 25.57 0 0 0</pose>
+        <geometry><box><size>7.20 6.00 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_1_band_9">
+        <pose>20.0 73.0 28.76 0 0 0</pose>
         <geometry><box><size>7.20 6.00 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_penthouse">
-        <pose>20.0 73.0 22.05 0 0 0</pose>
+        <pose>20.0 73.0 34.55 0 0 0</pose>
         <geometry><box><size>3.60 3.00 1.1</size></box></geometry>
         <material><ambient>0.48 0.52 0.56 1</ambient><diffuse>0.62 0.66 0.70 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_1_spire">
-        <pose>20.0 73.0 23.70 0 0 0</pose>
+        <pose>20.0 73.0 36.20 0 0 0</pose>
         <geometry><cylinder><radius>0.09</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.75 0.78 0.82 1</ambient><diffuse>0.90 0.92 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_7_walls">
-        <pose>36.0 81.0 1.33 0 0 0</pose>
-        <geometry><box><size>8.20 6.80 2.66</size></box></geometry>
+        <pose>36.0 81.0 2.47 0 0 0</pose>
+        <geometry><box><size>8.20 6.80 4.94</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_7_roof">
-        <pose>36.0 81.0 3.10 0 0 0</pose>
-        <geometry><box><size>8.69 7.21 0.98</size></box></geometry>
+        <pose>36.0 81.0 5.76 0 0 0</pose>
+        <geometry><box><size>8.69 7.21 1.82</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_8_body">
-        <pose>16.0 58.0 3.60 0.0 0.0 0</pose>
-        <geometry><box><size>8.0 6.5 7.2</size></box></geometry>
+        <pose>16.0 58.0 6.00 0.0 0.0 0</pose>
+        <geometry><box><size>8.0 6.5 12.0</size></box></geometry>
         <material><ambient>0.66 0.62 0.56 1</ambient><diffuse>0.80 0.75 0.68 1</diffuse></material>
       </visual>
+      <visual name="bldg_ne_8_fband_1">
+        <pose>16.0 58.0 2.80 0.0 0.0 0</pose>
+        <geometry><box><size>8.16 6.63 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_8_fband_2">
+        <pose>16.0 58.0 5.60 0.0 0.0 0</pose>
+        <geometry><box><size>8.16 6.63 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_8_fband_3">
+        <pose>16.0 58.0 8.40 0.0 0.0 0</pose>
+        <geometry><box><size>8.16 6.63 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_8_fband_4">
+        <pose>16.0 58.0 11.20 0.0 0.0 0</pose>
+        <geometry><box><size>8.16 6.63 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
       <visual name="bldg_ne_6_stump">
-        <pose>60.0 81.0 0.97 0.08 -0.06 0.05</pose>
-        <geometry><box><size>9.20 7.60 1.93</size></box></geometry>
+        <pose>60.0 81.0 1.72 0.08 -0.06 0.05</pose>
+        <geometry><box><size>9.20 7.60 3.44</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_6_fallen_slab_1">
-        <pose>62.58 79.63 1.58 0.42 0.35 0.22</pose>
+        <pose>62.58 79.63 2.82 0.42 0.35 0.22</pose>
         <geometry><box><size>7.82 5.93 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_6_fallen_slab_2">
-        <pose>57.98 82.52 2.03 -0.36 0.28 -0.30</pose>
+        <pose>57.98 82.52 3.62 -0.36 0.28 -0.30</pose>
         <geometry><box><size>6.62 5.17 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_6_pillar_1">
-        <pose>56.78 78.34 2.83 0.12 -0.08 0</pose>
+        <pose>56.78 78.34 4.34 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_6_pillar_2">
-        <pose>63.22 83.66 2.83 0.12 -0.08 0</pose>
+        <pose>63.22 83.66 4.34 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_6_pillar_3">
-        <pose>56.78 83.66 2.83 0.12 -0.08 0</pose>
+        <pose>56.78 83.66 4.34 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -596,18 +671,18 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_2_lower">
-        <pose>79.0 60.0 4.00 0.03 -0.02 0</pose>
-        <geometry><box><size>10.50 8.80 8.00</size></box></geometry>
+        <pose>79.0 60.0 6.23 0.03 -0.02 0</pose>
+        <geometry><box><size>10.50 8.80 12.47</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_2_sheared_top">
-        <pose>77.53 60.88 10.44 0.18 -0.15 0.12</pose>
-        <geometry><box><size>7.14 6.51 5.80</size></box></geometry>
+        <pose>77.53 60.88 16.26 0.18 -0.15 0.12</pose>
+        <geometry><box><size>7.14 6.51 9.03</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_2_cavity">
-        <pose>82.36 57.18 5.44 0.1 0.1 0.2</pose>
-        <geometry><box><size>4.41 3.70 4.40</size></box></geometry>
+        <pose>82.36 57.18 8.48 0.1 0.1 0.2</pose>
+        <geometry><box><size>4.41 3.70 6.86</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_2_rubble_0">
@@ -636,27 +711,27 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_3_base_tower">
-        <pose>75.0 28.0 5.50 0.03 -0.02 0</pose>
-        <geometry><box><size>11.50 9.50 11.01</size></box></geometry>
+        <pose>75.0 28.0 8.48 0.03 -0.02 0</pose>
+        <geometry><box><size>11.50 9.50 16.96</size></box></geometry>
         <material><ambient>0.44 0.40 0.38 1</ambient><diffuse>0.56 0.51 0.47 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_3_tilted_upper">
-        <pose>75.92 27.43 13.73 0.14 -0.11 0.08</pose>
-        <geometry><box><size>8.74 7.22 6.19</size></box></geometry>
+        <pose>75.92 27.43 21.16 0.14 -0.11 0.08</pose>
+        <geometry><box><size>8.74 7.22 9.54</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_3_floor_1">
-        <pose>75.0 28.0 2.75 0.03 -0.02 0</pose>
+        <pose>75.0 28.0 4.24 0.03 -0.02 0</pose>
         <geometry><box><size>11.73 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_3_floor_2">
-        <pose>75.0 28.0 5.50 0.03 -0.02 0</pose>
+        <pose>75.0 28.0 8.48 0.03 -0.02 0</pose>
         <geometry><box><size>11.73 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_3_floor_3">
-        <pose>75.0 28.0 8.26 0.03 -0.02 0</pose>
+        <pose>75.0 28.0 12.72 0.03 -0.02 0</pose>
         <geometry><box><size>11.73 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
@@ -686,42 +761,42 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_9_walls">
-        <pose>60.0 15.0 1.14 0 0 0</pose>
-        <geometry><box><size>8.50 7.20 2.28</size></box></geometry>
+        <pose>60.0 15.0 2.13 0 0 0</pose>
+        <geometry><box><size>8.50 7.20 4.26</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_9_roof">
-        <pose>60.0 15.0 2.66 0 0 0</pose>
-        <geometry><box><size>9.01 7.63 0.84</size></box></geometry>
+        <pose>60.0 15.0 4.96 0 0 0</pose>
+        <geometry><box><size>9.01 7.63 1.57</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_stump">
-        <pose>34.0 15.0 0.94 0.08 -0.06 0.05</pose>
-        <geometry><box><size>8.50 7.20 1.89</size></box></geometry>
+        <pose>34.0 15.0 1.68 0.08 -0.06 0.05</pose>
+        <geometry><box><size>8.50 7.20 3.36</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_fallen_slab_1">
-        <pose>36.38 13.70 1.55 0.42 0.35 0.22</pose>
+        <pose>36.38 13.70 2.76 0.42 0.35 0.22</pose>
         <geometry><box><size>7.22 5.62 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_fallen_slab_2">
-        <pose>32.13 16.44 1.98 -0.36 0.28 -0.30</pose>
+        <pose>32.13 16.44 3.53 -0.36 0.28 -0.30</pose>
         <geometry><box><size>6.12 4.90 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_pillar_1">
-        <pose>31.02 12.48 2.79 0.12 -0.08 0</pose>
+        <pose>31.02 12.48 4.26 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_pillar_2">
-        <pose>36.98 17.52 2.79 0.12 -0.08 0</pose>
+        <pose>36.98 17.52 4.26 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_4_pillar_3">
-        <pose>31.02 17.52 2.79 0.12 -0.08 0</pose>
+        <pose>31.02 17.52 4.26 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -751,8 +826,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_5_body">
-        <pose>15.0 34.0 4.60 0.0 0.0 0</pose>
-        <geometry><box><size>8.4 7.4 9.2</size></box></geometry>
+        <pose>15.0 34.0 7.50 0.0 0.0 0</pose>
+        <geometry><box><size>8.4 7.4 15.0</size></box></geometry>
         <material><ambient>0.42 0.50 0.62 1</ambient><diffuse>0.55 0.65 0.78 1</diffuse></material>
       </visual>
       <visual name="bldg_ne_5_fband_1">
@@ -770,83 +845,108 @@
         <geometry><box><size>8.57 7.55 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
+      <visual name="bldg_ne_5_fband_4">
+        <pose>15.0 34.0 11.20 0.0 0.0 0</pose>
+        <geometry><box><size>8.57 7.55 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_ne_5_fband_5">
+        <pose>15.0 34.0 14.00 0.0 0.0 0</pose>
+        <geometry><box><size>8.57 7.55 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
       <visual name="bldg_sw_1_podium">
-        <pose>-74.0 -20.0 1.92 0 0 0</pose>
-        <geometry><box><size>11.20 9.20 3.84</size></box></geometry>
+        <pose>-74.0 -20.0 3.00 0 0 0</pose>
+        <geometry><box><size>11.20 9.20 6.00</size></box></geometry>
         <material><ambient>0.34 0.38 0.44 1</ambient><diffuse>0.46 0.50 0.56 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_1_tower">
-        <pose>-74.0 -20.0 7.84 0 0 0</pose>
-        <geometry><box><size>8.74 7.18 8.00</size></box></geometry>
+        <pose>-74.0 -20.0 12.25 0 0 0</pose>
+        <geometry><box><size>8.74 7.18 12.50</size></box></geometry>
         <material><ambient>0.26 0.38 0.52 1</ambient><diffuse>0.34 0.50 0.68 1</diffuse><specular>0.55 0.65 0.75 1</specular></material>
       </visual>
       <visual name="bldg_sw_1_crown">
-        <pose>-74.0 -20.0 13.92 0 0 0</pose>
-        <geometry><box><size>6.50 5.34 4.16</size></box></geometry>
+        <pose>-74.0 -20.0 21.75 0 0 0</pose>
+        <geometry><box><size>6.50 5.34 6.50</size></box></geometry>
         <material><ambient>0.32 0.46 0.62 1</ambient><diffuse>0.42 0.60 0.78 1</diffuse><specular>0.65 0.75 0.85 1</specular></material>
       </visual>
       <visual name="bldg_sw_1_band_1">
-        <pose>-74.0 -20.0 3.76 0 0 0</pose>
+        <pose>-74.0 -20.0 3.36 0 0 0</pose>
         <geometry><box><size>11.42 9.38 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_1_band_2">
-        <pose>-74.0 -20.0 7.52 0 0 0</pose>
+        <pose>-74.0 -20.0 6.71 0 0 0</pose>
         <geometry><box><size>8.96 7.36 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_1_band_3">
-        <pose>-74.0 -20.0 11.28 0 0 0</pose>
+        <pose>-74.0 -20.0 10.07 0 0 0</pose>
         <geometry><box><size>8.96 7.36 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
+      <visual name="bldg_sw_1_band_4">
+        <pose>-74.0 -20.0 13.43 0 0 0</pose>
+        <geometry><box><size>8.96 7.36 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_sw_1_band_5">
+        <pose>-74.0 -20.0 16.79 0 0 0</pose>
+        <geometry><box><size>8.96 7.36 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_sw_1_band_6">
+        <pose>-74.0 -20.0 20.14 0 0 0</pose>
+        <geometry><box><size>6.72 5.52 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
       <visual name="bldg_sw_1_penthouse">
-        <pose>-74.0 -20.0 16.55 0 0 0</pose>
+        <pose>-74.0 -20.0 25.55 0 0 0</pose>
         <geometry><box><size>3.36 2.76 1.1</size></box></geometry>
         <material><ambient>0.48 0.52 0.56 1</ambient><diffuse>0.62 0.66 0.70 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_1_spire">
-        <pose>-74.0 -20.0 18.20 0 0 0</pose>
+        <pose>-74.0 -20.0 27.20 0 0 0</pose>
         <geometry><cylinder><radius>0.09</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.75 0.78 0.82 1</ambient><diffuse>0.90 0.92 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_5_walls">
-        <pose>-60.0 -35.0 1.10 0 0 0</pose>
-        <geometry><box><size>8.20 7.00 2.20</size></box></geometry>
+        <pose>-60.0 -35.0 2.09 0 0 0</pose>
+        <geometry><box><size>8.20 7.00 4.18</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_5_roof">
-        <pose>-60.0 -35.0 2.57 0 0 0</pose>
-        <geometry><box><size>8.69 7.42 0.81</size></box></geometry>
+        <pose>-60.0 -35.0 4.87 0 0 0</pose>
+        <geometry><box><size>8.69 7.42 1.54</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_stump">
-        <pose>-20.0 -74.0 1.13 0.08 -0.06 0.05</pose>
-        <geometry><box><size>11.00 9.20 2.27</size></box></geometry>
+        <pose>-20.0 -74.0 1.99 0.08 -0.06 0.05</pose>
+        <geometry><box><size>11.00 9.20 3.99</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_fallen_slab_1">
-        <pose>-16.92 -75.66 1.86 0.42 0.35 0.22</pose>
+        <pose>-16.92 -75.66 3.27 0.42 0.35 0.22</pose>
         <geometry><box><size>9.35 7.18 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_fallen_slab_2">
-        <pose>-22.42 -72.16 2.38 -0.36 0.28 -0.30</pose>
+        <pose>-22.42 -72.16 4.19 -0.36 0.28 -0.30</pose>
         <geometry><box><size>7.92 6.26 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_pillar_1">
-        <pose>-23.85 -77.22 3.17 0.12 -0.08 0</pose>
+        <pose>-23.85 -77.22 4.89 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_pillar_2">
-        <pose>-16.15 -70.78 3.17 0.12 -0.08 0</pose>
+        <pose>-16.15 -70.78 4.89 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_2_pillar_3">
-        <pose>-23.85 -70.78 3.17 0.12 -0.08 0</pose>
+        <pose>-23.85 -70.78 4.89 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -876,8 +976,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_6_body">
-        <pose>-36.0 -60.0 6.30 0.05 -0.04 0</pose>
-        <geometry><box><size>8.8 7.5 12.6</size></box></geometry>
+        <pose>-36.0 -60.0 9.75 0.05 -0.04 0</pose>
+        <geometry><box><size>8.8 7.5 19.5</size></box></geometry>
         <material><ambient>0.48 0.43 0.39 1</ambient><diffuse>0.60 0.54 0.49 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_6_fband_1">
@@ -900,6 +1000,16 @@
         <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
+      <visual name="bldg_sw_6_fband_5">
+        <pose>-36.0 -60.0 14.00 0.05 -0.04 0</pose>
+        <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_sw_6_fband_6">
+        <pose>-36.0 -60.0 16.80 0.05 -0.04 0</pose>
+        <geometry><box><size>8.98 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
       <visual name="bldg_sw_6_rubble_0">
         <pose>-30.13 -58.41 0.30 -0.14 -0.32 1.74</pose>
         <geometry><box><size>2.85 1.55 0.72</size></box></geometry>
@@ -916,18 +1026,18 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_3_lower">
-        <pose>-34.0 -15.0 2.15 0.03 -0.02 0</pose>
-        <geometry><box><size>8.60 7.40 4.29</size></box></geometry>
+        <pose>-34.0 -15.0 3.54 0.03 -0.02 0</pose>
+        <geometry><box><size>8.60 7.40 7.08</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_3_sheared_top">
-        <pose>-35.20 -14.26 5.60 0.18 -0.15 0.12</pose>
-        <geometry><box><size>5.85 5.48 3.11</size></box></geometry>
+        <pose>-35.20 -14.26 9.23 0.18 -0.15 0.12</pose>
+        <geometry><box><size>5.85 5.48 5.12</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_3_cavity">
-        <pose>-31.25 -17.37 2.92 0.1 0.1 0.2</pose>
-        <geometry><box><size>3.61 3.11 2.36</size></box></geometry>
+        <pose>-31.25 -17.37 4.81 0.1 0.1 0.2</pose>
+        <geometry><box><size>3.61 3.11 3.89</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_3_rubble_0">
@@ -956,32 +1066,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_stump">
-        <pose>-15.0 -34.0 0.80 0.08 -0.06 0.05</pose>
-        <geometry><box><size>8.40 7.40 1.60</size></box></geometry>
+        <pose>-15.0 -34.0 1.43 0.08 -0.06 0.05</pose>
+        <geometry><box><size>8.40 7.40 2.86</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_fallen_slab_1">
-        <pose>-12.65 -35.33 1.31 0.42 0.35 0.22</pose>
+        <pose>-12.65 -35.33 2.34 0.42 0.35 0.22</pose>
         <geometry><box><size>7.14 5.77 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_fallen_slab_2">
-        <pose>-16.85 -32.52 1.68 -0.36 0.28 -0.30</pose>
+        <pose>-16.85 -32.52 3.00 -0.36 0.28 -0.30</pose>
         <geometry><box><size>6.05 5.03 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_pillar_1">
-        <pose>-17.94 -36.59 2.50 0.12 -0.08 0</pose>
+        <pose>-17.94 -36.59 3.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_pillar_2">
-        <pose>-12.06 -31.41 2.50 0.12 -0.08 0</pose>
+        <pose>-12.06 -31.41 3.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_sw_4_pillar_3">
-        <pose>-17.94 -31.41 2.50 0.12 -0.08 0</pose>
+        <pose>-17.94 -31.41 3.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1011,8 +1121,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_se_1_body">
-        <pose>22.0 -18.0 5.10 0.0 0.0 0</pose>
-        <geometry><box><size>11.0 9.0 10.2</size></box></geometry>
+        <pose>22.0 -18.0 8.00 0.0 0.0 0</pose>
+        <geometry><box><size>11.0 9.0 16.0</size></box></geometry>
         <material><ambient>0.82 0.88 0.94 1</ambient><diffuse>0.94 0.97 1.00 1</diffuse></material>
       </visual>
       <visual name="bldg_se_1_fband_1">
@@ -1030,98 +1140,128 @@
         <geometry><box><size>11.22 9.18 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
+      <visual name="bldg_se_1_fband_4">
+        <pose>22.0 -18.0 11.20 0.0 0.0 0</pose>
+        <geometry><box><size>11.22 9.18 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_1_fband_5">
+        <pose>22.0 -18.0 14.00 0.0 0.0 0</pose>
+        <geometry><box><size>11.22 9.18 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
       <visual name="bldg_se_1_cross_1">
-        <pose>22.0 -18.0 10.28 0 0 0</pose>
+        <pose>22.0 -18.0 16.08 0 0 0</pose>
         <geometry><box><size>4.2 1.2 0.14</size></box></geometry>
         <material><ambient>0.85 0.12 0.12 1</ambient><diffuse>0.95 0.16 0.16 1</diffuse><emissive>0.5 0.05 0.05 1</emissive></material>
       </visual>
       <visual name="bldg_se_1_cross_2">
-        <pose>22.0 -18.0 10.28 0 0 0</pose>
+        <pose>22.0 -18.0 16.08 0 0 0</pose>
         <geometry><box><size>1.2 4.2 0.14</size></box></geometry>
         <material><ambient>0.85 0.12 0.12 1</ambient><diffuse>0.95 0.16 0.16 1</diffuse><emissive>0.5 0.05 0.05 1</emissive></material>
       </visual>
       <visual name="bldg_se_2_walls">
-        <pose>35.0 -34.0 1.22 0 0 0</pose>
-        <geometry><box><size>8.50 7.20 2.43</size></box></geometry>
+        <pose>35.0 -34.0 2.20 0 0 0</pose>
+        <geometry><box><size>8.50 7.20 4.41</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_se_2_roof">
-        <pose>35.0 -34.0 2.84 0 0 0</pose>
-        <geometry><box><size>9.01 7.63 0.90</size></box></geometry>
+        <pose>35.0 -34.0 5.14 0 0 0</pose>
+        <geometry><box><size>9.01 7.63 1.62</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_podium">
-        <pose>20.0 -73.0 2.18 0 0 0</pose>
-        <geometry><box><size>11.50 9.50 4.37</size></box></geometry>
+        <pose>20.0 -73.0 3.48 0 0 0</pose>
+        <geometry><box><size>11.50 9.50 6.96</size></box></geometry>
         <material><ambient>0.34 0.38 0.44 1</ambient><diffuse>0.46 0.50 0.56 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_tower">
-        <pose>20.0 -73.0 8.92 0 0 0</pose>
-        <geometry><box><size>8.97 7.41 9.10</size></box></geometry>
+        <pose>20.0 -73.0 14.21 0 0 0</pose>
+        <geometry><box><size>8.97 7.41 14.50</size></box></geometry>
         <material><ambient>0.26 0.38 0.52 1</ambient><diffuse>0.34 0.50 0.68 1</diffuse><specular>0.55 0.65 0.75 1</specular></material>
       </visual>
       <visual name="bldg_se_3_crown">
-        <pose>20.0 -73.0 15.83 0 0 0</pose>
-        <geometry><box><size>6.67 5.51 4.73</size></box></geometry>
+        <pose>20.0 -73.0 25.23 0 0 0</pose>
+        <geometry><box><size>6.67 5.51 7.54</size></box></geometry>
         <material><ambient>0.32 0.46 0.62 1</ambient><diffuse>0.42 0.60 0.78 1</diffuse><specular>0.65 0.75 0.85 1</specular></material>
       </visual>
       <visual name="bldg_se_3_band_1">
-        <pose>20.0 -73.0 3.42 0 0 0</pose>
+        <pose>20.0 -73.0 3.03 0 0 0</pose>
         <geometry><box><size>11.73 9.69 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_band_2">
-        <pose>20.0 -73.0 6.84 0 0 0</pose>
-        <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
+        <pose>20.0 -73.0 6.06 0 0 0</pose>
+        <geometry><box><size>11.73 9.69 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_band_3">
-        <pose>20.0 -73.0 10.26 0 0 0</pose>
+        <pose>20.0 -73.0 9.09 0 0 0</pose>
         <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_band_4">
-        <pose>20.0 -73.0 13.69 0 0 0</pose>
+        <pose>20.0 -73.0 12.12 0 0 0</pose>
+        <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_3_band_5">
+        <pose>20.0 -73.0 15.14 0 0 0</pose>
+        <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_3_band_6">
+        <pose>20.0 -73.0 18.17 0 0 0</pose>
+        <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_3_band_7">
+        <pose>20.0 -73.0 21.20 0 0 0</pose>
+        <geometry><box><size>9.20 7.60 0.18</size></box></geometry>
+        <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_3_band_8">
+        <pose>20.0 -73.0 24.23 0 0 0</pose>
         <geometry><box><size>6.90 5.70 0.18</size></box></geometry>
         <material><ambient>0.72 0.78 0.84 1</ambient><diffuse>0.86 0.90 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_penthouse">
-        <pose>20.0 -73.0 18.75 0 0 0</pose>
+        <pose>20.0 -73.0 29.55 0 0 0</pose>
         <geometry><box><size>3.45 2.85 1.1</size></box></geometry>
         <material><ambient>0.48 0.52 0.56 1</ambient><diffuse>0.62 0.66 0.70 1</diffuse></material>
       </visual>
       <visual name="bldg_se_3_spire">
-        <pose>20.0 -73.0 20.40 0 0 0</pose>
+        <pose>20.0 -73.0 31.20 0 0 0</pose>
         <geometry><cylinder><radius>0.09</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.75 0.78 0.82 1</ambient><diffuse>0.90 0.92 0.95 1</diffuse></material>
       </visual>
       <visual name="bldg_se_7_body">
-        <pose>36.0 -61.0 2.00 0.0 0.0 0</pose>
-        <geometry><box><size>8.4 7.0 4.0</size></box></geometry>
+        <pose>36.0 -61.0 3.60 0.0 0.0 0</pose>
+        <geometry><box><size>8.4 7.0 7.2</size></box></geometry>
         <material><ambient>0.66 0.62 0.56 1</ambient><diffuse>0.80 0.75 0.68 1</diffuse></material>
       </visual>
       <visual name="bldg_se_4_base_tower">
-        <pose>73.0 -26.0 4.93 0.03 -0.02 0</pose>
-        <geometry><box><size>11.20 9.50 9.86</size></box></geometry>
+        <pose>73.0 -26.0 7.68 0.03 -0.02 0</pose>
+        <geometry><box><size>11.20 9.50 15.36</size></box></geometry>
         <material><ambient>0.44 0.40 0.38 1</ambient><diffuse>0.56 0.51 0.47 1</diffuse></material>
       </visual>
       <visual name="bldg_se_4_tilted_upper">
-        <pose>73.90 -26.57 12.30 0.14 -0.11 0.08</pose>
-        <geometry><box><size>8.51 7.22 5.54</size></box></geometry>
+        <pose>73.90 -26.57 19.16 0.14 -0.11 0.08</pose>
+        <geometry><box><size>8.51 7.22 8.64</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_se_4_floor_1">
-        <pose>73.0 -26.0 2.46 0.03 -0.02 0</pose>
+        <pose>73.0 -26.0 3.84 0.03 -0.02 0</pose>
         <geometry><box><size>11.42 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
       <visual name="bldg_se_4_floor_2">
-        <pose>73.0 -26.0 4.93 0.03 -0.02 0</pose>
+        <pose>73.0 -26.0 7.68 0.03 -0.02 0</pose>
         <geometry><box><size>11.42 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
       <visual name="bldg_se_4_floor_3">
-        <pose>73.0 -26.0 7.39 0.03 -0.02 0</pose>
+        <pose>73.0 -26.0 11.52 0.03 -0.02 0</pose>
         <geometry><box><size>11.42 9.69 0.16</size></box></geometry>
         <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>
       </visual>
@@ -1151,42 +1291,42 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_se_8_walls">
-        <pose>59.0 -14.0 0.99 0 0 0</pose>
-        <geometry><box><size>8.00 6.80 1.98</size></box></geometry>
+        <pose>59.0 -14.0 1.98 0 0 0</pose>
+        <geometry><box><size>8.00 6.80 3.95</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_se_8_roof">
-        <pose>59.0 -14.0 2.30 0 0 0</pose>
-        <geometry><box><size>8.48 7.21 0.73</size></box></geometry>
+        <pose>59.0 -14.0 4.61 0 0 0</pose>
+        <geometry><box><size>8.48 7.21 1.46</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_stump">
-        <pose>63.0 -64.0 1.09 0.08 -0.06 0.05</pose>
-        <geometry><box><size>11.50 9.00 2.18</size></box></geometry>
+        <pose>63.0 -64.0 1.93 0.08 -0.06 0.05</pose>
+        <geometry><box><size>11.50 9.00 3.86</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_fallen_slab_1">
-        <pose>66.22 -65.62 1.79 0.42 0.35 0.22</pose>
+        <pose>66.22 -65.62 3.17 0.42 0.35 0.22</pose>
         <geometry><box><size>9.78 7.02 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_fallen_slab_2">
-        <pose>60.47 -62.20 2.29 -0.36 0.28 -0.30</pose>
+        <pose>60.47 -62.20 4.06 -0.36 0.28 -0.30</pose>
         <geometry><box><size>8.28 6.12 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_pillar_1">
-        <pose>58.98 -67.15 3.08 0.12 -0.08 0</pose>
+        <pose>58.98 -67.15 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_pillar_2">
-        <pose>67.03 -60.85 3.08 0.12 -0.08 0</pose>
+        <pose>67.03 -60.85 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_se_5_pillar_3">
-        <pose>58.98 -60.85 3.08 0.12 -0.08 0</pose>
+        <pose>58.98 -60.85 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1216,8 +1356,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_se_6_body">
-        <pose>80.0 -80.0 4.90 0.05 -0.04 0</pose>
-        <geometry><box><size>9.2 7.5 9.8</size></box></geometry>
+        <pose>80.0 -80.0 7.90 0.05 -0.04 0</pose>
+        <geometry><box><size>9.2 7.5 15.8</size></box></geometry>
         <material><ambient>0.48 0.43 0.39 1</ambient><diffuse>0.60 0.54 0.49 1</diffuse></material>
       </visual>
       <visual name="bldg_se_6_fband_1">
@@ -1232,6 +1372,16 @@
       </visual>
       <visual name="bldg_se_6_fband_3">
         <pose>80.0 -80.0 8.40 0.05 -0.04 0</pose>
+        <geometry><box><size>9.38 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_6_fband_4">
+        <pose>80.0 -80.0 11.20 0.05 -0.04 0</pose>
+        <geometry><box><size>9.38 7.65 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_se_6_fband_5">
+        <pose>80.0 -80.0 14.00 0.05 -0.04 0</pose>
         <geometry><box><size>9.38 7.65 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
@@ -1251,32 +1401,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_stump">
-        <pose>-56.0 108.0 1.01 0.08 -0.06 0.05</pose>
-        <geometry><box><size>10.50 8.20 2.02</size></box></geometry>
+        <pose>-56.0 108.0 1.78 0.08 -0.06 0.05</pose>
+        <geometry><box><size>10.50 8.20 3.57</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_fallen_slab_1">
-        <pose>-53.06 106.52 1.65 0.42 0.35 0.22</pose>
+        <pose>-53.06 106.52 2.93 0.42 0.35 0.22</pose>
         <geometry><box><size>8.92 6.40 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_fallen_slab_2">
-        <pose>-58.31 109.64 2.12 -0.36 0.28 -0.30</pose>
+        <pose>-58.31 109.64 3.75 -0.36 0.28 -0.30</pose>
         <geometry><box><size>7.56 5.58 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_pillar_1">
-        <pose>-59.67 105.13 2.92 0.12 -0.08 0</pose>
+        <pose>-59.67 105.13 4.47 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_pillar_2">
-        <pose>-52.33 110.87 2.92 0.12 -0.08 0</pose>
+        <pose>-52.33 110.87 4.47 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n1_pillar_3">
-        <pose>-59.67 110.87 2.92 0.12 -0.08 0</pose>
+        <pose>-59.67 110.87 4.47 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1306,18 +1456,18 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n2_lower">
-        <pose>26.0 108.0 2.20 0.03 -0.02 0</pose>
-        <geometry><box><size>9.50 7.80 4.41</size></box></geometry>
+        <pose>26.0 108.0 3.62 0.03 -0.02 0</pose>
+        <geometry><box><size>9.50 7.80 7.25</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n2_sheared_top">
-        <pose>24.67 108.78 5.75 0.18 -0.15 0.12</pose>
-        <geometry><box><size>6.46 5.77 3.19</size></box></geometry>
+        <pose>24.67 108.78 9.45 0.18 -0.15 0.12</pose>
+        <geometry><box><size>6.46 5.77 5.25</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n2_cavity">
-        <pose>29.04 105.50 3.00 0.1 0.1 0.2</pose>
-        <geometry><box><size>3.99 3.28 2.42</size></box></geometry>
+        <pose>29.04 105.50 4.93 0.1 0.1 0.2</pose>
+        <geometry><box><size>3.99 3.28 3.99</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n2_rubble_0">
@@ -1346,42 +1496,42 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n3_walls">
-        <pose>52.0 106.0 1.06 0 0 0</pose>
-        <geometry><box><size>7.50 6.50 2.13</size></box></geometry>
+        <pose>52.0 106.0 2.05 0 0 0</pose>
+        <geometry><box><size>7.50 6.50 4.10</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_out_n3_roof">
-        <pose>52.0 106.0 2.48 0 0 0</pose>
-        <geometry><box><size>7.95 6.89 0.78</size></box></geometry>
+        <pose>52.0 106.0 4.78 0 0 0</pose>
+        <geometry><box><size>7.95 6.89 1.51</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_stump">
-        <pose>108.0 58.0 1.13 0.08 -0.06 0.05</pose>
-        <geometry><box><size>10.20 8.80 2.27</size></box></geometry>
+        <pose>108.0 58.0 1.93 0.08 -0.06 0.05</pose>
+        <geometry><box><size>10.20 8.80 3.86</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_fallen_slab_1">
-        <pose>110.86 56.42 1.86 0.42 0.35 0.22</pose>
+        <pose>110.86 56.42 3.17 0.42 0.35 0.22</pose>
         <geometry><box><size>8.67 6.86 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_fallen_slab_2">
-        <pose>105.76 59.76 2.38 -0.36 0.28 -0.30</pose>
+        <pose>105.76 59.76 4.06 -0.36 0.28 -0.30</pose>
         <geometry><box><size>7.34 5.98 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_pillar_1">
-        <pose>104.43 54.92 3.17 0.12 -0.08 0</pose>
+        <pose>104.43 54.92 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_pillar_2">
-        <pose>111.57 61.08 3.17 0.12 -0.08 0</pose>
+        <pose>111.57 61.08 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e1_pillar_3">
-        <pose>104.43 61.08 3.17 0.12 -0.08 0</pose>
+        <pose>104.43 61.08 4.76 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1411,8 +1561,8 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e2_body">
-        <pose>108.0 -26.0 4.10 0.05 -0.04 0</pose>
-        <geometry><box><size>9.8 8.0 8.2</size></box></geometry>
+        <pose>108.0 -26.0 6.75 0.05 -0.04 0</pose>
+        <geometry><box><size>9.8 8.0 13.5</size></box></geometry>
         <material><ambient>0.48 0.43 0.39 1</ambient><diffuse>0.60 0.54 0.49 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e2_fband_1">
@@ -1422,6 +1572,16 @@
       </visual>
       <visual name="bldg_out_e2_fband_2">
         <pose>108.0 -26.0 5.60 0.05 -0.04 0</pose>
+        <geometry><box><size>10.00 8.16 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_out_e2_fband_3">
+        <pose>108.0 -26.0 8.40 0.05 -0.04 0</pose>
+        <geometry><box><size>10.00 8.16 0.14</size></box></geometry>
+        <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
+      </visual>
+      <visual name="bldg_out_e2_fband_4">
+        <pose>108.0 -26.0 11.20 0.05 -0.04 0</pose>
         <geometry><box><size>10.00 8.16 0.14</size></box></geometry>
         <material><ambient>0.55 0.58 0.62 1</ambient><diffuse>0.70 0.74 0.78 1</diffuse></material>
       </visual>
@@ -1441,28 +1601,28 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e3_walls">
-        <pose>106.0 -52.0 1.14 0 0 0</pose>
-        <geometry><box><size>7.60 6.40 2.28</size></box></geometry>
+        <pose>106.0 -52.0 2.13 0 0 0</pose>
+        <geometry><box><size>7.60 6.40 4.26</size></box></geometry>
         <material><ambient>0.72 0.68 0.62 1</ambient><diffuse>0.86 0.82 0.75 1</diffuse></material>
       </visual>
       <visual name="bldg_out_e3_roof">
-        <pose>106.0 -52.0 2.66 0 0 0</pose>
-        <geometry><box><size>8.06 6.78 0.84</size></box></geometry>
+        <pose>106.0 -52.0 4.96 0 0 0</pose>
+        <geometry><box><size>8.06 6.78 1.57</size></box></geometry>
         <material><ambient>0.58 0.32 0.22 1</ambient><diffuse>0.74 0.42 0.28 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s1_lower">
-        <pose>-24.0 -108.0 1.86 0.03 -0.02 0</pose>
-        <geometry><box><size>10.20 8.20 3.71</size></box></geometry>
+        <pose>-24.0 -108.0 3.13 0.03 -0.02 0</pose>
+        <geometry><box><size>10.20 8.20 6.26</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s1_sheared_top">
-        <pose>-25.43 -107.18 4.84 0.18 -0.15 0.12</pose>
-        <geometry><box><size>6.94 6.07 2.69</size></box></geometry>
+        <pose>-25.43 -107.18 8.17 0.18 -0.15 0.12</pose>
+        <geometry><box><size>6.94 6.07 4.54</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s1_cavity">
-        <pose>-20.74 -110.62 2.52 0.1 0.1 0.2</pose>
-        <geometry><box><size>4.28 3.44 2.04</size></box></geometry>
+        <pose>-20.74 -110.62 4.26 0.1 0.1 0.2</pose>
+        <geometry><box><size>4.28 3.44 3.45</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s1_rubble_0">
@@ -1491,32 +1651,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_stump">
-        <pose>56.0 -108.0 0.76 0.08 -0.06 0.05</pose>
-        <geometry><box><size>9.50 8.00 1.51</size></box></geometry>
+        <pose>56.0 -108.0 1.39 0.08 -0.06 0.05</pose>
+        <geometry><box><size>9.50 8.00 2.77</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_fallen_slab_1">
-        <pose>58.66 -109.44 1.24 0.42 0.35 0.22</pose>
+        <pose>58.66 -109.44 2.27 0.42 0.35 0.22</pose>
         <geometry><box><size>8.07 6.24 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_fallen_slab_2">
-        <pose>53.91 -106.40 1.59 -0.36 0.28 -0.30</pose>
+        <pose>53.91 -106.40 2.91 -0.36 0.28 -0.30</pose>
         <geometry><box><size>6.84 5.44 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_pillar_1">
-        <pose>52.67 -110.80 2.41 0.12 -0.08 0</pose>
+        <pose>52.67 -110.80 3.67 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_pillar_2">
-        <pose>59.33 -105.20 2.41 0.12 -0.08 0</pose>
+        <pose>59.33 -105.20 3.67 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_s2_pillar_3">
-        <pose>52.67 -105.20 2.41 0.12 -0.08 0</pose>
+        <pose>52.67 -105.20 3.67 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1546,18 +1706,18 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w1_lower">
-        <pose>-108.0 56.0 2.09 0.03 -0.02 0</pose>
-        <geometry><box><size>10.00 8.50 4.18</size></box></geometry>
+        <pose>-108.0 56.0 3.48 0.03 -0.02 0</pose>
+        <geometry><box><size>10.00 8.50 6.96</size></box></geometry>
         <material><ambient>0.42 0.37 0.34 1</ambient><diffuse>0.54 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w1_sheared_top">
-        <pose>-109.40 56.85 5.45 0.18 -0.15 0.12</pose>
-        <geometry><box><size>6.80 6.29 3.02</size></box></geometry>
+        <pose>-109.40 56.85 9.08 0.18 -0.15 0.12</pose>
+        <geometry><box><size>6.80 6.29 5.04</size></box></geometry>
         <material><ambient>0.38 0.34 0.31 1</ambient><diffuse>0.48 0.43 0.39 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w1_cavity">
-        <pose>-104.80 53.28 2.84 0.1 0.1 0.2</pose>
-        <geometry><box><size>4.20 3.57 2.30</size></box></geometry>
+        <pose>-104.80 53.28 4.73 0.1 0.1 0.2</pose>
+        <geometry><box><size>4.20 3.57 3.83</size></box></geometry>
         <material><ambient>0.14 0.13 0.13 1</ambient><diffuse>0.18 0.16 0.16 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w1_rubble_0">
@@ -1586,32 +1746,32 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_stump">
-        <pose>-108.0 -24.0 0.82 0.08 -0.06 0.05</pose>
-        <geometry><box><size>9.80 8.00 1.64</size></box></geometry>
+        <pose>-108.0 -24.0 1.47 0.08 -0.06 0.05</pose>
+        <geometry><box><size>9.80 8.00 2.94</size></box></geometry>
         <material><ambient>0.36 0.32 0.29 1</ambient><diffuse>0.46 0.41 0.37 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_fallen_slab_1">
-        <pose>-105.26 -25.44 1.34 0.42 0.35 0.22</pose>
+        <pose>-105.26 -25.44 2.41 0.42 0.35 0.22</pose>
         <geometry><box><size>8.33 6.24 0.42</size></box></geometry>
         <material><ambient>0.50 0.47 0.44 1</ambient><diffuse>0.62 0.58 0.54 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_fallen_slab_2">
-        <pose>-110.16 -22.40 1.72 -0.36 0.28 -0.30</pose>
+        <pose>-110.16 -22.40 3.09 -0.36 0.28 -0.30</pose>
         <geometry><box><size>7.06 5.44 0.38</size></box></geometry>
         <material><ambient>0.44 0.41 0.38 1</ambient><diffuse>0.56 0.52 0.48 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_pillar_1">
-        <pose>-111.43 -26.80 2.54 0.12 -0.08 0</pose>
+        <pose>-111.43 -26.80 3.84 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_pillar_2">
-        <pose>-104.57 -21.20 2.54 0.12 -0.08 0</pose>
+        <pose>-104.57 -21.20 3.84 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
       <visual name="bldg_out_w2_pillar_3">
-        <pose>-111.43 -21.20 2.54 0.12 -0.08 0</pose>
+        <pose>-111.43 -21.20 3.84 0.12 -0.08 0</pose>
         <geometry><cylinder><radius>0.22</radius><length>2.4</length></cylinder></geometry>
         <material><ambient>0.52 0.50 0.48 1</ambient><diffuse>0.64 0.62 0.59 1</diffuse></material>
       </visual>
@@ -1641,122 +1801,122 @@
         <material><ambient>0.40 0.37 0.34 1</ambient><diffuse>0.52 0.48 0.44 1</diffuse></material>
       </visual>
       <visual name="fire_core_1">
-        <pose>-63.0 63.0 9.20 0 0 0</pose>
+        <pose>-63.0 63.0 13.50 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_1">
-        <pose>-62.50 63.40 11.00 0 0 0</pose>
+        <pose>-62.50 63.40 15.30 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_1">
-        <pose>-61.80 63.90 12.60 0 0 0</pose>
+        <pose>-61.80 63.90 16.90 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_2">
-        <pose>34.0 15.0 4.80 0 0 0</pose>
+        <pose>34.0 15.0 8.20 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_2">
-        <pose>34.50 15.40 6.60 0 0 0</pose>
+        <pose>34.50 15.40 10.00 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_2">
-        <pose>35.20 15.90 8.20 0 0 0</pose>
+        <pose>35.20 15.90 11.60 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_3">
-        <pose>-20.0 -74.0 5.60 0 0 0</pose>
+        <pose>-20.0 -74.0 9.60 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_3">
-        <pose>-19.50 -73.60 7.40 0 0 0</pose>
+        <pose>-19.50 -73.60 11.40 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_3">
-        <pose>-18.80 -73.10 9.00 0 0 0</pose>
+        <pose>-18.80 -73.10 13.00 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_4">
-        <pose>73.0 -26.0 11.20 0 0 0</pose>
+        <pose>73.0 -26.0 16.50 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_4">
-        <pose>73.50 -25.60 13.00 0 0 0</pose>
+        <pose>73.50 -25.60 18.30 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_4">
-        <pose>74.20 -25.10 14.60 0 0 0</pose>
+        <pose>74.20 -25.10 19.90 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_5">
-        <pose>79.0 60.0 9.20 0 0 0</pose>
+        <pose>79.0 60.0 13.50 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_5">
-        <pose>79.50 60.40 11.00 0 0 0</pose>
+        <pose>79.50 60.40 15.30 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_5">
-        <pose>80.20 60.90 12.60 0 0 0</pose>
+        <pose>80.20 60.90 16.90 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_6">
-        <pose>-34.0 -15.0 5.80 0 0 0</pose>
+        <pose>-34.0 -15.0 8.80 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_6">
-        <pose>-33.50 -14.60 7.60 0 0 0</pose>
+        <pose>-33.50 -14.60 10.60 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_6">
-        <pose>-32.80 -14.10 9.20 0 0 0</pose>
+        <pose>-32.80 -14.10 12.20 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_7">
-        <pose>108.0 58.0 5.60 0 0 0</pose>
+        <pose>108.0 58.0 9.20 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_7">
-        <pose>108.50 58.40 7.40 0 0 0</pose>
+        <pose>108.50 58.40 11.00 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_7">
-        <pose>109.20 58.90 9.00 0 0 0</pose>
+        <pose>109.20 58.90 12.60 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
       <visual name="fire_core_8">
-        <pose>-108.0 -24.0 4.20 0 0 0</pose>
+        <pose>-108.0 -24.0 7.20 0 0 0</pose>
         <geometry><sphere><radius>1.55</radius></sphere></geometry>
         <material><ambient>0.98 0.36 0.05 1</ambient><diffuse>1.0 0.45 0.08 1</diffuse><emissive>0.95 0.35 0.04 1</emissive></material>
       </visual>
       <visual name="smoke_low_8">
-        <pose>-107.50 -23.60 6.00 0 0 0</pose>
+        <pose>-107.50 -23.60 9.00 0 0 0</pose>
         <geometry><sphere><radius>1.95</radius></sphere></geometry>
         <material><ambient>0.20 0.20 0.22 0.80</ambient><diffuse>0.26 0.26 0.28 0.80</diffuse></material>
       </visual>
       <visual name="smoke_high_8">
-        <pose>-106.80 -23.10 7.60 0 0 0</pose>
+        <pose>-106.80 -23.10 10.60 0 0 0</pose>
         <geometry><sphere><radius>2.45</radius></sphere></geometry>
         <material><ambient>0.26 0.26 0.29 0.65</ambient><diffuse>0.32 0.32 0.35 0.65</diffuse></material>
       </visual>
@@ -1881,542 +2041,1442 @@
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_05_trunk">
-        <pose>38 116 1.25 0 0 0</pose>
+        <pose>-110 72 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_05_p1">
-        <pose>38 116 2.6 0 0 0</pose>
-        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
-        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      <visual name="st_tree_05_crown1">
+        <pose>-110 72 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_05_p2">
-        <pose>38 116 3.9 0 0 0</pose>
-        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
-        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      <visual name="st_tree_05_crown2">
+        <pose>-109.50 72.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_06_trunk">
-        <pose>84 112 1.25 0 0 0</pose>
+        <pose>-106 96 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_06_crown1">
-        <pose>84 112 3.4 0 0 0</pose>
-        <geometry><sphere><radius>2.05</radius></sphere></geometry>
-        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_06_crown2">
-        <pose>84.50 112.40 4.4 0 0 0</pose>
-        <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_07_trunk">
-        <pose>112 88 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_07_p1">
-        <pose>112 88 2.6 0 0 0</pose>
+      <visual name="st_tree_06_p1">
+        <pose>-106 96 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
-      <visual name="st_tree_07_p2">
-        <pose>112 88 3.9 0 0 0</pose>
+      <visual name="st_tree_06_p2">
+        <pose>-106 96 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
-      <visual name="st_tree_08_trunk">
-        <pose>116 36 1.25 0 0 0</pose>
+      <visual name="st_tree_07_trunk">
+        <pose>-72 116 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_08_crown1">
-        <pose>116 36 3.4 0 0 0</pose>
+      <visual name="st_tree_07_crown1">
+        <pose>-72 116 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_08_crown2">
-        <pose>116.50 36.40 4.4 0 0 0</pose>
+      <visual name="st_tree_07_crown2">
+        <pose>-71.50 116.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
+      <visual name="st_tree_08_trunk">
+        <pose>-54 118 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_08_p1">
+        <pose>-54 118 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_08_p2">
+        <pose>-54 118 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
       <visual name="st_tree_09_trunk">
-        <pose>116 -40 1.25 0 0 0</pose>
+        <pose>-22 116 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_09_p1">
-        <pose>116 -40 2.6 0 0 0</pose>
+        <pose>-22 116 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_09_p2">
-        <pose>116 -40 3.9 0 0 0</pose>
+        <pose>-22 116 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_10_trunk">
-        <pose>112 -96 1.25 0 0 0</pose>
+        <pose>-8 114 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_10_crown1">
-        <pose>112 -96 3.4 0 0 0</pose>
+        <pose>-8 114 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_10_crown2">
-        <pose>112.50 -95.60 4.4 0 0 0</pose>
+        <pose>-7.50 114.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_11_trunk">
-        <pose>84 -114 1.25 0 0 0</pose>
+        <pose>12 118 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_11_p1">
-        <pose>84 -114 2.6 0 0 0</pose>
+        <pose>12 118 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_11_p2">
-        <pose>84 -114 3.9 0 0 0</pose>
+        <pose>12 118 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_12_trunk">
-        <pose>36 -116 1.25 0 0 0</pose>
+        <pose>24 114 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_12_crown1">
-        <pose>36 -116 3.4 0 0 0</pose>
+        <pose>24 114 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_12_crown2">
-        <pose>36.50 -115.60 4.4 0 0 0</pose>
+        <pose>24.50 114.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_13_trunk">
-        <pose>-44 -114 1.25 0 0 0</pose>
+        <pose>38 116 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_13_p1">
-        <pose>-44 -114 2.6 0 0 0</pose>
+        <pose>38 116 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_13_p2">
-        <pose>-44 -114 3.9 0 0 0</pose>
+        <pose>38 116 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_14_trunk">
-        <pose>-96 -104 1.25 0 0 0</pose>
+        <pose>64 114 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_14_crown1">
-        <pose>-96 -104 3.4 0 0 0</pose>
+        <pose>64 114 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_14_crown2">
-        <pose>-95.50 -103.60 4.4 0 0 0</pose>
+        <pose>64.50 114.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_15_trunk">
-        <pose>-114 -84 1.25 0 0 0</pose>
+        <pose>84 112 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_15_p1">
-        <pose>-114 -84 2.6 0 0 0</pose>
+        <pose>84 112 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_15_p2">
-        <pose>-114 -84 3.9 0 0 0</pose>
+        <pose>84 112 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_16_trunk">
-        <pose>-116 -42 1.25 0 0 0</pose>
+        <pose>104 104 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_16_crown1">
-        <pose>-116 -42 3.4 0 0 0</pose>
+        <pose>104 104 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_16_crown2">
-        <pose>-115.50 -41.60 4.4 0 0 0</pose>
+        <pose>104.50 104.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_17_trunk">
-        <pose>-116 36 1.25 0 0 0</pose>
+        <pose>112 88 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_17_p1">
-        <pose>-116 36 2.6 0 0 0</pose>
+        <pose>112 88 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_17_p2">
-        <pose>-116 36 3.9 0 0 0</pose>
+        <pose>112 88 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_18_trunk">
-        <pose>-84 42 1.25 0 0 0</pose>
+        <pose>118 68 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_18_crown1">
-        <pose>-84 42 3.4 0 0 0</pose>
+        <pose>118 68 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_18_crown2">
-        <pose>-83.50 42.40 4.4 0 0 0</pose>
+        <pose>118.50 68.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_19_trunk">
-        <pose>-58 82 1.25 0 0 0</pose>
+        <pose>116 36 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_19_branch">
-        <pose>-57.70 82 2.8 0.25 0.35 0</pose>
-        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
-        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      <visual name="st_tree_19_crown1">
+        <pose>116 36 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_19_crown">
-        <pose>-57.60 82 3.3 0 0 0</pose>
+      <visual name="st_tree_19_crown2">
+        <pose>116.50 36.40 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_20_trunk">
-        <pose>-38 40 1.25 0 0 0</pose>
+        <pose>118 14 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_20_p1">
-        <pose>-38 40 2.6 0 0 0</pose>
+        <pose>118 14 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_20_p2">
-        <pose>-38 40 3.9 0 0 0</pose>
+        <pose>118 14 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_21_trunk">
-        <pose>-10 84 1.25 0 0 0</pose>
+        <pose>118 -14 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_21_crown1">
-        <pose>-10 84 3.4 0 0 0</pose>
+        <pose>118 -14 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_21_crown2">
-        <pose>-9.50 84.40 4.4 0 0 0</pose>
+        <pose>118.50 -13.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_22_trunk">
-        <pose>10 84 1.25 0 0 0</pose>
+        <pose>116 -40 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_22_p1">
-        <pose>10 84 2.6 0 0 0</pose>
+        <pose>116 -40 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_22_p2">
-        <pose>10 84 3.9 0 0 0</pose>
+        <pose>116 -40 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_23_trunk">
-        <pose>38 64 1.25 0 0 0</pose>
+        <pose>118 -68 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_23_crown1">
-        <pose>38 64 3.4 0 0 0</pose>
+        <pose>118 -68 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_23_crown2">
-        <pose>38.50 64.40 4.4 0 0 0</pose>
+        <pose>118.50 -67.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_24_trunk">
-        <pose>60 40 1.25 0 0 0</pose>
+        <pose>112 -96 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_24_branch">
-        <pose>60.30 40 2.8 0.25 0.35 0</pose>
-        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
-        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      <visual name="st_tree_24_crown1">
+        <pose>112 -96 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_24_crown">
-        <pose>60.40 40 3.3 0 0 0</pose>
+      <visual name="st_tree_24_crown2">
+        <pose>112.50 -95.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_25_trunk">
-        <pose>84 42 1.25 0 0 0</pose>
+        <pose>102 -108 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_25_p1">
-        <pose>84 42 2.6 0 0 0</pose>
+        <pose>102 -108 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_25_p2">
-        <pose>84 42 3.9 0 0 0</pose>
+        <pose>102 -108 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_26_trunk">
-        <pose>-84 12 1.25 0 0 0</pose>
+        <pose>84 -114 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_26_p1">
-        <pose>-84 12 2.6 0 0 0</pose>
+        <pose>84 -114 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_26_p2">
-        <pose>-84 12 3.9 0 0 0</pose>
+        <pose>84 -114 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_27_trunk">
-        <pose>-78 42 1.25 0 0 0</pose>
+        <pose>64 -116 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_27_crown1">
-        <pose>-78 42 3.4 0 0 0</pose>
+        <pose>64 -116 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_27_crown2">
-        <pose>-77.50 42.40 4.4 0 0 0</pose>
+        <pose>64.50 -115.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_28_trunk">
-        <pose>-40 14 1.25 0 0 0</pose>
+        <pose>36 -116 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_28_branch">
-        <pose>-39.70 14 2.8 0.25 0.35 0</pose>
-        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
-        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      <visual name="st_tree_28_crown1">
+        <pose>36 -116 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_28_crown">
-        <pose>-39.60 14 3.3 0 0 0</pose>
+      <visual name="st_tree_28_crown2">
+        <pose>36.50 -115.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_29_trunk">
-        <pose>38 38 1.25 0 0 0</pose>
+        <pose>14 -118 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_29_p1">
-        <pose>38 38 2.6 0 0 0</pose>
+        <pose>14 -118 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
       <visual name="st_tree_29_p2">
-        <pose>38 38 3.9 0 0 0</pose>
+        <pose>14 -118 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
       <visual name="st_tree_30_trunk">
+        <pose>-12 -116 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_30_crown1">
+        <pose>-12 -116 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_30_crown2">
+        <pose>-11.50 -115.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_31_trunk">
+        <pose>-44 -114 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_31_p1">
+        <pose>-44 -114 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_31_p2">
+        <pose>-44 -114 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_32_trunk">
+        <pose>-72 -114 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_32_crown1">
+        <pose>-72 -114 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_32_crown2">
+        <pose>-71.50 -113.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_33_trunk">
+        <pose>-96 -104 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_33_crown1">
+        <pose>-96 -104 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_33_crown2">
+        <pose>-95.50 -103.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_34_trunk">
+        <pose>-114 -84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_34_p1">
+        <pose>-114 -84 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_34_p2">
+        <pose>-114 -84 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_35_trunk">
+        <pose>-118 -62 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_35_crown1">
+        <pose>-118 -62 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_35_crown2">
+        <pose>-117.50 -61.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_36_trunk">
+        <pose>-116 -42 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_36_crown1">
+        <pose>-116 -42 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_36_crown2">
+        <pose>-115.50 -41.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_37_trunk">
+        <pose>-118 -14 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_37_p1">
+        <pose>-118 -14 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_37_p2">
+        <pose>-118 -14 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_38_trunk">
+        <pose>-116 12 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_38_crown1">
+        <pose>-116 12 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_38_crown2">
+        <pose>-115.50 12.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_39_trunk">
+        <pose>-116 36 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_39_p1">
+        <pose>-116 36 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_39_p2">
+        <pose>-116 36 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_40_trunk">
+        <pose>-114 58 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_40_crown1">
+        <pose>-114 58 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_40_crown2">
+        <pose>-113.50 58.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_41_trunk">
+        <pose>-84 42 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_41_crown1">
+        <pose>-84 42 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_41_crown2">
+        <pose>-83.50 42.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_42_trunk">
+        <pose>-58 82 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_42_branch">
+        <pose>-57.70 82 2.8 0.25 0.35 0</pose>
+        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
+        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_42_crown">
+        <pose>-57.60 82 3.3 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_43_trunk">
+        <pose>-38 40 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_43_p1">
+        <pose>-38 40 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_43_p2">
+        <pose>-38 40 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_44_trunk">
+        <pose>-10 84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_44_crown1">
+        <pose>-10 84 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_44_crown2">
+        <pose>-9.50 84.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_45_trunk">
+        <pose>-86 68 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_45_p1">
+        <pose>-86 68 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_45_p2">
+        <pose>-86 68 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_46_trunk">
+        <pose>-68 84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_46_crown1">
+        <pose>-68 84 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_46_crown2">
+        <pose>-67.50 84.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_47_trunk">
+        <pose>-54 56 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_47_p1">
+        <pose>-54 56 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_47_p2">
+        <pose>-54 56 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_48_trunk">
+        <pose>-26 84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_48_crown1">
+        <pose>-26 84 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_48_crown2">
+        <pose>-25.50 84.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_49_trunk">
+        <pose>-14 54 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_49_p1">
+        <pose>-14 54 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_49_p2">
+        <pose>-14 54 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_50_trunk">
+        <pose>-38 18 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_50_crown1">
+        <pose>-38 18 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_50_crown2">
+        <pose>-37.50 18.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_51_trunk">
+        <pose>-66 38 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_51_p1">
+        <pose>-66 38 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_51_p2">
+        <pose>-66 38 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_52_trunk">
+        <pose>-84 12 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_52_p1">
+        <pose>-84 12 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_52_p2">
+        <pose>-84 12 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_53_trunk">
+        <pose>-78 42 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_53_crown1">
+        <pose>-78 42 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_53_crown2">
+        <pose>-77.50 42.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_54_trunk">
+        <pose>-40 14 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_54_branch">
+        <pose>-39.70 14 2.8 0.25 0.35 0</pose>
+        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
+        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_54_crown">
+        <pose>-39.60 14 3.3 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_55_trunk">
+        <pose>-20 38 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_55_crown1">
+        <pose>-20 38 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_55_crown2">
+        <pose>-19.50 38.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_56_trunk">
+        <pose>-12 68 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_56_p1">
+        <pose>-12 68 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_56_p2">
+        <pose>-12 68 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_57_trunk">
+        <pose>10 84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_57_p1">
+        <pose>10 84 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_57_p2">
+        <pose>10 84 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_58_trunk">
+        <pose>38 64 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_58_crown1">
+        <pose>38 64 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_58_crown2">
+        <pose>38.50 64.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_59_trunk">
+        <pose>60 40 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_59_branch">
+        <pose>60.30 40 2.8 0.25 0.35 0</pose>
+        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
+        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_59_crown">
+        <pose>60.40 40 3.3 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_60_trunk">
+        <pose>84 42 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_60_p1">
+        <pose>84 42 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_60_p2">
+        <pose>84 42 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_61_trunk">
+        <pose>12 64 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_61_crown1">
+        <pose>12 64 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_61_crown2">
+        <pose>12.50 64.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_62_trunk">
+        <pose>34 62 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_62_p1">
+        <pose>34 62 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_62_p2">
+        <pose>34 62 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_63_trunk">
+        <pose>58 66 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_63_crown1">
+        <pose>58 66 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_63_crown2">
+        <pose>58.50 66.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_64_trunk">
+        <pose>82 76 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_64_p1">
+        <pose>82 76 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_64_p2">
+        <pose>82 76 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_65_trunk">
+        <pose>66 46 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_65_crown1">
+        <pose>66 46 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_65_crown2">
+        <pose>66.50 46.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_66_trunk">
+        <pose>38 38 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_66_p1">
+        <pose>38 38 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_66_p2">
+        <pose>38 38 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_67_trunk">
         <pose>84 12 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_30_p1">
+      <visual name="st_tree_67_p1">
         <pose>84 12 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
-      <visual name="st_tree_30_p2">
+      <visual name="st_tree_67_p2">
         <pose>84 12 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>
-      <visual name="st_tree_31_trunk">
+      <visual name="st_tree_68_trunk">
+        <pose>54 24 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_68_crown1">
+        <pose>54 24 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_68_crown2">
+        <pose>54.50 24.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_69_trunk">
+        <pose>22 46 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_69_p1">
+        <pose>22 46 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_69_p2">
+        <pose>22 46 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_70_trunk">
+        <pose>14 16 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_70_crown1">
+        <pose>14 16 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_70_crown2">
+        <pose>14.50 16.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_71_trunk">
+        <pose>44 12 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_71_p1">
+        <pose>44 12 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_71_p2">
+        <pose>44 12 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_72_trunk">
+        <pose>78 46 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_72_crown1">
+        <pose>78 46 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_72_crown2">
+        <pose>78.50 46.40 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_73_trunk">
         <pose>-84 -38 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_31_crown1">
+      <visual name="st_tree_73_crown1">
         <pose>-84 -38 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_31_crown2">
+      <visual name="st_tree_73_crown2">
         <pose>-83.50 -37.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
-      <visual name="st_tree_32_trunk">
+      <visual name="st_tree_74_trunk">
         <pose>-60 -14 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_32_branch">
+      <visual name="st_tree_74_branch">
         <pose>-59.70 -14 2.8 0.25 0.35 0</pose>
         <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
         <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
       </visual>
-      <visual name="st_tree_32_crown">
+      <visual name="st_tree_74_crown">
         <pose>-59.60 -14 3.3 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
       </visual>
-      <visual name="st_tree_33_trunk">
-        <pose>-10 -84 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_33_p1">
-        <pose>-10 -84 2.6 0 0 0</pose>
-        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
-        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_33_p2">
-        <pose>-10 -84 3.9 0 0 0</pose>
-        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
-        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_34_trunk">
-        <pose>10 -84 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_34_crown1">
-        <pose>10 -84 3.4 0 0 0</pose>
-        <geometry><sphere><radius>2.05</radius></sphere></geometry>
-        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_34_crown2">
-        <pose>10.50 -83.60 4.4 0 0 0</pose>
-        <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_35_trunk">
-        <pose>38 -82 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_35_p1">
-        <pose>38 -82 2.6 0 0 0</pose>
-        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
-        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_35_p2">
-        <pose>38 -82 3.9 0 0 0</pose>
-        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
-        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_36_trunk">
-        <pose>60 -40 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_36_branch">
-        <pose>60.30 -40 2.8 0.25 0.35 0</pose>
-        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
-        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_36_crown">
-        <pose>60.40 -40 3.3 0 0 0</pose>
-        <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_37_trunk">
-        <pose>84 -42 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_37_crown1">
-        <pose>84 -42 3.4 0 0 0</pose>
-        <geometry><sphere><radius>2.05</radius></sphere></geometry>
-        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_37_crown2">
-        <pose>84.50 -41.60 4.4 0 0 0</pose>
-        <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_38_trunk">
-        <pose>84 -60 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_38_p1">
-        <pose>84 -60 2.6 0 0 0</pose>
-        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
-        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_38_p2">
-        <pose>84 -60 3.9 0 0 0</pose>
-        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
-        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_39_trunk">
-        <pose>38 -12 1.25 0 0 0</pose>
-        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
-        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_39_crown1">
-        <pose>38 -12 3.4 0 0 0</pose>
-        <geometry><sphere><radius>2.05</radius></sphere></geometry>
-        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_39_crown2">
-        <pose>38.50 -11.60 4.4 0 0 0</pose>
-        <geometry><sphere><radius>1.45</radius></sphere></geometry>
-        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
-      </visual>
-      <visual name="st_tree_40_trunk">
+      <visual name="st_tree_75_trunk">
         <pose>-38 -82 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
-      <visual name="st_tree_40_p1">
+      <visual name="st_tree_75_p1">
         <pose>-38 -82 2.6 0 0 0</pose>
         <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
         <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
       </visual>
-      <visual name="st_tree_40_p2">
+      <visual name="st_tree_75_p2">
         <pose>-38 -82 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_76_trunk">
+        <pose>-14 -82 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_76_crown1">
+        <pose>-14 -82 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_76_crown2">
+        <pose>-13.50 -81.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_77_trunk">
+        <pose>-84 -14 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_77_p1">
+        <pose>-84 -14 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_77_p2">
+        <pose>-84 -14 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_78_trunk">
+        <pose>-76 -40 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_78_crown1">
+        <pose>-76 -40 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_78_crown2">
+        <pose>-75.50 -39.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_79_trunk">
+        <pose>-42 -38 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_79_p1">
+        <pose>-42 -38 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_79_p2">
+        <pose>-42 -38 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_80_trunk">
+        <pose>-18 -56 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_80_crown1">
+        <pose>-18 -56 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_80_crown2">
+        <pose>-17.50 -55.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_81_trunk">
+        <pose>-12 -16 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_81_p1">
+        <pose>-12 -16 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_81_p2">
+        <pose>-12 -16 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_82_trunk">
+        <pose>-38 -28 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_82_crown1">
+        <pose>-38 -28 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_82_crown2">
+        <pose>-37.50 -27.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_83_trunk">
+        <pose>-82 -82 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_83_p1">
+        <pose>-82 -82 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_83_p2">
+        <pose>-82 -82 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_84_trunk">
+        <pose>-56 -84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_84_crown1">
+        <pose>-56 -84 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_84_crown2">
+        <pose>-55.50 -83.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_85_trunk">
+        <pose>-10 -84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_85_p1">
+        <pose>-10 -84 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_85_p2">
+        <pose>-10 -84 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_86_trunk">
+        <pose>10 -84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_86_crown1">
+        <pose>10 -84 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_86_crown2">
+        <pose>10.50 -83.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_87_trunk">
+        <pose>38 -82 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_87_p1">
+        <pose>38 -82 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_87_p2">
+        <pose>38 -82 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_88_trunk">
+        <pose>60 -40 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_88_branch">
+        <pose>60.30 -40 2.8 0.25 0.35 0</pose>
+        <geometry><cylinder><radius>0.15</radius><length>1.8</length></cylinder></geometry>
+        <material><ambient>0.26 0.18 0.12 1</ambient><diffuse>0.34 0.24 0.16 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_88_crown">
+        <pose>60.40 -40 3.3 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.38 0.34 0.16 1</ambient><diffuse>0.48 0.42 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_89_trunk">
+        <pose>84 -42 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_89_crown1">
+        <pose>84 -42 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_89_crown2">
+        <pose>84.50 -41.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_90_trunk">
+        <pose>84 -60 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_90_p1">
+        <pose>84 -60 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_90_p2">
+        <pose>84 -60 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_91_trunk">
+        <pose>38 -12 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_91_crown1">
+        <pose>38 -12 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_91_crown2">
+        <pose>38.50 -11.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_92_trunk">
+        <pose>12 -36 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_92_p1">
+        <pose>12 -36 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_92_p2">
+        <pose>12 -36 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_93_trunk">
+        <pose>14 -56 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_93_crown1">
+        <pose>14 -56 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_93_crown2">
+        <pose>14.50 -55.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_94_trunk">
+        <pose>36 -48 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_94_p1">
+        <pose>36 -48 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_94_p2">
+        <pose>36 -48 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_95_trunk">
+        <pose>58 -82 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_95_crown1">
+        <pose>58 -82 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_95_crown2">
+        <pose>58.50 -81.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_96_trunk">
+        <pose>82 -16 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_96_p1">
+        <pose>82 -16 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_96_p2">
+        <pose>82 -16 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_97_trunk">
+        <pose>62 -26 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_97_crown1">
+        <pose>62 -26 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_97_crown2">
+        <pose>62.50 -25.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_98_trunk">
+        <pose>40 -72 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_98_p1">
+        <pose>40 -72 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_98_p2">
+        <pose>40 -72 3.9 0 0 0</pose>
+        <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
+        <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_99_trunk">
+        <pose>76 -54 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_99_crown1">
+        <pose>76 -54 3.4 0 0 0</pose>
+        <geometry><sphere><radius>2.05</radius></sphere></geometry>
+        <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_99_crown2">
+        <pose>76.50 -53.60 4.4 0 0 0</pose>
+        <geometry><sphere><radius>1.45</radius></sphere></geometry>
+        <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_100_trunk">
+        <pose>18 -84 1.25 0 0 0</pose>
+        <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
+        <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_100_p1">
+        <pose>18 -84 2.6 0 0 0</pose>
+        <geometry><cylinder><radius>1.85</radius><length>1.5</length></cylinder></geometry>
+        <material><ambient>0.10 0.34 0.14 1</ambient><diffuse>0.15 0.45 0.18 1</diffuse></material>
+      </visual>
+      <visual name="st_tree_100_p2">
+        <pose>18 -84 3.9 0 0 0</pose>
         <geometry><cylinder><radius>1.25</radius><length>1.4</length></cylinder></geometry>
         <material><ambient>0.14 0.40 0.16 1</ambient><diffuse>0.18 0.52 0.22 1</diffuse></material>
       </visual>

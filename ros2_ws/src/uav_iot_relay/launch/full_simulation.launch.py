@@ -10,7 +10,7 @@ from launch.actions import DeclareLaunchArgument, ExecuteProcess, SetEnvironment
 from launch_ros.actions import Node
 
 
-PROJECT_DIR = "/home/doantuyen/WIC-2026"
+PROJECT_DIR = os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026")
 MODELS_DIR = os.path.join(PROJECT_DIR, "models")
 NS3_BIN = os.path.join(PROJECT_DIR, "ns3_sim", "uav_iot_ns3_server")
 

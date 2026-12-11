@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
 ROS 2 Node: Closed-Loop SB3 Trajectory & OFDMA Resource Allocation Controller (`ppo_policy_node`)
-Supports live switching between `spor`, `ppo`, `ddpg`, and `fp`,
+Uses SPOR (256x256 SFE-PPO + SGDR) for closed-loop trajectory & 5G NR allocation,
 publishing 3D UAV targets to `/uav_fleet/ppo_targets`, OFDMA bandwidth/association
 to `/uav_fleet/resource_alloc`, and DRL/energy telemetry to `/ppo/metrics`.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -14,14 +15,14 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 
-PROJECT_DIR = Path("/home/doantuyen/WIC-2026")
+PROJECT_DIR = Path(os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026"))
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
 from ppo.ppo_bridge import PPOFleetBridge
 from ppo.uav_relay_env import POLICY_DT
 
-DRL_MODES = ("spor", "ppo", "ddpg", "fp")
+DRL_MODES = ("spor",)
 
 
 class PPOPolicyNode(Node):

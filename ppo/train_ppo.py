@@ -322,7 +322,7 @@ def train_single_algorithm(
     if algo_name == "spor":
         def make_env(rank: int):
             def _init():
-                env = BaselineEmergencyEnv(randomize_start=True)
+                env = BaselineEmergencyEnv(randomize_start=True, randomize_users=True)
                 env.reset(seed=seed + 100 + rank)
                 return env
             return _init
@@ -355,7 +355,7 @@ def train_single_algorithm(
     elif algo_name == "ppo":
         def make_env(rank: int):
             def _init():
-                env = BaselineEmergencyEnv(randomize_start=True)
+                env = BaselineEmergencyEnv(randomize_start=True, randomize_users=True)
                 env.reset(seed=seed + 200 + rank)
                 return env
             return _init
@@ -385,7 +385,7 @@ def train_single_algorithm(
 
     elif algo_name == "ddpg":
         def make_ddpg_env():
-            env = BaselineEmergencyEnv(randomize_start=True)
+            env = BaselineEmergencyEnv(randomize_start=True, randomize_users=True)
             env.reset(seed=seed + 300)
             return env
 
@@ -517,7 +517,7 @@ def main():
     models_dir.mkdir(parents=True, exist_ok=True)
     results_dir.mkdir(parents=True, exist_ok=True)
 
-    algos = ("spor", "ppo", "ddpg")
+    algos = ("spor",)
     all_histories: Dict[str, List[dict]] = {}
     best_summaries: Dict[str, dict] = {}
 

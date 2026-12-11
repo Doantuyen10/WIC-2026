@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="/home/doantuyen/WIC-2026"
+PROJECT_DIR="${WIC_PROJECT_DIR:-/home/doantuyen/WIC-2026}"
 export DISPLAY="${DISPLAY:-:0}"
 export GZ_SIM_RESOURCE_PATH="$PROJECT_DIR/models:${GZ_SIM_RESOURCE_PATH:-}"
+export GZ_PARTITION="wic2026_live"
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 
 echo "================================================================"
@@ -14,6 +15,7 @@ echo "================================================================"
 
 pkill -f "uav_iot_ns3_server" 2>/dev/null || true
 pkill -f "uav_iot_relay_world.sdf" 2>/dev/null || true
+pkill -f "gz sim" 2>/dev/null || true
 pkill -f "uav_fleet_controller" 2>/dev/null || true
 pkill -f "iot_network_node" 2>/dev/null || true
 pkill -f "ns3_co_sim_bridge" 2>/dev/null || true
@@ -23,8 +25,12 @@ pkill -f "ros_gz_uav_bridge" 2>/dev/null || true
 sleep 1
 
 : > "$PROJECT_DIR/ns3_live.log"
-echo "[1/3] Launching Gazebo 3D Post-Disaster Urban World: $PROJECT_DIR/worlds/uav_iot_relay_world.sdf"
-gz sim -r "$PROJECT_DIR/worlds/uav_iot_relay_world.sdf" > "$PROJECT_DIR/gazebo.log" 2>&1 &
+GZ_ARGS="-r"
+if [ "${HEADLESS:-false}" = "true" ]; then
+  GZ_ARGS="-s -r"
+fi
+echo "[1/3] Launching Gazebo 3D Post-Disaster Urban World ($GZ_ARGS): $PROJECT_DIR/worlds/uav_iot_relay_world.sdf"
+gz sim $GZ_ARGS "$PROJECT_DIR/worlds/uav_iot_relay_world.sdf" > "$PROJECT_DIR/gazebo.log" 2>&1 &
 GZ_PID=$!
 
 echo "[2/3] Launching ROS 2 + NS-3 Emergency OFDMA Server + SB3 Policy Node + Web Dashboard..."
