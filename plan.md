@@ -9,27 +9,6 @@ Hệ thống sử dụng **Cách 2 (đã tinh chỉnh cho máy 16 luồng / 14 G
 - Nâng cấp lõi mạng từ `ns-3` tối giản lên **`ns-3.42 + 5G-LENA (nr) + LTE (lte) + Wi-Fi (wifi)`** theo kiến trúc lai **Split-UE (`Dynamic Probe UEs` + `Virtual Load UEs`)**.
 - Hỗ trợ chuyển đổi & đánh giá trên **5 kịch bản môi trường thiên tai** (Đô thị, Nông thôn, Khu vực nhiễu mạnh, Mưa bão cực đoan, Bão kết nối SOS).
 
-```mermaid
-flowchart TD
-    GZ["Gazebo Sim 8 (3D World: Urban / Rural / Flood)"] <--> ROS["ROS 2 Humble (Fleet, Users, SPOR AI)"]
-    ROS -->|"UDP JSON 2 Hz (UAVs, Users, Scenario, Tech)"| NS3["ns-3.42 + 5G-LENA Split-UE Server"]
-
-    subgraph NS3_CORE["Lõi Mô Phỏng Mạng Chuẩn 3GPP"]
-        ACC["Chặng 1: Access Uplink (n78 100 MHz, BWP URLLC / eMBB / mMTC)"]
-        BH["Chặng 2: Backhaul 5G IAB (UAV → Xe Trạm Gốc, Beamforming)"]
-        INT["Mô hình Môi trường (UMa / RMa, Nhiễu đồng kênh, Mưa bão ITU-R)"]
-        CMP["Đối chứng cùng sân chơi (5G NR vs 4G LTE vs Wi-Fi)"]
-        ACC --> BH
-        INT -.-> ACC
-        INT -.-> BH
-        CMP -.-> ACC
-    end
-
-    NS3 --> ACC
-    BH -->|"KPI thật: BLER, HARQ, Delay, PDR, SOS Delivered"| ROS
-    ROS --> WEB["Web Dashboard (:8080) - Trung tâm tiếp nhận SOS trên Xe"]
-```
-
 ---
 
 ## 2. Thiết kế 5 Kịch bản Môi trường Thiên tai (`Multi-Scenario Profiles`)
