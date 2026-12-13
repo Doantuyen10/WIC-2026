@@ -232,7 +232,7 @@
     <div class="kpi-card">
       <div class="kpi-label">Khoảng Cách Phục Vụ TB (d̄)</div>
       <div class="kpi-val" id="kpi-dist">-- m</div>
-      <div class="kpi-sub" id="kpi-snr">SNR TB liên kết: -- dB (ngưỡng ≥ 15 dB)</div>
+      <div class="kpi-sub" id="kpi-snr">SNR TB liên kết: -- dB (ngưỡng ≥ 5 dB · 3GPP UMa)</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Tọa Độ 3D UAV Aerial BS</div>
@@ -341,7 +341,79 @@
       <!-- Live Emergency Service Log -->
       <div class="panel">
         <h2>⚡ Nhật Ký Cấp Phát Kênh 5G NR Thời Gian Thực (/ns3/network_state)</h2>
-        <div class="log-box" id="packetLogs" style="height: 220px;"></div>
+        <div class="log-box" id="packetLogs" style="height: 185px;"></div>
+      </div>
+
+      <!-- Live + Offline Comparison Panel -->
+      <div class="panel">
+        <h2>
+          <span>⚖️ So Sánh Thực Tế Trên Mô Phỏng (Xe Trực Tiếp vs. UAV-gNB SPOR)</span>
+          <span id="liveCmpBadge" style="font-size:0.74rem;color:#38bdf8;">Sẵn sàng đo Live (Gazebo + NS-3)</span>
+        </h2>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="liveCmpDur" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:0.78rem;">
+            <option value="30">30s / pha</option>
+            <option value="60">60s / pha (Tổng 2 phút)</option>
+            <option value="120" selected>120s (2 phút) / pha</option>
+          </select>
+          <button class="btn" id="btn-live-cmp" onclick="toggleLiveComparison()" style="border-color:#22c55e;background:#14532d;">▶ Chạy So Sánh Live (Trên Mô Phỏng)</button>
+          <button class="btn" id="btn-dl-live-csv" onclick="downloadLiveCmpCSV()" style="border-color:#38bdf8;display:none;">⬇ Tải CSV Live</button>
+          <span id="liveCmpGainBanner" style="font-size:0.76rem;font-weight:700;color:#4ade80;"></span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Kịch Bản (Live Gazebo + NS-3)</th>
+              <th>Mẫu</th>
+              <th>Tỷ Lệ Phục Vụ R_s</th>
+              <th>User PV</th>
+              <th>Tốc Độ 5G NR</th>
+              <th>K/c TB</th>
+              <th>SNR / CQI</th>
+              <th>Backhaul IAB</th>
+            </tr>
+          </thead>
+          <tbody id="liveCmpTableBody">
+            <tr><td colspan="8" style="color:var(--muted);text-align:center;">Nhấn "▶ Chạy So Sánh Live" để mô phỏng chạy lần lượt Xe trực tiếp rồi UAV-gNB + SPOR theo thời gian thực.</td></tr>
+          </tbody>
+        </table>
+        <canvas id="liveCmpCanvas" width="560" height="170" style="width:100%;height:170px;background:#09111e;border:1px solid #233252;border-radius:8px;margin-top:8px;"></canvas>
+
+        <details style="margin-top:10px;border-top:1px solid #1e293b;padding-top:8px;">
+          <summary style="cursor:pointer;font-size:0.78rem;color:#cbd5e1;font-weight:600;">⚡ Benchmark Đa Tập (Chạy nhanh trên C++ NS-3 tách biệt) · <span id="cmpBadge" style="color:#38bdf8;font-weight:400;">Sẵn sàng</span></summary>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;">
+            <select id="cmpEpisodes" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:0.78rem;">
+              <option value="3">3 tập / mức user</option>
+              <option value="5" selected>5 tập / mức user</option>
+              <option value="10">10 tập / mức user</option>
+            </select>
+            <select id="cmpUsers" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:0.78rem;">
+              <option value="30">J = 30</option>
+              <option value="30,60,80" selected>J = 30, 60, 80</option>
+              <option value="20,40,60,80">J = 20, 40, 60, 80</option>
+            </select>
+            <button class="btn" id="btn-run-cmp" onclick="runComparison()" style="border-color:#a855f7;">⚡ Benchmark Đa Tập (NS-3)</button>
+            <a class="btn" id="btn-dl-cmp-csv" href="/comparison_summary.csv" style="text-decoration:none;border-color:#38bdf8;display:none;">⬇ Tải CSV</a>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>User (J)</th>
+                <th>Xe Trực Tiếp R_s</th>
+                <th>UAV + SPOR R_s</th>
+                <th>Tăng trưởng</th>
+                <th>K/c TB (Xe / UAV)</th>
+                <th>5G IAB Backhaul</th>
+              </tr>
+            </thead>
+            <tbody id="cmpTableBody">
+              <tr><td colspan="6" style="color:var(--muted);text-align:center;">Nhấn "Benchmark Đa Tập (NS-3)" để thống kê trung bình nhiều hạt giống.</td></tr>
+            </tbody>
+          </table>
+          <div id="cmpPlotWrap" style="display:none;margin-top:8px;">
+            <img id="cmpPlotImg" alt="Biểu đồ so sánh Xe trực tiếp vs UAV-gNB" style="width:100%;border-radius:8px;border:1px solid #233252;" />
+          </div>
+        </details>
       </div>
     </div>
   </div>
@@ -512,8 +584,8 @@
           }
         }
 
-        // Effective 15 dB coverage circle
-        const covRadM = isVehDirect ? 380.0 : (580.0 + (uav.h - 50.0) * 6.8);
+        // Effective 5 dB 5G NR 3GPP TR 38.901 UMa coverage circle
+        const covRadM = isVehDirect ? 520.0 : (560.0 + (uav.h - 50.0) * 2.2);
         const covPx = ((covRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
         ctx.fillStyle = isVehDirect ? 'rgba(190, 242, 100, 0.08)' : 'rgba(34, 197, 94, 0.08)';
         ctx.strokeStyle = isVehDirect ? 'rgba(190, 242, 100, 0.55)' : 'rgba(34, 197, 94, 0.45)';
@@ -627,7 +699,7 @@
         document.getElementById('kpi-counts').textContent =
           `Phục vụ: ${sum.served_count} / ${sum.demanding_count} cần DV (Tổng ${sum.total_users} user)`;
         document.getElementById('kpi-dist').textContent = `${sum.avg_service_dist_m.toFixed(0)} m`;
-        document.getElementById('kpi-snr').textContent = `SNR TB: ${sum.avg_snr_db.toFixed(1)} dB (ngưỡng ≥ 15 dB)`;
+        document.getElementById('kpi-snr').textContent = `SNR TB: ${sum.avg_snr_db.toFixed(1)} dB (ngưỡng ≥ 5 dB · 3GPP UMa)`;
         document.getElementById('kpi-uav').textContent = `(${uav.x.toFixed(0)}, ${uav.y.toFixed(0)}, ${uav.h.toFixed(0)}m)`;
         document.getElementById('kpi-gz').textContent =
           `Gazebo 3D: (${uav.gz_x.toFixed(1)}, ${uav.gz_y.toFixed(1)}, ${uav.gz_z.toFixed(1)}m)`;
@@ -704,9 +776,321 @@
           const cq = (lg.cqi !== undefined) ? `CQI=${lg.cqi} (${lg.modulation || ''}) | ` : '';
           return `<div class="log-line">[${lg.time}] <b>${lg.user_id}</b> [${sl}] | ${cq}SNR=${lg.snr_db}dB | BW=${lg.bw_mhz}MHz | Rate=<b>${lg.rate_mbps}Mbps</b> ${b}</div>`;
         }).join('');
+
+        recordLiveCmpSample(data);
       } catch (e) {}
     }
 
+    // ---- Live Simulation Comparison State Machine ----
+    let liveCmpRunning = false;
+    let liveCmpAbort = false;
+    let liveCmpPhase = null; // 'vehicle_direct' | 'uav_spor'
+    let liveCmpPhaseStartMs = 0;
+    let liveCmpDurSec = 120;
+    let liveCmpData = { vehicle_direct: [], uav_spor: [] };
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function avgField(arr, key) {
+      if (!arr || arr.length === 0) return 0;
+      return arr.reduce((acc, x) => acc + (x[key] || 0), 0) / arr.length;
+    }
+
+    function recordLiveCmpSample(data) {
+      if (!liveCmpRunning || !liveCmpPhase || !data || !data.summary) return;
+      const sum = data.summary;
+      const bh = data.backhaul || {};
+      const scen = data.scenario || {};
+      const elapsedS = (Date.now() - liveCmpPhaseStartMs) / 1000.0;
+      liveCmpData[liveCmpPhase].push({
+        phase: liveCmpPhase,
+        elapsed_s: Number(elapsedS.toFixed(2)),
+        flight_mode: data.flight_mode || liveCmpPhase,
+        num_users: scen.num_users || sum.total_users || 30,
+        service_ratio_pct: Number(sum.service_ratio_pct || 0),
+        served_count: Number(sum.served_count || 0),
+        demanding_count: Number(sum.demanding_count || 0),
+        total_rate_mbps: Number(sum.total_rate_mbps || 0),
+        avg_service_dist_m: Number(sum.avg_service_dist_m || 0),
+        avg_snr_db: Number(sum.avg_snr_db || 0),
+        avg_cqi: Number(sum.avg_cqi || 0),
+        bh_cap_mbps: Number(bh.capacity_mbps || 0),
+        bh_snr_db: Number(bh.snr_db || 0),
+      });
+      renderLiveCmpTable();
+      drawLiveCmpChart();
+    }
+
+    function renderLiveCmpTable() {
+      const vArr = liveCmpData.vehicle_direct;
+      const uArr = liveCmpData.uav_spor;
+      const uSteady = uArr.filter(s => s.elapsed_s >= 10.0);
+      const tbody = document.getElementById('liveCmpTableBody');
+      const rows = [];
+      const fmtRow = (label, col, arr, isBh) => {
+        if (!arr || arr.length === 0) return '';
+        const sr = avgField(arr, 'service_ratio_pct');
+        const sv = avgField(arr, 'served_count');
+        const dm = avgField(arr, 'demanding_count');
+        const rt = avgField(arr, 'total_rate_mbps');
+        const dt = avgField(arr, 'avg_service_dist_m');
+        const sn = avgField(arr, 'avg_snr_db');
+        const cq = avgField(arr, 'avg_cqi');
+        const bhC = avgField(arr, 'bh_cap_mbps');
+        const bhS = avgField(arr, 'bh_snr_db');
+        return `<tr>
+          <td style="color:${col};font-weight:700;">${label}</td>
+          <td>${arr.length}</td>
+          <td style="color:${col};font-weight:700;">${sr.toFixed(1)}%</td>
+          <td>${sv.toFixed(1)} / ${dm.toFixed(1)}</td>
+          <td>${rt.toFixed(1)} Mbps</td>
+          <td>${dt.toFixed(0)} m</td>
+          <td>${sn.toFixed(1)} dB · CQI ${cq.toFixed(1)}</td>
+          <td>${isBh ? `${bhC.toFixed(0)} Mbps (${bhS.toFixed(1)} dB)` : 'DIRECT_TX'}</td>
+        </tr>`;
+      };
+      if (vArr.length > 0) rows.push(fmtRow('🚚 Xe Phát Trực Tiếp', '#fbbf24', vArr, false));
+      if (uArr.length > 0) rows.push(fmtRow('🚀 UAV-gNB + SPOR (Toàn pha)', '#38bdf8', uArr, true));
+      if (uSteady.length > 0) rows.push(fmtRow('🚀 UAV-gNB + SPOR (Xác lập >10s)', '#4ade80', uSteady, true));
+
+      tbody.innerHTML = rows.length > 0
+        ? rows.join('')
+        : '<tr><td colspan="8" style="color:var(--muted);text-align:center;">Đang chờ mẫu dữ liệu từ Gazebo + NS-3...</td></tr>';
+
+      const banner = document.getElementById('liveCmpGainBanner');
+      if (vArr.length > 0 && uArr.length > 0) {
+        const refU = uSteady.length >= 5 ? uSteady : uArr;
+        const vSr = avgField(vArr, 'service_ratio_pct');
+        const uSr = avgField(refU, 'service_ratio_pct');
+        const diff = uSr - vSr;
+        const mult = vSr > 0.1 ? (uSr / vSr) : 0;
+        banner.textContent = (diff >= 0)
+          ? `UAV vượt Xe: +${diff.toFixed(1)} điểm % (${mult.toFixed(2)}×)`
+          : `Chênh lệch: ${diff.toFixed(1)} điểm %`;
+      } else {
+        banner.textContent = '';
+      }
+    }
+
+    function drawLiveCmpChart() {
+      const c = document.getElementById('liveCmpCanvas');
+      if (!c) return;
+      const g = c.getContext('2d');
+      const W = c.width, H = c.height;
+      const padL = 38, padR = 14, padT = 22, padB = 24;
+      const pw = W - padL - padR, ph = H - padT - padB;
+
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = '#09111e';
+      g.fillRect(0, 0, W, H);
+
+      g.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+      g.lineWidth = 1;
+      g.fillStyle = '#94a3b8';
+      g.font = '10px sans-serif';
+      for (let p = 0; p <= 100; p += 25) {
+        const y = padT + ph - (p / 100.0) * ph;
+        g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + pw, y); g.stroke();
+        g.fillText(`${p}%`, 4, y + 3);
+      }
+
+      const maxT = Math.max(5, liveCmpDurSec);
+      const drawSeries = (arr, color, dashed) => {
+        if (!arr || arr.length === 0) return;
+        g.save();
+        g.strokeStyle = color;
+        g.lineWidth = 2.2;
+        if (dashed) g.setLineDash([6, 4]);
+        g.beginPath();
+        arr.forEach((pt, idx) => {
+          const x = padL + Math.min(1.0, pt.elapsed_s / maxT) * pw;
+          const y = padT + ph - (Math.min(100.0, Math.max(0.0, pt.service_ratio_pct)) / 100.0) * ph;
+          if (idx === 0) g.moveTo(x, y);
+          else g.lineTo(x, y);
+        });
+        g.stroke();
+        g.restore();
+      };
+
+      drawSeries(liveCmpData.vehicle_direct, '#fbbf24', true);
+      drawSeries(liveCmpData.uav_spor, '#4ade80', false);
+
+      g.fillStyle = '#cbd5e1';
+      g.font = 'bold 10px sans-serif';
+      g.fillText('Tỷ lệ phục vụ trực tiếp R_s(t) theo thời gian mô phỏng', padL, 14);
+      g.fillStyle = '#fbbf24';
+      g.fillText('--- Xe Trực Tiếp', W - 210, 14);
+      g.fillStyle = '#4ade80';
+      g.fillText('─── UAV + SPOR', W - 102, 14);
+      g.fillStyle = '#94a3b8';
+      g.font = '10px sans-serif';
+      g.fillText('0s', padL, H - 6);
+      g.fillText(`${Math.round(maxT / 2)}s`, padL + pw * 0.5 - 8, H - 6);
+      g.fillText(`${maxT}s`, padL + pw - 20, H - 6);
+    }
+
+    async function toggleLiveComparison() {
+      const btn = document.getElementById('btn-live-cmp');
+      const badge = document.getElementById('liveCmpBadge');
+      if (liveCmpRunning) {
+        liveCmpAbort = true;
+        return;
+      }
+      liveCmpDurSec = parseInt(document.getElementById('liveCmpDur').value, 10) || 120;
+      liveCmpData = { vehicle_direct: [], uav_spor: [] };
+      liveCmpRunning = true;
+      liveCmpAbort = false;
+      document.getElementById('btn-dl-live-csv').style.display = 'none';
+      btn.textContent = '⏹ Dừng So Sánh Live';
+      btn.style.background = '#7f1d1d';
+      btn.style.borderColor = '#ef4444';
+      renderLiveCmpTable();
+      drawLiveCmpChart();
+
+      // Phase 1: Direct Military Vehicle
+      liveCmpPhase = 'vehicle_direct';
+      await setMode('vehicle_direct');
+      liveCmpPhaseStartMs = Date.now();
+      for (let s = liveCmpDurSec; s > 0; s--) {
+        if (liveCmpAbort) break;
+        badge.textContent = `Pha 1/2: Xe Phát Trực Tiếp (${s}s)...`;
+        badge.style.color = '#fbbf24';
+        await sleepMs(1000);
+      }
+
+      // Phase 2: UAV-gNB + SPOR
+      if (!liveCmpAbort) {
+        liveCmpPhase = 'uav_spor';
+        await setMode('spor');
+        liveCmpPhaseStartMs = Date.now();
+        for (let s = liveCmpDurSec; s > 0; s--) {
+          if (liveCmpAbort) break;
+          badge.textContent = `Pha 2/2: UAV-gNB + SPOR (${s}s)...`;
+          badge.style.color = '#4ade80';
+          await sleepMs(1000);
+        }
+      }
+
+      liveCmpPhase = null;
+      liveCmpRunning = false;
+      btn.textContent = '▶ Chạy So Sánh Live (Trên Mô Phỏng)';
+      btn.style.background = '#14532d';
+      btn.style.borderColor = '#22c55e';
+      if (liveCmpData.vehicle_direct.length > 0 || liveCmpData.uav_spor.length > 0) {
+        document.getElementById('btn-dl-live-csv').style.display = 'inline-block';
+      }
+      badge.textContent = liveCmpAbort ? 'Đã dừng thủ công' : '✓ Hoàn tất so sánh Live!';
+      badge.style.color = liveCmpAbort ? '#94a3b8' : '#4ade80';
+      renderLiveCmpTable();
+      drawLiveCmpChart();
+    }
+
+    function downloadLiveCmpCSV() {
+      const all = liveCmpData.vehicle_direct.concat(liveCmpData.uav_spor);
+      if (all.length === 0) return;
+      const cols = Object.keys(all[0]);
+      const lines = [cols.join(',')];
+      for (const r of all) {
+        lines.push(cols.map(c => JSON.stringify(r[c] ?? '')).join(','));
+      }
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wic2026_live_comparison_${ts}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    drawLiveCmpChart();
+
+    let cmpPollTimer = null;
+
+    async function runComparison() {
+      const btn = document.getElementById('btn-run-cmp');
+      const badge = document.getElementById('cmpBadge');
+      const episodes = parseInt(document.getElementById('cmpEpisodes').value, 10) || 5;
+      const users = document.getElementById('cmpUsers').value || '30,60,80';
+      const demandProb = parseFloat(document.getElementById('selPi').value) || 0.5;
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang chạy NS-3...';
+      badge.textContent = 'Đang mô phỏng...';
+      badge.style.color = '#fbbf24';
+      try {
+        await fetch('/api/compare/run', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ episodes, users, demand_prob: demandProb })
+        });
+        if (cmpPollTimer) clearInterval(cmpPollTimer);
+        cmpPollTimer = setInterval(fetchCompareStatus, 1000);
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '⚡ Benchmark Đa Tập (NS-3)';
+        badge.textContent = 'Lỗi kết nối';
+        badge.style.color = '#ef4444';
+      }
+    }
+
+    async function fetchCompareStatus() {
+      try {
+        const res = await fetch('/api/compare/status');
+        const st = await res.json();
+        const btn = document.getElementById('btn-run-cmp');
+        const badge = document.getElementById('cmpBadge');
+        if (st.running) {
+          btn.disabled = true;
+          btn.textContent = '⏳ Đang chạy NS-3...';
+          badge.textContent = 'Đang mô phỏng trên NS-3...';
+          badge.style.color = '#fbbf24';
+          if (!cmpPollTimer) cmpPollTimer = setInterval(fetchCompareStatus, 1000);
+          return;
+        }
+        if (cmpPollTimer) {
+          clearInterval(cmpPollTimer);
+          cmpPollTimer = null;
+        }
+        btn.disabled = false;
+        btn.textContent = '⚡ Benchmark Đa Tập (NS-3)';
+        if (st.error) {
+          badge.textContent = `Lỗi: ${st.error}`;
+          badge.style.color = '#ef4444';
+          return;
+        }
+        if (st.has_result && st.data && st.data.results) {
+          const cfg = st.data.config || {};
+          badge.textContent = `Hoàn tất (${cfg.episodes_per_user_count || '-'} tập · ${cfg.elapsed_s || '-'}s)`;
+          badge.style.color = '#4ade80';
+          const counts = cfg.user_counts || Object.keys(st.data.results).map(Number);
+          document.getElementById('cmpTableBody').innerHTML = counts.map(j => {
+            const row = st.data.results[String(j)];
+            if (!row) return '';
+            const v = row.vehicle_direct;
+            const u = row.uav_spor;
+            return `<tr>
+              <td><b>J = ${j}</b></td>
+              <td style="color:#fbbf24;"><b>${v.service_ratio_pct_mean.toFixed(1)}%</b> ± ${v.service_ratio_pct_std.toFixed(1)}%</td>
+              <td style="color:#4ade80;"><b>${u.service_ratio_pct_mean.toFixed(1)}%</b> ± ${u.service_ratio_pct_std.toFixed(1)}%</td>
+              <td style="color:#38bdf8;"><b>+${row.uav_gain_service_ratio_pct_pts.toFixed(1)}%</b> (${row.uav_service_ratio_multiplier.toFixed(2)}×)</td>
+              <td>${v.avg_service_dist_m_mean.toFixed(0)}m / <b>${u.avg_service_dist_m_mean.toFixed(0)}m</b></td>
+              <td>${u.bh_cap_mbps_mean.toFixed(0)} Mbps (${u.bh_snr_db_mean.toFixed(1)} dB)</td>
+            </tr>`;
+          }).join('');
+          document.getElementById('btn-dl-cmp-csv').style.display = 'inline-block';
+          if (st.plot_ts) {
+            document.getElementById('cmpPlotWrap').style.display = 'block';
+            document.getElementById('cmpPlotImg').src = `/comparison_vehicle_vs_uav.png?t=${st.plot_ts}`;
+          }
+        }
+      } catch (e) {}
+    }
+
+    fetchCompareStatus();
     setInterval(pollTelemetry, 200);
     requestAnimationFrame(drawMap);
   </script>

@@ -7,3 +7,5 @@ ros2_ws/install/
 ros2_ws/log/
 .pytest_cache/
 ppo_retrain_new/
+documents/
+ns3_sim/uav_iot_ns3_server

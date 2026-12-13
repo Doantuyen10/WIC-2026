@@ -18,7 +18,7 @@ from pathlib import Path
 
 import numpy as np
 
-PROJECT_DIR = Path(os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026"))
+PROJECT_DIR = Path(os.environ.get("WIC_PROJECT_DIR", str(Path(__file__).resolve().parent.parent)))
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 

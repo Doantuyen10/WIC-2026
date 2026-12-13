@@ -9,6 +9,8 @@ scenario parameters (`/emergency/config`: user count J, Poisson P_i, mobility).
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import subprocess
+import sys
 import threading
 
 import rclpy
@@ -20,6 +22,11 @@ PROJECT_DIR = os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026")
 DASHBOARD_DIR = os.path.join(PROJECT_DIR, "web_dashboard")
 DASHBOARD_HTML_PATH = os.path.join(DASHBOARD_DIR, "index.html")
 AERIAL_PNG_PATH = os.path.join(DASHBOARD_DIR, "valley_aerial.png")
+COMPARE_SCRIPT = os.path.join(PROJECT_DIR, "scripts", "compare_vehicle_vs_uav.py")
+COMPARE_DIR = os.path.join(PROJECT_DIR, "comparison_results")
+COMPARE_JSON_PATH = os.path.join(COMPARE_DIR, "comparison_summary.json")
+COMPARE_CSV_PATH = os.path.join(COMPARE_DIR, "comparison_summary.csv")
+COMPARE_PNG_PATH = os.path.join(COMPARE_DIR, "comparison_vehicle_vs_uav.png")
 
 
 class LiveDashboardNode(Node):
@@ -31,6 +38,8 @@ class LiveDashboardNode(Node):
         self.latest_state_json = "{}"
         self.latest_ppo_data = None
         self.state_lock = threading.Lock()
+        self.compare_lock = threading.Lock()
+        self.compare_state = {"running": False, "error": None}
 
         self.net_sub = self.create_subscription(
             String, "/ns3/network_state", self.on_net_state, 10
@@ -69,6 +78,85 @@ class LiveDashboardNode(Node):
         msg.data = json.dumps(cfg_dict)
         self.cfg_pub.publish(msg)
 
+    def start_comparison(self, params: dict) -> dict:
+        episodes = max(1, min(30, int(params.get("episodes", 5))))
+        demand_prob = max(0.1, min(0.9, float(params.get("demand_prob", 0.5))))
+        raw_users = str(params.get("users", "30,60,80"))
+        parsed_users = []
+        for token in raw_users.split(","):
+            token = token.strip()
+            if token.isdigit():
+                val = max(10, min(80, int(token)))
+                if val not in parsed_users:
+                    parsed_users.append(val)
+        if not parsed_users:
+            parsed_users = [30, 60, 80]
+        users_csv = ",".join(str(u) for u in parsed_users)
+
+        with self.compare_lock:
+            if self.compare_state["running"]:
+                return {"ok": True, "running": True, "already_running": True}
+            self.compare_state["running"] = True
+            self.compare_state["error"] = None
+
+        def _worker():
+            err_msg = None
+            try:
+                cmd = [
+                    sys.executable,
+                    COMPARE_SCRIPT,
+                    "--episodes",
+                    str(episodes),
+                    "--users",
+                    users_csv,
+                    "--demand-prob",
+                    str(demand_prob),
+                    "--port",
+                    "19988",
+                    "--out-dir",
+                    COMPARE_DIR,
+                ]
+                env = dict(os.environ)
+                env["WIC_PROJECT_DIR"] = PROJECT_DIR
+                proc = subprocess.run(
+                    cmd,
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    timeout=180,
+                )
+                if proc.returncode != 0:
+                    err_msg = (proc.stderr or proc.stdout or "Comparison failed")[-400:]
+            except Exception as exc:
+                err_msg = str(exc)
+            finally:
+                with self.compare_lock:
+                    self.compare_state["running"] = False
+                    self.compare_state["error"] = err_msg
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return {"ok": True, "running": True, "already_running": False}
+
+    def get_comparison_status(self) -> dict:
+        with self.compare_lock:
+            out = {
+                "running": self.compare_state["running"],
+                "error": self.compare_state["error"],
+                "has_result": False,
+                "plot_ts": 0,
+                "data": None,
+            }
+        if os.path.isfile(COMPARE_JSON_PATH):
+            try:
+                with open(COMPARE_JSON_PATH, "r", encoding="utf-8") as f:
+                    out["data"] = json.load(f)
+                out["has_result"] = True
+            except Exception:
+                pass
+        if os.path.isfile(COMPARE_PNG_PATH):
+            out["plot_ts"] = int(os.path.getmtime(COMPARE_PNG_PATH))
+        return out
+
     def run_http_server(self):
         node_ref = self
 
@@ -94,6 +182,42 @@ class LiveDashboardNode(Node):
                             content = f.read()
                         self.send_response(200)
                         self.send_header("Content-Type", "image/png")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("Content-Length", str(len(content)))
+                        self.end_headers()
+                        self.wfile.write(content)
+                    except Exception as exc:
+                        self.send_error(404, str(exc))
+                elif self.path.startswith("/api/compare/status"):
+                    payload = json.dumps(node_ref.get_comparison_status()).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Content-Length", str(len(payload)))
+                    self.end_headers()
+                    self.wfile.write(payload)
+                elif self.path.startswith("/comparison_vehicle_vs_uav.png"):
+                    try:
+                        with open(COMPARE_PNG_PATH, "rb") as f:
+                            content = f.read()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "image/png")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("Content-Length", str(len(content)))
+                        self.end_headers()
+                        self.wfile.write(content)
+                    except Exception as exc:
+                        self.send_error(404, str(exc))
+                elif self.path.startswith("/comparison_summary.csv"):
+                    try:
+                        with open(COMPARE_CSV_PATH, "rb") as f:
+                            content = f.read()
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/csv; charset=utf-8")
+                        self.send_header(
+                            "Content-Disposition",
+                            'attachment; filename="comparison_vehicle_vs_uav.csv"',
+                        )
                         self.send_header("Cache-Control", "no-cache")
                         self.send_header("Content-Length", str(len(content)))
                         self.end_headers()
@@ -129,12 +253,15 @@ class LiveDashboardNode(Node):
                     body = json.loads(raw.decode("utf-8"))
                     if self.path == "/api/command":
                         node_ref.publish_command(body)
+                        resp = b'{"ok":true}'
                     elif self.path == "/api/config":
                         node_ref.publish_config(body)
+                        resp = b'{"ok":true}'
+                    elif self.path == "/api/compare/run":
+                        resp = json.dumps(node_ref.start_comparison(body)).encode("utf-8")
                     else:
                         self.send_error(404, "Not Found")
                         return
-                    resp = b'{"ok":true}'
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     self.send_header("Content-Length", str(len(resp)))

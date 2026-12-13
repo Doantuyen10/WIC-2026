@@ -37,9 +37,11 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 | Số người dùng & di động | $J, v_{\mathrm{rms}}$ | `20–80` (mặc định `30`), `2.2 m/s` (Maxwell–Boltzmann) |
 | Nhu cầu dịch vụ Poisson | $P_i, [T_{\min}, T_{\max}]$ | `0.2–0.8` (mặc định `0.5`), $\mathcal{U}\{2, 6\}$ slots |
 | Băng tần & Băng thông Access | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` |
-| Công suất phát & nhiễu nền | $P_t, \sigma^2$ | `4.0 W` (`36.02 dBm`), `-101 dBm` |
-| Kênh Dense Urban NLoS | $\eta, \varsigma, \sigma_{\mathrm{sh}}$ | `12.08`, `0.11`, `2.0 dB` ($\alpha_{\mathrm{LoS}}=44.32, \alpha_{\mathrm{NLoS}}=63.32\text{ dB}$) |
-| Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe | Kênh `40 MHz`, gain `12 dBi`, cột xe `25 m` tại `(240, 240 m)` |
+| Công suất phát & anten UAV-gNB | $P_t, G_{\mathrm{ant}}, \sigma^2$ | `4.0 W` + `5 dBi` (`41.02 dBm EIRP`), nhiễu `-101 dBm`, ngưỡng $\delta = 5\text{ dB}$ |
+| Kênh Đô thị 3GPP TR 38.901 UMa | $\beta_{\mathrm{LoS}}, \beta_{\mathrm{NLoS}}, L_{\mathrm{clutter}}, \sigma_{\mathrm{sh}}$ | `22.0 / 39.08`, `+4.0 dB` tán cây, `4.0 / 6.0 dB` shadowing ($\eta=12.08, \varsigma=0.11$) |
+| Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe (3GPP TR 36.777) | Kênh `40 MHz`, gain `12 dBi`, cột xe `25 m` tại `(240, 240 m)` |
+
+> Chi tiết công thức suy hao đô thị 3GPP TR 38.901 UMa, tổn hao tán cây và bảng Link Budget kiểm chứng xem tại [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md).
 
 ---
 
@@ -47,8 +49,9 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 
 ```text
 WIC-2026/
-├── Dockerfile              # Đóng gói môi trường ROS 2 Humble + Gazebo + NS-3 + SB3
-├── docker-compose.yml      # Khởi chạy nhanh container (cổng 8080 + tùy chọn GUI X11)
+├── Dockerfile              # Đóng gói môi trường ROS 2 Humble + Gazebo Harmonic + NS-3 + SB3
+├── docker-compose.yml      # Khởi chạy nhanh container headless (cổng 8080, đa nền tảng)
+├── docker-compose.gui.yml  # Override mở cửa sổ Gazebo 3D X11 trên máy Linux
 ├── requirements.txt        # Thư viện Python (PyTorch, Stable-Baselines3, Gymnasium...)
 ├── ns3_sim/                # Mã nguồn C++ máy chủ kênh truyền 5G NR NS-3
 ├── ppo/                    # Môi trường Gymnasium, mô hình SPOR (80-user) & bridge suy luận
@@ -69,8 +72,8 @@ WIC-2026/
 
 1. **Clone repository:**
    ```bash
-   git clone <URL_REPO_CUA_BAN>
-   cd WIC-2026
+   git clone https://github.com/Doantuyen10/uav_relay_ros2_ns3.git
+   cd uav_relay_ros2_ns3
    ```
 2. **Build và chạy ở chế độ Headless (xem trực quan qua Web Dashboard):**
    ```bash
@@ -80,7 +83,7 @@ WIC-2026/
 3. **Chạy kèm cửa sổ Gazebo 3D (trên máy Linux có màn hình X11):**
    ```bash
    xhost +local:docker
-   HEADLESS=false docker compose up --build
+   docker compose -f docker-compose.yml -f docker-compose.gui.yml up --build
    ```
 4. **Dừng hệ thống:**
    ```bash
@@ -110,12 +113,17 @@ WIC-2026/
    ```bash
    python3 scripts/verify_system.py
    ```
-5. **Khởi chạy mô phỏng 3D + ROS 2 + NS-3 + Web Dashboard:**
+5. **Chạy tool so sánh trực tiếp Trạm Xe Quân Sự vs. UAV-gNB (`SPOR`):**
+   ```bash
+   python3 scripts/compare_vehicle_vs_uav.py --episodes 10 --users 30,60,80
+   ```
+   Tool tự khởi chạy máy chủ C++ NS-3 5G NR, mô phỏng cả hai kịch bản trên cùng tập hạt giống ngẫu nhiên và xuất kết quả ra thư mục `comparison_results/` (`comparison_summary.csv`, `comparison_summary.json`, và biểu đồ `comparison_vehicle_vs_uav.png`).
+6. **Khởi chạy mô phỏng 3D + ROS 2 + NS-3 + Web Dashboard:**
    ```bash
    bash scripts/start_live.sh
    ```
    *(Để chạy không mở cửa sổ Gazebo GUI: `HEADLESS=true bash scripts/start_live.sh`)*.
-6. *(Tùy chọn)* **Huấn luyện lại mô hình `SPOR`:**
+7. *(Tùy chọn)* **Huấn luyện lại mô hình `SPOR`:**
    ```bash
    bash scripts/train_ppo.sh
    ```
@@ -132,3 +140,6 @@ WIC-2026/
 4. **Quan sát thông số 5G NR trực tiếp:**
    - Thanh KPI trên cùng: Tốc độ tổng (`Mbps`), `CQI` trung bình, số user `URLLC`/`eMBB`, tỷ lệ phục vụ $R_s$, và trạng thái **5G IAB Backhaul (UAV ↔ Xe)**.
    - Bảng chi tiết từng user: Hiển thị **Slice (`URLLC` / `eMBB`)**, **SNR**, **CQI & Điều chế (`QPSK`–`256QAM`)**, **Băng thông (`MHz`)** và **Tốc độ (`Mbps`)**.
+5. **Chạy so sánh ngay trên Web (`⚖️ So Sánh Thực Tế Trên Mô Phỏng (Xe Trực Tiếp vs. UAV-gNB SPOR)`):**
+   - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + NS-3):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực, cập nhật bảng chênh lệch và cho phép **`⬇ Tải CSV Live`**.
+   - **Benchmark đa tập nhanh (C++ NS-3 tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên C++ NS-3 tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (NS-3)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và nút **`⬇ Tải CSV`**.

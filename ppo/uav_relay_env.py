@@ -6,8 +6,8 @@ Implements the 3D UAV-BS 5G NR A2G OFDMA emergency communication model:
   - Gazebo 3D Mapping   : 200 m x 200 m ([-100, 100]^2 m, scale 1:10; gz_z = h / 5 in [10, 20] m)
   - User Mobility       : 2D Maxwell-Boltzmann velocity distribution + boundary reflection
   - Service Demand      : Discrete-time Poisson arrival (prob P_i) + Uniform duration U{T_min, T_max}
-  - 5G NR A2G Channel   : 3GPP n78 (3.5 GHz) probabilistic LoS/NLoS (eta=9.61, varsigma=0.16) + shadowing
-  - 5G NR OFDMA Alloc   : Bandwidth B = 20 MHz, Pt = 4.0 W (36 dBm), noise = -101 dBm, SNR threshold = 15 dB
+  - 5G NR A2G Channel   : 3GPP TR 38.901 UMa (3.5 GHz n78), Dense Urban LoS/NLoS + clutter + shadowing
+  - 5G NR OFDMA Alloc   : Bandwidth B = 20 MHz, Pt = 4.0 W + 5 dBi (41.02 dBm EIRP), noise = -101 dBm, SNR >= 5 dB
   - Multi-Objective Rew : r_t = k1 * r_dtr + k2 * r_ser - k3 * r_dis
 
 Provides `BaselineEmergencyEnv` (raw (3 + 3*J)-dim state & (3 + 2*J)-dim hybrid action)
@@ -41,20 +41,25 @@ DEFAULT_DEMAND_PROB = 0.5    # P_i = 0.5 (Table 2)
 T_SERVICE_MIN = 2
 T_SERVICE_MAX = 6
 
-# 5G NR Sub-6 GHz (3GPP n78, 3.5 GHz, 20 MHz) RF & OFDMA Parameters
+# 5G NR Sub-6 GHz (3GPP TR 38.901 UMa n78, 3.5 GHz, 20 MHz) RF & OFDMA Parameters
 TX_POWER_W = 4.0
 TX_POWER_DBM = 10.0 * math.log10(TX_POWER_W / 1e-3)   # 36.0206 dBm
+ANTENNA_GAIN_DB = 5.0                                 # UAV-gNB sector/patch antenna gain (dBi)
+EIRP_DBM = TX_POWER_DBM + ANTENNA_GAIN_DB             # 41.0206 dBm
 BANDWIDTH_HZ = 20.0e6
 BANDWIDTH_MHZ = 20.0
 NOISE_DBM = -101.0
-SNR_THRESHOLD_DB = 15.0
+SNR_THRESHOLD_DB = 5.0                                # 3GPP TS 38.214 QPSK/CQI>=4 decoding threshold
 ENV_ETA = 12.08
 ENV_VARSIGMA = 0.11
-ALPHA_LOS_DB = 44.32
-ALPHA_NLOS_DB = 63.32
-BETA_LOS = 20.0
-BETA_NLOS = 20.0
-SHADOW_STD_DB = 2.0
+ALPHA_LOS_DB = 38.88                                  # 28.0 + 20*log10(3.5)
+ALPHA_NLOS_DB = 24.42                                 # 13.54 + 20*log10(3.5)
+BETA_LOS = 22.0
+BETA_NLOS = 39.08
+URBAN_CLUTTER_LOSS_DB = 4.0                           # Urban foliage & building clutter loss on NLoS
+SHADOW_STD_LOS_DB = 4.0
+SHADOW_STD_NLOS_DB = 6.0
+SHADOW_STD_DB = 6.0
 SNR_MAX_REF_DB = 27.0
 SPEC_EFF_REF = math.log2(1.0 + 10.0 ** (SNR_MAX_REF_DB / 10.0))  # ~8.972 bps/Hz
 D_MAX_PENALTY_M = 1600.0
@@ -109,16 +114,18 @@ def compute_a2g_channel(
     p_nlos = 1.0 - p_los
 
     log_d = np.log10(d3d)
+    l_los_mean = ALPHA_LOS_DB + BETA_LOS * log_d
+    l_nlos_mean = np.maximum(l_los_mean, ALPHA_NLOS_DB + BETA_NLOS * log_d + URBAN_CLUTTER_LOSS_DB)
     if rng is not None and shadow_std_db > 0.0:
-        g_shadow = rng.normal(0.0, shadow_std_db, size=len(d3d))
+        g_los = rng.normal(0.0, SHADOW_STD_LOS_DB, size=len(d3d))
+        g_nlos = rng.normal(0.0, SHADOW_STD_NLOS_DB, size=len(d3d))
     else:
-        g_shadow = np.zeros(len(d3d), dtype=np.float64)
+        g_los = np.zeros(len(d3d), dtype=np.float64)
+        g_nlos = np.zeros(len(d3d), dtype=np.float64)
 
-    l_los = ALPHA_LOS_DB + BETA_LOS * log_d + g_shadow
-    l_nlos = ALPHA_NLOS_DB + BETA_NLOS * log_d + g_shadow
-    l_avg = p_los * l_los + p_nlos * l_nlos
+    l_avg = p_los * (l_los_mean + g_los) + p_nlos * (l_nlos_mean + g_nlos)
 
-    rx_dbm = TX_POWER_DBM - l_avg
+    rx_dbm = EIRP_DBM - l_avg
     snr_db = rx_dbm - NOISE_DBM
     snr_lin = np.power(10.0, np.clip(snr_db, -20.0, 60.0) / 10.0)
     spec_eff = np.log2(1.0 + snr_lin)

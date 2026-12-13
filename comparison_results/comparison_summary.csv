@@ -1,0 +1,7 @@
+﻿Num_Users_J,Mode,Service_Ratio_Mean_Pct,Service_Ratio_Std_Pct,Served_Users_Mean,Demanding_Users_Mean,Sum_Rate_Mbps_Mean,Avg_Dist_m_Mean,Avg_SNR_dB_Mean,Avg_CQI_Mean,Avg_Delay_ms_Mean,Backhaul_Cap_Mbps_Mean,Backhaul_SNR_dB_Mean
+30,vehicle_direct,19.637,5.015,3.964,20.242,116.377,1235.777,17.304,9.411,1.786,116.377,17.304
+30,uav_spor,37.534,4.276,7.602,20.242,110.227,854.336,16.2,9.051,1.96,410.207,30.86
+60,vehicle_direct,19.491,2.753,7.812,40.202,113.635,1199.357,16.772,9.312,1.83,113.635,16.772
+60,uav_spor,29.133,2.779,11.678,40.202,108.964,892.275,16.046,8.948,2.316,424.179,31.908
+80,vehicle_direct,18.049,1.08,9.658,53.48,107.005,1247.074,15.914,9.039,2.046,107.005,15.914
+80,uav_spor,24.915,1.754,13.302,53.48,111.34,856.045,16.401,9.075,2.524,449.768,33.84

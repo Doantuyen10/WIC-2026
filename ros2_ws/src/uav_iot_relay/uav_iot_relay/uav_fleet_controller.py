@@ -189,13 +189,13 @@ class UAVFleetController(Node):
 
     def compute_target(self, elapsed: float):
         sx, sy, sz = HELIPAD_SPAWN
-        if self.mode in ("standby", "vehicle_direct"):
+        if self.mode == "standby":
             return (sx, sy, sz)
         if self.mode == "takeoff":
             return (self.st["target_x"], self.st["target_y"], CRUISE_ALT_GZ)
         if self.mode == "hover":
             return (self.st["target_x"], self.st["target_y"], self.st["target_z"])
-        if self.mode == "land":
+        if self.mode in ("land", "vehicle_direct"):
             horiz_dist = math.hypot(self.st["x"] - sx, self.st["y"] - sy)
             if horiz_dist > 2.0 and self.st["z"] > 3.5:
                 return (sx, sy, max(self.st["z"], 12.0))
@@ -232,8 +232,8 @@ class UAVFleetController(Node):
         self.st["target_x"], self.st["target_y"], self.st["target_z"] = tx, ty, tz
 
         horiz_to_pad = math.hypot(self.st["x"] - sx, self.st["y"] - sy)
-        is_landed = (self.mode in ("standby", "vehicle_direct")) or (
-            self.mode == "land" and self.st["z"] <= 0.50 and horiz_to_pad <= 2.0
+        is_landed = (self.mode == "standby") or (
+            self.mode in ("land", "vehicle_direct") and self.st["z"] <= 0.50 and horiz_to_pad <= 2.0
         )
 
         en_msg = Bool()
@@ -256,16 +256,16 @@ class UAVFleetController(Node):
             kp_xy = 0.65
             kp_z = 1.10
             max_vxy = 2.5
-            max_vz = 2.0 if self.mode != "land" else 1.8
+            max_vz = 2.0 if self.mode not in ("land", "vehicle_direct") else 1.8
 
-            if self.st["z"] < 5.0 and self.mode != "land":
+            if self.st["z"] < 5.0 and self.mode not in ("land", "vehicle_direct"):
                 vx_w = max(-0.8, min(0.8, kp_xy * ex * 0.3))
                 vy_w = max(-0.8, min(0.8, kp_xy * ey * 0.3))
             else:
                 vx_w = max(-max_vxy, min(max_vxy, kp_xy * ex))
                 vy_w = max(-max_vxy, min(max_vxy, kp_xy * ey))
 
-            if self.mode == "land" and self.st["z"] < 2.5:
+            if self.mode in ("land", "vehicle_direct") and self.st["z"] < 2.5:
                 vz_w = max(-0.85, min(0.5, kp_z * ez))
             else:
                 vz_w = max(-max_vz, min(max_vz, kp_z * ez))

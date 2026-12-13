@@ -26,19 +26,24 @@ namespace {
 constexpr int MAX_USERS = 80;
 constexpr int DEFAULT_USERS = 30;
 
-// 5G NR Sub-6 GHz (3GPP n78, 3.5 GHz, 20 MHz) A2G Parameters
+// 5G NR Sub-6 GHz (3GPP TR 38.901 UMa n78, 3.5 GHz, 20 MHz) A2G Parameters
 constexpr double kTxPowerWatts = 4.0;                       // Pt = 4.0 W (36.02 dBm, 5G NR UAV-gNB)
 constexpr double kTxPowerDbm = 36.020599913279625;          // 10 * log10(4.0 / 1e-3) dBm
+constexpr double kAntennaGainDb = 5.0;                      // UAV-gNB 5G NR sector/patch antenna gain (dBi)
+constexpr double kEirpDbm = kTxPowerDbm + kAntennaGainDb;   // 41.0206 dBm EIRP
 constexpr double kTotalBandwidthHz = 20.0e6;                // B = 20 MHz (5G NR n78)
 constexpr double kTotalBandwidthMhz = 20.0;
 constexpr double kNoiseDbm = -101.0;                        // Thermal noise + NF over 20 MHz
-constexpr double kSnrThresholdDb = 15.0;                    // delta = 15 dB
-constexpr double kEnvEta = 12.08;                           // Dense Urban + Foliage NLoS param eta
-constexpr double kEnvVarSigma = 0.11;                       // Dense Urban + Foliage NLoS param varsigma
-constexpr double kAlphaLosDb = 44.32;                       // 3.5 GHz FSPL @ 1m (43.32) + 1.0 dB LoS
-constexpr double kAlphaNlosDb = 63.32;                      // 3.5 GHz FSPL @ 1m (43.32) + 20.0 dB NLoS
-constexpr double kBetaLos = 20.0;
-constexpr double kBetaNlos = 20.0;
+constexpr double kSnrThresholdDb = 5.0;                     // 3GPP TS 38.214 5G NR QPSK/CQI>=4 threshold (dB)
+constexpr double kEnvEta = 12.08;                           // Dense Urban + Foliage LoS param eta
+constexpr double kEnvVarSigma = 0.11;                       // Dense Urban + Foliage LoS param varsigma
+constexpr double kAlphaLosDb = 38.88;                       // 3GPP TR 38.901 UMa LoS @ 3.5 GHz: 28 + 20*log10(3.5)
+constexpr double kAlphaNlosDb = 24.42;                      // 3GPP TR 38.901 UMa NLoS @ 3.5 GHz: 13.54 + 20*log10(3.5)
+constexpr double kBetaLos = 22.0;                           // 3GPP TR 38.901 UMa LoS distance slope
+constexpr double kBetaNlos = 39.08;                         // 3GPP TR 38.901 UMa NLoS urban distance slope
+constexpr double kUrbanClutterLossDb = 4.0;                 // Urban foliage & building clutter loss on NLoS (dB)
+constexpr double kShadowLosVar = 16.0;                      // sigma_LoS = 4.0 dB (3GPP UMa LoS)
+constexpr double kShadowNlosVar = 36.0;                     // sigma_NLoS = 6.0 dB (3GPP UMa NLoS)
 constexpr double kSnrMaxRefDb = 27.0;                       // Reference SNR_max for normalized rate r_dtr
 
 // Tactical Military Vehicle 5G IAB Backhaul Parameters (Gazebo (-76, -76) <-> (240, 240))
@@ -64,9 +69,12 @@ public:
   }
 
   AlHouraniEmergencyLossModel() {
-    m_shadowRng = CreateObject<NormalRandomVariable>();
-    m_shadowRng->SetAttribute("Mean", DoubleValue(0.0));
-    m_shadowRng->SetAttribute("Variance", DoubleValue(4.0)); // sigma_G = 2.0 dB (dense buildings + trees)
+    m_shadowLosRng = CreateObject<NormalRandomVariable>();
+    m_shadowLosRng->SetAttribute("Mean", DoubleValue(0.0));
+    m_shadowLosRng->SetAttribute("Variance", DoubleValue(kShadowLosVar));
+    m_shadowNlosRng = CreateObject<NormalRandomVariable>();
+    m_shadowNlosRng->SetAttribute("Mean", DoubleValue(0.0));
+    m_shadowNlosRng->SetAttribute("Variance", DoubleValue(kShadowNlosVar));
   }
 
   ~AlHouraniEmergencyLossModel() override = default;
@@ -100,20 +108,23 @@ private:
     double pNlos = 1.0 - pLos;
 
     double logD = std::log10(d3d);
-    double gShadow = m_shadowEnabled ? m_shadowRng->GetValue() : 0.0;
-    double lLos = kAlphaLosDb + kBetaLos * logD + gShadow;
-    double lNlos = kAlphaNlosDb + kBetaNlos * logD + gShadow;
-    double lAvg = pLos * lLos + pNlos * lNlos;
+    double lLosMean = kAlphaLosDb + kBetaLos * logD;
+    double lNlosMean = std::max(lLosMean, kAlphaNlosDb + kBetaNlos * logD + kUrbanClutterLossDb);
+    double gLos = m_shadowEnabled ? m_shadowLosRng->GetValue() : 0.0;
+    double gNlos = m_shadowEnabled ? m_shadowNlosRng->GetValue() : 0.0;
+    double lAvg = pLos * (lLosMean + gLos) + pNlos * (lNlosMean + gNlos);
 
     return txPowerDbm - lAvg;
   }
 
   int64_t DoAssignStreams(int64_t stream) override {
-    m_shadowRng->SetStream(stream);
-    return 1;
+    m_shadowLosRng->SetStream(stream);
+    m_shadowNlosRng->SetStream(stream + 1);
+    return 2;
   }
 
-  Ptr<NormalRandomVariable> m_shadowRng;
+  Ptr<NormalRandomVariable> m_shadowLosRng;
+  Ptr<NormalRandomVariable> m_shadowNlosRng;
   bool m_shadowEnabled = true;
 };
 
@@ -402,7 +413,7 @@ int main(int argc, char *argv[]) {
       double hDist = std::hypot(dx, dy);
       double d3d = txMob->GetDistanceFrom(jMob);
 
-      double rxDbm = a2gLoss->CalcRxPower(kTxPowerDbm, txMob, jMob);
+      double rxDbm = a2gLoss->CalcRxPower(kEirpDbm, txMob, jMob);
       double snrDb = rxDbm - kNoiseDbm;
       double snrLin = std::pow(10.0, std::max(-20.0, snrDb) / 10.0);
       double spec = std::log2(1.0 + snrLin);
@@ -515,25 +526,29 @@ int main(int argc, char *argv[]) {
     double gzY = (uPos.y / 10.0) - 100.0;
     double gzZ = uPos.z / 5.0;
 
-    // 5G IAB Backhaul Link evaluation (UAV-gNB <-> Tactical Military Vehicle)
+    // 5G IAB Backhaul Link evaluation (UAV-gNB <-> Tactical Military Vehicle, 3GPP TR 36.777 UMa-AV)
     double bhDx = uPos.x - kVehicleX;
     double bhDy = uPos.y - kVehicleY;
     double bhDz = std::max(1.0, uPos.z - kVehicleMastH);
     double bhHorizM = std::hypot(bhDx, bhDy);
     double bhDist3d = std::max(1.0, std::sqrt(bhDx * bhDx + bhDy * bhDy + bhDz * bhDz));
-    double bhPhiDeg = std::asin(std::clamp(bhDz / bhDist3d, 0.0, 1.0)) * (180.0 / M_PI);
-    // Elevated mast-to-UAV link experiences significantly higher LoS probability
-    double bhLosProb = 1.0 / (1.0 + 4.88 * std::exp(-0.43 * (bhPhiDeg - 4.88)));
+    double hEff = std::max(22.5, uPos.z);
+    double d1 = std::max(460.0 * std::log10(hEff) - 700.0, 18.0);
+    double p1 = std::max(100.0, 4300.0 * std::log10(hEff) - 3800.0);
+    double bhLosProb = (bhHorizM <= d1)
+                           ? 1.0
+                           : (d1 / bhHorizM + std::exp(-bhHorizM / p1) * (1.0 - d1 / bhHorizM));
     double bhLogD = std::log10(bhDist3d);
-    double bhLossDb = bhLosProb * (kAlphaLosDb + kBetaLos * bhLogD) +
-                      (1.0 - bhLosProb) * (kAlphaNlosDb + kBetaNlos * bhLogD);
+    double bhLosMean = kAlphaLosDb + kBetaLos * bhLogD;
+    double bhNlosMean = std::max(bhLosMean, kAlphaNlosDb + kBetaNlos * bhLogD + kUrbanClutterLossDb);
+    double bhLossDb = bhLosProb * bhLosMean + (1.0 - bhLosProb) * bhNlosMean;
     double bhNoiseDbm = kNoiseDbm + 3.01; // 40 MHz vs 20 MHz (+3 dB)
     double bhSnrDb = (kTxPowerDbm + kIabBeamGainDb - bhLossDb) - bhNoiseDbm;
     double bhSnrLin = std::pow(10.0, std::max(-20.0, bhSnrDb) / 10.0);
     double bhCapMbps = kIabBandwidthMhz * std::log2(1.0 + bhSnrLin);
     int bhCqi = 1, bhMcs = 0;
     const char *bhMod = "QPSK";
-    const char *bhStatus = (bhSnrDb >= 10.0) ? "CONNECTED" : "DEGRADED";
+    const char *bhStatus = (bhSnrDb >= 5.0) ? "CONNECTED" : "DEGRADED";
     if (directVehicle) {
       bhStatus = "DIRECT_TX";
       bhCapMbps = totalRateMbps;

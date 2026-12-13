@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-PROJECT_DIR="${WIC_PROJECT_DIR:-/home/doantuyen/WIC-2026}"
+PROJECT_DIR="${WIC_PROJECT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 export DISPLAY="${DISPLAY:-:0}"
 export GZ_SIM_RESOURCE_PATH="$PROJECT_DIR/models:${GZ_SIM_RESOURCE_PATH:-}"
-export GZ_PARTITION="wic2026_live"
+export GZ_PARTITION="${GZ_PARTITION:-wic2026_live}"
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 
 echo "================================================================"
@@ -53,5 +53,7 @@ echo "  -> Gazebo 3D Window : Running (PID $GZ_PID)"
 echo "  -> ROS 2 + NS-3 Stack: Running (PID $ROS_PID)"
 echo "  -> Live Web Dashboard: http://localhost:8080"
 echo "================================================================"
+
+trap 'kill $GZ_PID $ROS_PID 2>/dev/null || true; exit 0' SIGTERM SIGINT
 
 wait
