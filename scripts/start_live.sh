@@ -8,12 +8,12 @@ export GZ_PARTITION="${GZ_PARTITION:-wic2026_live}"
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 
 echo "================================================================"
-echo " Starting UAV Emergency OFDMA Co-Simulation (Gazebo + ROS 2 + NS-3 + SB3)"
-echo "  * 1 Aerial Base Station UAV | 30 Mobile Users (Maxwell-Boltzmann + Poisson)"
-echo "  * Algorithms: SPOR (Primary), PPO, DDPG, FP (5G NR A2G)"
+echo " Starting UAV Emergency OFDMA Co-Simulation (Gazebo + ROS 2 + 5G-LENA)"
+echo "  * 1 Aerial Base Station UAV | Mobile Users (Maxwell-Boltzmann + Poisson)"
+echo "  * 5G Engine: 5G-LENA Full-Stack NR v5.3 Split-UE (${LENA_HOST:-127.0.0.1}:${LENA_PORT:-9998})"
 echo "================================================================"
 
-pkill -f "uav_iot_ns3_server" 2>/dev/null || true
+pkill -f "uav_iot_5glena_server" 2>/dev/null || true
 pkill -f "uav_iot_relay_world.sdf" 2>/dev/null || true
 pkill -f "gz sim" 2>/dev/null || true
 pkill -f "uav_fleet_controller" 2>/dev/null || true

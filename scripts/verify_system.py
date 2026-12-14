@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-End-to-End Integration Verification for UAV 5G NR Emergency System:
+End-to-End Integration Verification for UAV 5G-LENA NR Emergency System:
   1. Validates XML structure of Gazebo SDF world & 3D post-disaster urban map + PBR textures
   2. Verifies SHA-256 integrity & loading of the SPOR SB3 model in PPOFleetBridge
-  3. Spawns the compiled C++ NS-3 server (`uav_iot_ns3_server`) on a test UDP port and verifies
-     live closed-loop JSON co-simulation for `spor` and `vehicle_direct` (direct vehicle-to-user 5G).
+  3. Spawns the compiled C++ 5G-LENA Split-UE server (`uav_iot_5glena_server`) and verifies
+     live closed-loop JSON co-simulation for `spor` and `vehicle_direct` at J = 60 UEs.
 """
 
 import json
@@ -47,68 +47,75 @@ def main():
     assert bridge.hashes_verified, "SHA-256 verification failed"
     print(f"  -> Loaded models: {list(bridge.models.keys())} (SHA-256 verified!)")
 
-    print("[3/3] Testing Live Closed-Loop Co-Simulation with C++ NS-3 Server...")
-    ns3_bin = PROJECT_DIR / "ns3_sim" / "uav_iot_ns3_server"
-    test_port = 19999
+    print("[3/3] Testing Live Closed-Loop Co-Simulation with 5G-LENA Split-UE (`uav_iot_5glena_server`)...")
+    lena_bin = PROJECT_DIR / "ns3_sim" / "uav_iot_5glena_server"
+    assert lena_bin.is_file(), f"Missing {lena_bin} (run scripts/build_5glena_server.sh)"
+    test_port = 19998
     proc = subprocess.Popen(
-        [str(ns3_bin), f"--port={test_port}"],
+        [str(lena_bin), f"--port={test_port}", "--window-ms=20", "--numerology=0", "--fg-users=8", "--max-users=80"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        text=True,
     )
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(1.0)
+    sock.settimeout(10.0)
     try:
-        time.sleep(0.4)
+        deadline = time.time() + 15.0
+        while time.time() < deadline:
+            line = proc.stdout.readline()
+            if not line or "Ready on UDP" in line:
+                break
         rng = np.random.default_rng(123)
-        users_xy = rng.uniform(250.0, 1750.0, size=(30, 2))
-        demands = (rng.random(30) < 0.75).astype(int).tolist()
+        users_xy = rng.uniform(350.0, 1650.0, size=(60, 2))
+        demands = (rng.random(60) < 0.5).astype(int).tolist()
         iot_telemetry = {
             "users": [
                 {"id": f"user_{i+1:02d}", "idx": i, "x": float(users_xy[i, 0]), "y": float(users_xy[i, 1]), "demand": demands[i]}
-                for i in range(30)
+                for i in range(60)
             ]
         }
-        # Place UAV near center (0, 0, 19m Gazebo <-> 1000, 1000, 95m Wireless)
-        uav_poses = {"uav_1": {"x": 0.0, "y": 0.0, "z": 19.0, "vx": 0.0, "vy": 0.0, "vz": 0.0, "motors_enabled": True}}
+        uav_poses = {"uav_1": {"x": 0.0, "y": 0.0, "z": 15.0, "vx": 0.0, "vy": 0.0, "vz": 0.0, "motors_enabled": True}}
 
-        # Initial NS-3 query
         req0 = {
-            "deterministic": True,
-            "uav": [1000.0, 1000.0, 95.0],
+            "uav": [1000.0, 1000.0, 75.0],
             "users": users_xy.ravel().tolist(),
             "demands": demands,
         }
         sock.sendto(json.dumps(req0).encode("utf-8"), ("127.0.0.1", test_port))
-        raw0, _ = sock.recvfrom(65535)
-        ns3_state = json.loads(raw0.decode("utf-8"))
+        ns3_state = json.loads(sock.recvfrom(65535)[0].decode("utf-8"))
 
-        for algo in ("spor",):
-            bridge.set_algorithm(algo)
-            targets, alloc, metrics = bridge.step_closed_loop(uav_poses, iot_telemetry, ns3_state)
+        bridge.set_algorithm("spor")
+        res = None
+        targets = None
+        for _ in range(2):
+            targets, alloc, _ = bridge.step_closed_loop(uav_poses, iot_telemetry, ns3_state)
             req = {
-                "deterministic": True,
-                "uav": [1000.0, 1000.0, 95.0],
+                "uav": [1000.0, 1000.0, 75.0],
                 "users": users_xy.ravel().tolist(),
                 "demands": demands,
                 "assoc": alloc["assoc"],
                 "bw": alloc["bw"],
             }
             sock.sendto(json.dumps(req).encode("utf-8"), ("127.0.0.1", test_port))
-            raw, _ = sock.recvfrom(65535)
-            res = json.loads(raw.decode("utf-8"))
-            s = res["summary"]
-            bw_sum = sum(u["bw_ratio"] for u in res["users"])
-            if s["served_count"] > 0:
-                assert abs(bw_sum - 1.0) < 0.03, f"Bandwidth sum != 1.0: {bw_sum}"
-            print(
-                f"  -> Closed-Loop [{algo.upper():5s}]: NS-3 Rate={s['total_rate_mbps']:6.2f} Mbps | "
-                f"ServiceRatio={s['service_ratio_pct']:5.1f}% ({s['served_count']}/{s['demanding_count']}) | "
-                f"Next Target=({targets['uav_1']['wx']}, {targets['uav_1']['wy']}, H={targets['uav_1']['wh']}m)"
-            )
+            res = json.loads(sock.recvfrom(65535)[0].decode("utf-8"))
+            ns3_state = res
 
-        # Verify Direct Vehicle-to-User 5G NR mode
+        s = res["summary"]
+        sp = res["split_ue"]
+        assert len(res["users"]) == 60, f"Expected 60 users, got {len(res['users'])}"
+        assert sp["mode"] == "MULTI_FIDELITY_SPLIT_UE", f"Unexpected mode: {sp}"
+        assert sp["rbg_occupied_bg"] > 0, f"Expected background RBG occupancy > 0: {sp}"
+        assert s["rx_packets"] > 0 and s["total_rate_mbps"] > 0.0, f"Unexpected summary: {s}"
+        assert res["compute_ms"] < 250.0, f"Expected real-time compute_ms < 250ms, got {res['compute_ms']}"
+        print(
+            f"  -> Closed-Loop [SPOR + 5G-LENA]: Rate={s['total_rate_mbps']:6.2f} Mbps | "
+            f"R_s={s['service_ratio_pct']:5.1f}% ({s['served_count']}/{s['demanding_count']}) | "
+            f"RBG={sp['rbg_occupied_bg']}/{sp['rbg_total']} IoT=+{sp['bg_iot_db']:.2f}dB | "
+            f"Delay={s['avg_delay_ms']:5.2f}ms PDR={s['pdr_pct']:5.1f}% compute={res['compute_ms']:.1f}ms | "
+            f"Next=({targets['uav_1']['wx']}, {targets['uav_1']['wy']}, H={targets['uav_1']['wh']}m)"
+        )
+
         req_veh = {
-            "deterministic": True,
             "direct_vehicle": True,
             "uav": [350.0, 350.0, 1.7],
             "users": users_xy.ravel().tolist(),
@@ -119,8 +126,9 @@ def main():
         assert res_veh["backhaul"]["status"] == "DIRECT_TX"
         sv = res_veh["summary"]
         print(
-            f"  -> Direct Mode [VEH  ]: NS-3 Rate={sv['total_rate_mbps']:6.2f} Mbps | "
-            f"ServiceRatio={sv['service_ratio_pct']:5.1f}% ({sv['served_count']}/{sv['demanding_count']})"
+            f"  -> Direct Mode [VEH  + 5G-LENA]: Rate={sv['total_rate_mbps']:6.2f} Mbps | "
+            f"R_s={sv['service_ratio_pct']:5.1f}% ({sv['served_count']}/{sv['demanding_count']}) | "
+            f"compute={res_veh['compute_ms']:.1f}ms"
         )
     finally:
         sock.close()
@@ -131,7 +139,7 @@ def main():
             proc.kill()
         bridge.close()
 
-    print("[ALL CHECKS PASSED] Gazebo SDF + SB3 Models + C++ NS-3 Closed-Loop Co-Simulation Verified!")
+    print("[ALL CHECKS PASSED] Gazebo SDF + SB3 Models + Pure 5G-LENA Split-UE Verified!")
 
 
 if __name__ == "__main__":

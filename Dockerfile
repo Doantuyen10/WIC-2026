@@ -31,15 +31,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-ros-gzharmonic \
     python3-gz-transport13 \
     python3-gz-msgs10 \
+    libeigen3-dev \
+    libgsl-dev \
+    libsqlite3-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Build minimal NS-3 libraries required by uav_iot_ns3_server
-RUN git clone --depth 1 --branch ns-3.49 https://gitlab.com/nsnam/ns-3-dev.git ${NS3_DIR} && \
+# Build NS-3 + 5G-LENA (cttc-lena/nr v5.3) in optimized mode
+RUN git clone --depth 1 https://gitlab.com/nsnam/ns-3-dev.git ${NS3_DIR} && \
+    git clone --depth 1 --branch 5g-lena-v5.3.y https://gitlab.com/cttc-lena/nr.git ${NS3_DIR}/contrib/nr && \
     cd ${NS3_DIR} && \
     ./ns3 configure --build-profile=optimized \
-      --enable-modules=core,network,mobility,propagation && \
+      --enable-modules=nr,core,network,mobility,propagation,spectrum,antenna,buildings,internet,applications,point-to-point,flow-monitor,stats,config-store,lte && \
     ./ns3 build && \
-    rm -rf ${NS3_DIR}/.git
+    rm -rf ${NS3_DIR}/.git ${NS3_DIR}/contrib/nr/.git
 
 WORKDIR ${WIC_PROJECT_DIR}
 
@@ -51,8 +55,8 @@ RUN pip3 install --no-cache-dir torch --index-url https://download.pytorch.org/w
 # Copy project files
 COPY . .
 
-# Compile C++ NS-3 5G NR server and build ROS 2 workspace
-RUN bash scripts/build_ns3_server.sh && \
+# Compile C++ 5G-LENA Split-UE server and build ROS 2 workspace
+RUN bash scripts/build_5glena_server.sh && \
     bash -c "source /opt/ros/humble/setup.bash && cd ${WIC_PROJECT_DIR}/ros2_ws && colcon build --packages-select uav_iot_relay"
 
 EXPOSE 8080

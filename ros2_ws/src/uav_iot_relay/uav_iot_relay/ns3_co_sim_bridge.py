@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
 """
-ROS 2 <-> NS-3 Closed-Loop Emergency OFDMA Co-Simulation Bridge (`ns3_co_sim_bridge`)
-Synchronizes Gazebo 3D UAV pose, 30 Maxwell-Boltzmann mobile users, Poisson service demands,
-and SB3 OFDMA bandwidth/association decisions with C++ NS-3 (`uav_iot_ns3_server`) over UDP 9999.
+ROS 2 <-> 5G-LENA Closed-Loop Emergency OFDMA Co-Simulation Bridge (`ns3_co_sim_bridge`)
+Synchronizes Gazebo 3D UAV pose, Maxwell-Boltzmann mobile users, Poisson service demands,
+and SB3 SPOR decisions with C++ 5G-LENA (`uav_iot_5glena_server`) over UDP 9998.
 """
 
 import json
+import os
 import socket
 import time
 
 import rclpy
-from rclpy.node import Node
-from std_msgs.msg import String, ColorRGBA
 from geometry_msgs.msg import Point
+from rclpy.node import Node
+from std_msgs.msg import ColorRGBA, String
 from visualization_msgs.msg import Marker, MarkerArray
 
 
@@ -23,13 +24,14 @@ class NS3CoSimBridge(Node):
     def __init__(self):
         super().__init__("ns3_co_sim_bridge")
 
-        self.declare_parameter("ns3_host", "127.0.0.1")
-        self.declare_parameter("ns3_port", 9999)
-        self.ns3_host = self.get_parameter("ns3_host").value
-        self.ns3_port = int(self.get_parameter("ns3_port").value)
+        self.declare_parameter("lena_host", os.environ.get("LENA_HOST", "127.0.0.1"))
+        self.declare_parameter("lena_port", int(os.environ.get("LENA_PORT", "9998")))
+
+        self.lena_host = str(self.get_parameter("lena_host").value or "127.0.0.1")
+        self.lena_port = int(self.get_parameter("lena_port").value)
 
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.settimeout(0.15)
+        self.sock.settimeout(2.0)
 
         self.uav_pose = {
             "x": -65.0,
@@ -59,6 +61,9 @@ class NS3CoSimBridge(Node):
         self.alloc_sub = self.create_subscription(
             String, "/uav_fleet/resource_alloc", self.on_resource_alloc, 10
         )
+        self.cfg_sub = self.create_subscription(
+            String, "/emergency/config", self.on_config, 10
+        )
 
         self.net_state_pub = self.create_publisher(String, "/ns3/network_state", 10)
         self.bs_rx_pub = self.create_publisher(String, "/ground_station/relayed_packets", 10)
@@ -66,7 +71,7 @@ class NS3CoSimBridge(Node):
 
         self.timer = self.create_timer(0.15, self.step_ns3)  # ~6.7 Hz
         self.get_logger().info(
-            f"NS-3 Emergency OFDMA Co-Sim Bridge connected to {self.ns3_host}:{self.ns3_port}"
+            f"5G-LENA Split-UE Co-Sim Bridge connected to {self.lena_host}:{self.lena_port}"
         )
 
     def on_fleet_state(self, msg: String):
@@ -91,6 +96,16 @@ class NS3CoSimBridge(Node):
     def on_resource_alloc(self, msg: String):
         try:
             self.latest_alloc = json.loads(msg.data)
+        except Exception:
+            pass
+
+    def on_config(self, msg: String):
+        try:
+            cfg = json.loads(msg.data)
+            if "lena_host" in cfg and str(cfg["lena_host"]).strip():
+                self.lena_host = str(cfg["lena_host"]).strip()
+            if "lena_port" in cfg:
+                self.lena_port = max(1, min(65535, int(cfg["lena_port"])))
         except Exception:
             pass
 
@@ -129,12 +144,14 @@ class NS3CoSimBridge(Node):
 
         try:
             raw_req = json.dumps(req_payload).encode("utf-8")
-            self.sock.sendto(raw_req, (self.ns3_host, self.ns3_port))
+            t0 = time.perf_counter()
+            self.sock.sendto(raw_req, (self.lena_host, self.lena_port))
             raw_res, _ = self.sock.recvfrom(65535)
+            rtt_ms = (time.perf_counter() - t0) * 1000.0
             ns3_res = json.loads(raw_res.decode("utf-8"))
         except Exception as exc:
             self.get_logger().warning(
-                f"Waiting for NS-3 server on {self.ns3_host}:{self.ns3_port}: {exc}",
+                f"Waiting for 5G-LENA server on {self.lena_host}:{self.lena_port}: {exc}",
                 throttle_duration_sec=5.0,
             )
             return
@@ -154,6 +171,7 @@ class NS3CoSimBridge(Node):
                     "user_id": u["id"],
                     "role": u["role"],
                     "slice": u.get("slice", "eMBB"),
+                    "fidelity": u.get("fidelity", "BG"),
                     "cqi": int(u.get("cqi", 1)),
                     "modulation": u.get("modulation", "QPSK"),
                     "snr_db": round(float(u["snr_db"]), 1),
@@ -182,6 +200,12 @@ class NS3CoSimBridge(Node):
             "dropped": self.total_demands_seen - self.total_demands_served,
         }
         ns3_res["recent_logs"] = self.recent_logs[:14]
+        ns3_res["lena_meta"] = {
+            "host": self.lena_host,
+            "port": self.lena_port,
+            "rtt_ms": round(rtt_ms, 1),
+            "connected": True,
+        }
 
         out_msg = String()
         out_msg.data = json.dumps(ns3_res)

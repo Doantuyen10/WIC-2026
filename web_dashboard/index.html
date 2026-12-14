@@ -344,6 +344,34 @@
         <div class="log-box" id="packetLogs" style="height: 185px;"></div>
       </div>
 
+      <!-- Pure 5G-LENA Split-UE Engine Status Panel -->
+      <div class="panel">
+        <h2>
+          <span>📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)</span>
+          <span id="lenaStatusBadge" style="font-size:0.74rem;color:#fbbf24;">Đang kết nối 5G-LENA...</span>
+        </h2>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:0.74rem;color:#94a3b8;">Host:</span>
+          <input id="lenaHostInput" type="text" value="127.0.0.1" placeholder="IP máy 5G-LENA" style="width:115px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:4px 7px;border-radius:6px;font-size:0.76rem;" />
+          <span style="font-size:0.74rem;color:#94a3b8;">Port:</span>
+          <input id="lenaPortInput" type="number" value="9998" min="1" max="65535" style="width:68px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:4px 7px;border-radius:6px;font-size:0.76rem;" />
+          <button class="btn" onclick="applyLenaConfig()" style="border-color:#38bdf8;">Áp dụng</button>
+          <span style="font-size:0.72rem;color:#94a3b8;">(Chạy cục bộ hoặc tách sang laptop thứ 2 qua LAN)</span>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Thành Phần Kiến Trúc Split-UE</th>
+              <th style="color:#c084fc;">Thông Số Thực Đo 5G-LENA</th>
+              <th>Chi Tiết Tài Nguyên / Hiệu Năng</th>
+            </tr>
+          </thead>
+          <tbody id="lenaInfoTableBody">
+            <tr><td colspan="3" style="color:var(--muted);text-align:center;">Đang chờ gói dữ liệu từ máy chủ 5G-LENA (:9998)...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <!-- Live + Offline Comparison Panel -->
       <div class="panel">
         <h2>
@@ -380,7 +408,7 @@
         <canvas id="liveCmpCanvas" width="560" height="170" style="width:100%;height:170px;background:#09111e;border:1px solid #233252;border-radius:8px;margin-top:8px;"></canvas>
 
         <details style="margin-top:10px;border-top:1px solid #1e293b;padding-top:8px;">
-          <summary style="cursor:pointer;font-size:0.78rem;color:#cbd5e1;font-weight:600;">⚡ Benchmark Đa Tập (Chạy nhanh trên C++ NS-3 tách biệt) · <span id="cmpBadge" style="color:#38bdf8;font-weight:400;">Sẵn sàng</span></summary>
+          <summary style="cursor:pointer;font-size:0.78rem;color:#cbd5e1;font-weight:600;">⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt) · <span id="cmpBadge" style="color:#38bdf8;font-weight:400;">Sẵn sàng</span></summary>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;">
             <select id="cmpEpisodes" style="background:#0f172a;color:#e2e8f0;border:1px solid #334155;padding:5px 8px;border-radius:6px;font-size:0.78rem;">
               <option value="3">3 tập / mức user</option>
@@ -392,7 +420,7 @@
               <option value="30,60,80" selected>J = 30, 60, 80</option>
               <option value="20,40,60,80">J = 20, 40, 60, 80</option>
             </select>
-            <button class="btn" id="btn-run-cmp" onclick="runComparison()" style="border-color:#a855f7;">⚡ Benchmark Đa Tập (NS-3)</button>
+            <button class="btn" id="btn-run-cmp" onclick="runComparison()" style="border-color:#a855f7;">⚡ Benchmark Đa Tập (5G-LENA)</button>
             <a class="btn" id="btn-dl-cmp-csv" href="/comparison_summary.csv" style="text-decoration:none;border-color:#38bdf8;display:none;">⬇ Tải CSV</a>
           </div>
           <table>
@@ -407,7 +435,7 @@
               </tr>
             </thead>
             <tbody id="cmpTableBody">
-              <tr><td colspan="6" style="color:var(--muted);text-align:center;">Nhấn "Benchmark Đa Tập (NS-3)" để thống kê trung bình nhiều hạt giống.</td></tr>
+              <tr><td colspan="6" style="color:var(--muted);text-align:center;">Nhấn "Benchmark Đa Tập (5G-LENA)" để thống kê trung bình nhiều hạt giống.</td></tr>
             </tbody>
           </table>
           <div id="cmpPlotWrap" style="display:none;margin-top:8px;">
@@ -755,10 +783,13 @@
           const sliceTag = (u.slice === 'URLLC')
             ? '<span class="tag" style="background:rgba(239,68,68,0.2);color:#fca5a5;border:1px solid #ef4444;">URLLC</span>'
             : '<span class="tag" style="background:rgba(56,189,248,0.16);color:#7dd3fc;border:1px solid #0284c7;">eMBB</span>';
+          const fidTag = (u.fidelity === 'FG')
+            ? '<span class="tag" style="background:rgba(192,132,252,0.2);color:#e9d5ff;border:1px solid #a855f7;margin-left:3px;">FG</span>'
+            : '<span class="tag" style="background:rgba(100,116,139,0.2);color:#cbd5e1;border:1px solid #475569;margin-left:3px;">BG</span>';
           const cqiTxt = (u.cqi !== undefined) ? `CQI ${u.cqi} (${u.modulation || 'QPSK'})` : '--';
           return `<tr>
             <td><b>${u.id}</b></td>
-            <td>${sliceTag}</td>
+            <td>${sliceTag}${u.fidelity ? fidTag : ''}</td>
             <td>(${u.x.toFixed(0)}, ${u.y.toFixed(0)})</td>
             <td>${u.demand === 1 ? '<b style="color:#f87171;">ρ = 1</b>' : '<span style="color:#94a3b8;">ρ = 0</span>'}</td>
             <td>${u.snr_db.toFixed(1)} dB · <span style="color:#fbbf24;">${cqiTxt}</span></td>
@@ -777,8 +808,73 @@
           return `<div class="log-line">[${lg.time}] <b>${lg.user_id}</b> [${sl}] | ${cq}SNR=${lg.snr_db}dB | BW=${lg.bw_mhz}MHz | Rate=<b>${lg.rate_mbps}Mbps</b> ${b}</div>`;
         }).join('');
 
+        updateLenaInfoPanel(data);
         recordLiveCmpSample(data);
       } catch (e) {}
+    }
+
+    // ---- Pure 5G-LENA Split-UE Telemetry Panel ----
+    let lenaHostInitialized = false;
+
+    async function applyLenaConfig() {
+      const host = (document.getElementById('lenaHostInput').value || '127.0.0.1').trim();
+      const port = parseInt(document.getElementById('lenaPortInput').value, 10) || 9998;
+      await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lena_host: host, lena_port: port })
+      });
+    }
+
+    function updateLenaInfoPanel(data) {
+      if (!data || !data.summary) return;
+      const sum = data.summary;
+      const sp = data.split_ue || {};
+      const meta = data.lena_meta || {};
+      const badge = document.getElementById('lenaStatusBadge');
+      const tbody = document.getElementById('lenaInfoTableBody');
+
+      if (!lenaHostInitialized && meta.host) {
+        document.getElementById('lenaHostInput').value = meta.host;
+        document.getElementById('lenaPortInput').value = meta.port || 9998;
+        lenaHostInitialized = true;
+      }
+
+      const spTag = (sp.mode === 'MULTI_FIDELITY_SPLIT_UE')
+        ? `Split-UE (${sp.fg_pool || 8} FG + ${sp.bg_users || 0} BG)`
+        : 'Full-Stack';
+      badge.textContent = `ĐÃ KẾT NỐI · ${spTag} (${meta.host || '127.0.0.1'}:${meta.port || 9998}) · RTT ${meta.rtt_ms ?? '--'}ms`;
+      badge.style.color = '#c084fc';
+
+      const avgDelay = Number(sum.avg_delay_ms || 0);
+      const pdr = Number(sum.pdr_pct || 0);
+      const rbgOcc = sp.rbg_occupied_bg ?? 0;
+      const rbgTot = sp.rbg_total ?? 106;
+      const prbPct = Number(sp.prb_occupancy_pct || 0);
+      const iotDb = Number(sp.bg_iot_db || 0);
+
+      tbody.innerHTML = `
+        <tr>
+          <td><b>Tầng Full-Stack 3GPP (FG)</b></td>
+          <td style="color:#c084fc;font-weight:700;">${sp.fg_pool || '-'} UE full-stack · ${Number(sp.fg_rate_mbps || 0).toFixed(2)} Mbps (UDP thực)</td>
+          <td>Độ trễ RLC/HARQ: <b>${avgDelay.toFixed(2)} ms</b> · PDR: <b>${pdr.toFixed(1)}%</b> (${sum.rx_packets || 0}/${sum.tx_packets || 0}, mất ${sum.lost_packets || 0})</td>
+        </tr>
+        <tr>
+          <td><b>Tầng Nền Tổng Hợp (BG)</b></td>
+          <td style="color:#38bdf8;font-weight:700;">${sp.bg_users ?? 0} UE nền (${sp.bg_served ?? 0}/${sp.bg_demanding ?? 0} PV) · ${Number(sp.bg_rate_mbps || 0).toFixed(2)} Mbps</td>
+          <td>RBG nền chiếm: <b>${rbgOcc}/${rbgTot}</b> (${prbPct.toFixed(1)}%) · Nhiễu nền IoT: <b>+${iotDb.toFixed(2)} dB</b></td>
+        </tr>
+        <tr>
+          <td><b>Tổng Cell 5G-LENA</b></td>
+          <td style="color:#4ade80;font-weight:700;">R_s = ${Number(sum.service_ratio_pct || 0).toFixed(1)}% (${sum.served_count}/${sum.demanding_count}) · ${Number(sum.total_rate_mbps || 0).toFixed(2)} Mbps</td>
+          <td>SNR TB: ${Number(sum.avg_snr_db || 0).toFixed(1)} dB · CQI ${Number(sum.avg_cqi || 0).toFixed(1)} · K/c TB ${Number(sum.avg_service_dist_m || 0).toFixed(0)} m</td>
+        </tr>
+        <tr>
+          <td><b>Hiệu Năng Thực Thi</b></td>
+          <td><b>${Number(data.compute_ms || 0).toFixed(1)} ms / bước</b> (RTT ${meta.rtt_ms ?? '--'} ms)</td>
+          <td>BG model: ${Number(sp.bg_model_us || 0).toFixed(0)} µs · SimRun: ${Number(sp.sim_run_ms || 0).toFixed(1)} ms · μ=${data.numerology ?? 0}, win=${data.window_ms ?? 20}ms</td>
+        </tr>
+      `;
     }
 
     // ---- Live Simulation Comparison State Machine ----
@@ -803,6 +899,7 @@
       const sum = data.summary;
       const bh = data.backhaul || {};
       const scen = data.scenario || {};
+      const sp = data.split_ue || {};
       const elapsedS = (Date.now() - liveCmpPhaseStartMs) / 1000.0;
       liveCmpData[liveCmpPhase].push({
         phase: liveCmpPhase,
@@ -816,6 +913,11 @@
         avg_service_dist_m: Number(sum.avg_service_dist_m || 0),
         avg_snr_db: Number(sum.avg_snr_db || 0),
         avg_cqi: Number(sum.avg_cqi || 0),
+        avg_delay_ms: Number(sum.avg_delay_ms || 0),
+        pdr_pct: Number(sum.pdr_pct || 0),
+        rbg_occupied_bg: sp.rbg_occupied_bg !== undefined ? Number(sp.rbg_occupied_bg) : '',
+        bg_iot_db: sp.bg_iot_db !== undefined ? Number(sp.bg_iot_db) : '',
+        compute_ms: data.compute_ms !== undefined ? Number(data.compute_ms) : '',
         bh_cap_mbps: Number(bh.capacity_mbps || 0),
         bh_snr_db: Number(bh.snr_db || 0),
       });
@@ -1018,7 +1120,7 @@
       const users = document.getElementById('cmpUsers').value || '30,60,80';
       const demandProb = parseFloat(document.getElementById('selPi').value) || 0.5;
       btn.disabled = true;
-      btn.textContent = '⏳ Đang chạy NS-3...';
+      btn.textContent = '⏳ Đang chạy 5G-LENA...';
       badge.textContent = 'Đang mô phỏng...';
       badge.style.color = '#fbbf24';
       try {
@@ -1031,7 +1133,7 @@
         cmpPollTimer = setInterval(fetchCompareStatus, 1000);
       } catch (e) {
         btn.disabled = false;
-        btn.textContent = '⚡ Benchmark Đa Tập (NS-3)';
+        btn.textContent = '⚡ Benchmark Đa Tập (5G-LENA)';
         badge.textContent = 'Lỗi kết nối';
         badge.style.color = '#ef4444';
       }
@@ -1045,8 +1147,8 @@
         const badge = document.getElementById('cmpBadge');
         if (st.running) {
           btn.disabled = true;
-          btn.textContent = '⏳ Đang chạy NS-3...';
-          badge.textContent = 'Đang mô phỏng trên NS-3...';
+          btn.textContent = '⏳ Đang chạy 5G-LENA...';
+          badge.textContent = 'Đang mô phỏng trên 5G-LENA...';
           badge.style.color = '#fbbf24';
           if (!cmpPollTimer) cmpPollTimer = setInterval(fetchCompareStatus, 1000);
           return;
@@ -1056,7 +1158,7 @@
           cmpPollTimer = null;
         }
         btn.disabled = false;
-        btn.textContent = '⚡ Benchmark Đa Tập (NS-3)';
+        btn.textContent = '⚡ Benchmark Đa Tập (5G-LENA)';
         if (st.error) {
           badge.textContent = `Lỗi: ${st.error}`;
           badge.style.color = '#ef4444';

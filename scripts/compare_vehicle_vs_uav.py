@@ -260,7 +260,7 @@ def plot_comparison(
     ax.legend(fontsize=8.5)
 
     fig.suptitle(
-        "So Sánh Trực Tiếp: Trạm Xe Quân Sự (25 m) vs. UAV-gNB + SPOR (5G NR n78 · 3GPP TR 38.901 UMa)",
+        "So Sánh Trực Tiếp: Trạm Xe Quân Sự (25 m) vs. UAV-gNB + SPOR (5G-LENA nr v5.3 Split-UE · UMa)",
         fontsize=12.5,
         fontweight="bold",
     )
@@ -304,23 +304,35 @@ def main():
     vn.norm_reward = False
     model = PPO.load(str(models_dir / "spor_uav.zip"), env=vn, device="cpu")
 
-    ns3_bin = PROJECT_DIR / "ns3_sim" / "uav_iot_ns3_server"
+    lena_bin = PROJECT_DIR / "ns3_sim" / "uav_iot_5glena_server"
     proc = subprocess.Popen(
-        [str(ns3_bin), f"--port={args.port}"],
-        stdout=subprocess.DEVNULL,
+        [
+            str(lena_bin),
+            f"--port={args.port}",
+            "--window-ms=10",
+            "--numerology=0",
+            "--fg-users=8",
+            "--max-users=80",
+        ],
+        stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL,
+        text=True,
     )
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(1.5)
+    sock.settimeout(5.0)
 
     summary: Dict[str, Dict[str, dict]] = {}
     rep_traces: Dict[str, dict] = {}
     t0 = time.monotonic()
 
     try:
-        time.sleep(0.35)
+        deadline = time.monotonic() + 15.0
+        while time.monotonic() < deadline:
+            line = proc.stdout.readline()
+            if not line or "Ready on UDP" in line:
+                break
         print(
-            f"\n=== SO SANH XE PHAT TRUC TIEP vs UAV-gNB + SPOR "
+            f"\n=== SO SANH XE PHAT TRUC TIEP vs UAV-gNB + SPOR (5G-LENA Split-UE) "
             f"(episodes={args.episodes}, P_i={args.demand_prob}, users={user_counts}) ==="
         )
         for j_idx, j_cnt in enumerate(user_counts):

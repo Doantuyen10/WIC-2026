@@ -100,9 +100,9 @@ WIC-2026/
    ```bash
    pip3 install -r requirements.txt
    ```
-2. **Biên dịch máy chủ 5G NR NS-3:**
+2. **Biên dịch máy chủ 5G-LENA Full-Stack NR v5.3 Split-UE (`:9998`):**
    ```bash
-   bash scripts/build_ns3_server.sh
+   bash scripts/build_5glena_server.sh
    ```
 3. **Build workspace ROS 2:**
    ```bash
@@ -118,10 +118,13 @@ WIC-2026/
    python3 scripts/compare_vehicle_vs_uav.py --episodes 10 --users 30,60,80
    ```
    Tool tự khởi chạy máy chủ C++ NS-3 5G NR, mô phỏng cả hai kịch bản trên cùng tập hạt giống ngẫu nhiên và xuất kết quả ra thư mục `comparison_results/` (`comparison_summary.csv`, `comparison_summary.json`, và biểu đồ `comparison_vehicle_vs_uav.png`).
-6. **Khởi chạy mô phỏng 3D + ROS 2 + NS-3 + Web Dashboard:**
+6. **Khởi chạy mô phỏng 3D + ROS 2 + 5G-LENA Split-UE (`:9998`) + Web Dashboard:**
    ```bash
    bash scripts/start_live.sh
    ```
+   - *(Tùy chọn tách 5G-LENA sang laptop thứ 2 qua mạng LAN để nhẹ CPU máy chính)*:
+     - Trên **Máy 2** (đã build `ns-3-dev + contrib/nr`): chạy `bash scripts/start_5glena_worker.sh`
+     - Trên **Máy 1** (Gazebo + ROS 2 + Web): chạy `LENA_HOST=<IP_MAY_2> bash scripts/start_live.sh`, hoặc nhập thẳng IP máy 2 vào ô **`Host`** trong mục **`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack`** ngay trên Web Dashboard.
    *(Để chạy không mở cửa sổ Gazebo GUI: `HEADLESS=true bash scripts/start_live.sh`)*.
 7. *(Tùy chọn)* **Huấn luyện lại mô hình `SPOR`:**
    ```bash
@@ -142,4 +145,7 @@ WIC-2026/
    - Bảng chi tiết từng user: Hiển thị **Slice (`URLLC` / `eMBB`)**, **SNR**, **CQI & Điều chế (`QPSK`–`256QAM`)**, **Băng thông (`MHz`)** và **Tốc độ (`Mbps`)**.
 5. **Chạy so sánh ngay trên Web (`⚖️ So Sánh Thực Tế Trên Mô Phỏng (Xe Trực Tiếp vs. UAV-gNB SPOR)`):**
    - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + NS-3):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực, cập nhật bảng chênh lệch và cho phép **`⬇ Tải CSV Live`**.
-   - **Benchmark đa tập nhanh (C++ NS-3 tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên C++ NS-3 tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (NS-3)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và nút **`⬇ Tải CSV`**.
+   - **Benchmark đa tập nhanh (5G-LENA Split-UE tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (5G-LENA)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và nút **`⬇ Tải CSV`**.
+6. **Giám sát Động Cơ 5G-LENA Full-Stack (`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)`):**
+   - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~40 ms/bước (~24 Hz)`** ở cả `J = 80` UE (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](file:///home/doantuyen/WIC-2026/MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
+   - Hiển thị trực tiếp tốc độ UDP thực của tầng `FG`, độ trễ RLC/HARQ, tỷ lệ nhận gói PDR, số RBG nền chiếm / IoT nền, thời gian `compute_ms` và hỗ trợ trỏ `Host:Port` sang laptop thứ 2 qua mạng LAN.

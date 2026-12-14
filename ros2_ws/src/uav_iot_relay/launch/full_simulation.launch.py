@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ROS 2 Launch file for Single-UAV Assisted Post-Disaster Emergency Communication Network
-(Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + SB3 SPOR/PPO/DDPG)
+(Gazebo Sim 8 + ROS 2 Humble + 5G-LENA Split-UE Full-Stack NR + SB3 SPOR)
 """
 
 import os
@@ -12,10 +12,16 @@ from launch_ros.actions import Node
 
 PROJECT_DIR = os.environ.get("WIC_PROJECT_DIR", "/home/doantuyen/WIC-2026")
 MODELS_DIR = os.path.join(PROJECT_DIR, "models")
-NS3_BIN = os.path.join(PROJECT_DIR, "ns3_sim", "uav_iot_ns3_server")
+LENA_BIN = os.path.join(PROJECT_DIR, "ns3_sim", "uav_iot_5glena_server")
 
 
 def generate_launch_description():
+    lena_host = os.environ.get("LENA_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    lena_port = int(os.environ.get("LENA_PORT", "9998"))
+    lena_window_ms = int(os.environ.get("LENA_WINDOW_MS", "20"))
+    lena_numerology = int(os.environ.get("LENA_NUMEROLOGY", "0"))
+    lena_fg_users = int(os.environ.get("LENA_FG_USERS", "8"))
+
     headless_arg = DeclareLaunchArgument(
         "headless",
         default_value="false",
@@ -25,11 +31,6 @@ def generate_launch_description():
     set_gz_resource_path = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
         value=MODELS_DIR + ":" + os.environ.get("GZ_SIM_RESOURCE_PATH", ""),
-    )
-
-    ns3_server_proc = ExecuteProcess(
-        cmd=[NS3_BIN, "--port=9999"],
-        output="screen",
     )
 
     gz_bridge_node = Node(
@@ -66,6 +67,12 @@ def generate_launch_description():
         package="uav_iot_relay",
         executable="ns3_co_sim_bridge",
         name="ns3_co_sim_bridge",
+        parameters=[
+            {
+                "lena_host": lena_host,
+                "lena_port": lena_port,
+            }
+        ],
         output="screen",
     )
 
@@ -83,11 +90,26 @@ def generate_launch_description():
         output="screen",
     )
 
-    return LaunchDescription(
+    actions = [
+        headless_arg,
+        set_gz_resource_path,
+    ]
+    if lena_host in ("127.0.0.1", "localhost"):
+        actions.append(
+            ExecuteProcess(
+                cmd=[
+                    LENA_BIN,
+                    f"--port={lena_port}",
+                    f"--window-ms={lena_window_ms}",
+                    f"--numerology={lena_numerology}",
+                    f"--fg-users={lena_fg_users}",
+                    "--max-users=80",
+                ],
+                output="screen",
+            )
+        )
+    actions.extend(
         [
-            headless_arg,
-            set_gz_resource_path,
-            ns3_server_proc,
             gz_bridge_node,
             iot_node,
             uav_controller_node,
@@ -96,3 +118,4 @@ def generate_launch_description():
             dashboard_node,
         ]
     )
+    return LaunchDescription(actions)

@@ -6,3 +6,5 @@ ros2_ws/build/
 ros2_ws/install/
 ros2_ws/log/
 ns3_sim/uav_iot_ns3_server
+ns3_sim/uav_iot_5glena_server
+documents/Bài báo/
