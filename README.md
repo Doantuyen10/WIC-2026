@@ -64,76 +64,210 @@ WIC-2026/
 
 ---
 
-## 4. Hướng dẫn cài đặt và chạy
+## 4. Hướng dẫn tải về, cài đặt và chạy
 
-### Cách 1: Chạy bằng Docker (Khuyên dùng khi clone từ Git)
+> **Cấu hình khuyến nghị:** RAM tối thiểu **8 GB** (khuyên dùng **16 GB**), dung lượng ổ cứng trống **~15–20 GB** (cho Docker image / `ns-3-dev`), có kết nối Internet trong lần cài đặt đầu tiên.
 
-**Yêu cầu:** Máy đã cài `Docker` và `Docker Compose`.
+### Bước 0: Tải mã nguồn về máy
 
-1. **Clone repository:**
-   ```bash
-   git clone https://github.com/Doantuyen10/uav_relay_ros2_ns3.git
-   cd uav_relay_ros2_ns3
-   ```
-2. **Build và chạy ở chế độ Headless (xem trực quan qua Web Dashboard):**
+Chọn **1 trong 2 cách**:
+
+- **Cách A — Tải bằng Git (khuyên dùng):**
+  ```bash
+  git clone https://github.com/Doantuyen10/uav_relay_ros2_ns3.git
+  cd uav_relay_ros2_ns3
+  ```
+- **Cách B — Tải file ZIP trực tiếp trên GitHub (không cần cài Git):**
+  1. Mở trang repository: `https://github.com/Doantuyen10/uav_relay_ros2_ns3`
+  2. Bấm nút **`Code`** (màu xanh) → chọn **`Download ZIP`**.
+  3. Giải nén file `.zip`, sau đó mở **Terminal** (Linux/macOS) hoặc **PowerShell** (Windows) ngay tại thư mục vừa giải nén.
+
+---
+
+### 4.1. Cách 1: Chạy bằng Docker (Khuyên dùng cho người mới — Windows / macOS / Linux)
+
+Không cần tự cài ROS 2, Gazebo hay NS-3 lên máy tính.
+
+**Chuẩn bị:**
+- **Windows 10/11:** Cài **Docker Desktop** (bật **WSL 2**) và đảm bảo Docker Desktop đang mở.
+- **macOS:** Cài **Docker Desktop** và đảm bảo đang chạy.
+- **Ubuntu/Linux:** Cài **Docker Engine** và **Docker Compose** (`docker compose`).
+
+**Các bước chạy:**
+
+1. **Lần chạy đầu tiên** *(tự động tải & biên dịch toàn bộ ROS 2 Humble + Gazebo Harmonic + 5G-LENA + AI `SPOR`, mất khoảng **15–30 phút** tùy tốc độ mạng và CPU)*:
    ```bash
    docker compose up --build
    ```
-   Sau khi khởi động xong, mở trình duyệt tại **`http://localhost:8080`**.
-3. **Chạy kèm cửa sổ Gazebo 3D (trên máy Linux có màn hình X11):**
+2. **Sử dụng:** Chờ terminal hiện thông báo **`[3/3] System is LIVE!`**, sau đó mở trình duyệt truy cập:
+   **`http://localhost:8080`**
+3. **Các lần chạy sau** *(chỉ mất vài giây, không cần build lại)*:
+   ```bash
+   docker compose up
+   # Hoặc chạy ngầm trong nền:
+   docker compose up -d
+   ```
+4. *(Tùy chọn — Linux có màn hình X11 mở thêm cửa sổ Gazebo 3D):*
    ```bash
    xhost +local:docker
-   docker compose -f docker-compose.yml -f docker-compose.gui.yml up --build
+   docker compose -f docker-compose.yml -f docker-compose.gui.yml up
    ```
-4. **Dừng hệ thống:**
+5. **Kiểm tra toàn vẹn hệ thống bên trong container:**
    ```bash
-   docker compose down
+   docker compose exec wic-2026 python3 scripts/verify_system.py
+   ```
+6. **Xem log & Dừng hệ thống:**
+   ```bash
+   docker compose logs -f   # Xem log trực tiếp (nhấn Ctrl+C để thoát xem log)
+   docker compose down      # Tắt và gỡ container
    ```
 
 ---
 
-### Cách 2: Chạy trực tiếp trên máy Ubuntu (Host)
+### 4.2. Cách 2: Cài đặt & chạy trực tiếp trên Ubuntu 22.04 (Không dùng Docker)
 
-**Yêu cầu:** Ubuntu 22.04, ROS 2 Humble, Gazebo Sim, `ns-3-dev` (mặc định ở `/home/doantuyen/ns-3-dev` hoặc đặt biến môi trường `NS3_DIR`), Python 3.10+.
+**Yêu cầu:** Ubuntu 22.04, Python 3.10+, đã cài **ROS 2 Humble** và **Gazebo Harmonic** (`gz-harmonic`, `ros-humble-ros-gzharmonic`).
 
-1. **Cài đặt thư viện Python:**
+1. **Cài đặt công cụ biên dịch & thư viện hệ thống:**
    ```bash
+   sudo apt-get update && sudo apt-get install -y \
+     git cmake ninja-build g++ pkg-config \
+     python3-pip python3-colcon-common-extensions \
+     libeigen3-dev libgsl-dev libsqlite3-dev
+   ```
+2. **Clone và biên dịch `ns-3-dev` + `5G-LENA` (`cttc-lena/nr`, nhánh `5g-lena-v5.3.y`) chế độ `optimized`:**
+   ```bash
+   export NS3_DIR="$HOME/ns-3-dev"
+   git clone --depth 1 https://gitlab.com/nsnam/ns-3-dev.git "$NS3_DIR"
+   git clone --depth 1 --branch 5g-lena-v5.3.y https://gitlab.com/cttc-lena/nr.git "$NS3_DIR/contrib/nr"
+   cd "$NS3_DIR"
+   ./ns3 configure --build-profile=optimized \
+     --enable-modules=nr,core,network,mobility,propagation,spectrum,antenna,buildings,internet,applications,point-to-point,flow-monitor,stats,config-store,lte
+   ./ns3 build -j$(nproc)
+   cd -
+   ```
+3. **Cài đặt thư viện Python** *(cài bản PyTorch CPU trước để nhẹ dung lượng)*:
+   ```bash
+   pip3 install torch --index-url https://download.pytorch.org/whl/cpu
    pip3 install -r requirements.txt
    ```
-2. **Biên dịch máy chủ 5G-LENA Full-Stack NR v5.3 Split-UE (`:9998`):**
+4. **Biên dịch máy chủ C++ 5G-LENA Full-Stack NR v5.3 Split-UE (`:9998`):**
    ```bash
-   bash scripts/build_5glena_server.sh
+   NS3_DIR="$HOME/ns-3-dev" bash scripts/build_5glena_server.sh
    ```
-3. **Build workspace ROS 2:**
+5. **Build workspace ROS 2:**
    ```bash
    source /opt/ros/humble/setup.bash
    cd ros2_ws && colcon build --packages-select uav_iot_relay && cd ..
    ```
-4. **Kiểm tra toàn vẹn hệ thống (Gazebo SDF + SHA-256 `SPOR` + NS-3 5G NR):**
+6. **Kiểm tra toàn vẹn hệ thống đầu-cuối:**
    ```bash
    python3 scripts/verify_system.py
    ```
-5. **Chạy tool so sánh trực tiếp Trạm Xe Quân Sự vs. UAV-gNB (`SPOR`):**
-   ```bash
-   python3 scripts/compare_vehicle_vs_uav.py --episodes 10 --users 30,60,80
-   ```
-   Tool tự khởi chạy máy chủ C++ NS-3 5G NR, mô phỏng cả hai kịch bản trên cùng tập hạt giống ngẫu nhiên và xuất kết quả ra thư mục `comparison_results/` (`comparison_summary.csv`, `comparison_summary.json`, và biểu đồ `comparison_vehicle_vs_uav.png`).
-6. **Khởi chạy mô phỏng 3D + ROS 2 + 5G-LENA Split-UE (`:9998`) + Web Dashboard:**
+7. **Khởi chạy mô phỏng 3D + ROS 2 + 5G-LENA Split-UE + Web Dashboard:**
    ```bash
    bash scripts/start_live.sh
+   # Hoặc chế độ Headless (không mở cửa sổ Gazebo GUI):
+   HEADLESS=true bash scripts/start_live.sh
    ```
-   - *(Tùy chọn tách 5G-LENA sang laptop thứ 2 qua mạng LAN để nhẹ CPU máy chính)*:
-     - Trên **Máy 2** (đã build `ns-3-dev + contrib/nr`): chạy `bash scripts/start_5glena_worker.sh`
-     - Trên **Máy 1** (Gazebo + ROS 2 + Web): chạy `LENA_HOST=<IP_MAY_2> bash scripts/start_live.sh`, hoặc nhập thẳng IP máy 2 vào ô **`Host`** trong mục **`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack`** ngay trên Web Dashboard.
-   *(Để chạy không mở cửa sổ Gazebo GUI: `HEADLESS=true bash scripts/start_live.sh`)*.
-7. *(Tùy chọn)* **Huấn luyện lại mô hình `SPOR`:**
+   Sau khi khởi chạy, mở trình duyệt tại **`http://localhost:8080`**.
+8. **Xem log trực tiếp & dừng hệ thống:**
    ```bash
-   bash scripts/train_ppo.sh
+   bash scripts/watch_ns3_log.sh   # Xem ns3_live.log
+   tail -f ros2_ns3.log            # Xem log ROS 2 & 5G-LENA bridge
+   tail -f gazebo.log              # Xem log Gazebo Sim
+
+   bash scripts/stop_live.sh       # Dừng toàn bộ tiến trình mô phỏng
    ```
 
 ---
 
+### 4.3. Cách 3: Chạy nhanh trên máy Ubuntu đã cài sẵn môi trường
+
+Dành cho máy phát triển / trình diễn đã hoàn tất các bước cài đặt `ns-3-dev + 5G-LENA`, ROS 2 Humble, Gazebo Harmonic và binary `ns3_sim/uav_iot_5glena_server`:
+
+1. **Build workspace ROS 2** *(chỉ cần chạy lần đầu hoặc khi chưa có `ros2_ws/install/`)*:
+   ```bash
+   source /opt/ros/humble/setup.bash
+   cd ros2_ws && colcon build --packages-select uav_iot_relay && cd ..
+   ```
+2. **Kiểm tra toàn vẹn hệ thống (Gazebo SDF + SHA-256 `SPOR` + 5G-LENA Split-UE):**
+   ```bash
+   python3 scripts/verify_system.py
+   ```
+3. **Khởi chạy mô phỏng & mở Dashboard tại `http://localhost:8080`:**
+   ```bash
+   bash scripts/start_live.sh
+   ```
+4. **Dừng hệ thống:**
+   ```bash
+   bash scripts/stop_live.sh
+   ```
+
+---
+
+### 4.4. Cách 4: Chạy phân tán 2 máy qua mạng LAN (Tách 5G-LENA sang máy thứ 2)
+
+Giúp giảm tải CPU cho máy trình diễn chính (máy chạy Gazebo 3D + ROS 2 + Web Dashboard):
+
+1. **Trên Máy 2 (Worker 5G-LENA — đã build `ns-3-dev + contrib/nr`):**
+   ```bash
+   bash scripts/start_5glena_worker.sh
+   ```
+   Script lắng nghe UDP cổng `9998` (tùy chỉnh qua `LENA_PORT`) và tự in địa chỉ IP LAN của Máy 2.
+2. **Trên Máy 1 (Gazebo + ROS 2 + Web Dashboard):**
+   ```bash
+   LENA_HOST=<IP_MAY_2> bash scripts/start_live.sh
+   ```
+   Hoặc mở **`http://localhost:8080`** rồi nhập thẳng `<IP_MAY_2>` vào ô **`Host`** trong mục **`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack`**.
+
+---
+
+### 4.5. Benchmark, Đánh giá & Huấn luyện AI (Tùy chọn)
+
+- **So sánh trực tiếp Trạm Xe Quân Sự vs. UAV-gNB (`SPOR`):**
+  ```bash
+  python3 scripts/compare_vehicle_vs_uav.py --episodes 10 --users 30,60,80
+  ```
+  Tự khởi chạy máy chủ 5G-LENA Split-UE, chạy đối chứng trên cùng tập hạt giống ngẫu nhiên và xuất kết quả ra `comparison_results/` (`comparison_summary.csv`, `comparison_summary.json`, `comparison_vehicle_vs_uav.png`).
+- **Benchmark hiệu năng `Monolithic` vs. `Split-UE`:**
+  ```bash
+  python3 scripts/benchmark_5glena_split_ue.py
+  ```
+  Xuất kết quả đo tốc độ và chỉ số mạng vào `comparison_results/split_ue_benchmark.json`.
+- **Huấn luyện lại / Đánh giá mô hình AI `SPOR`:**
+  ```bash
+  bash scripts/train_ppo.sh   # Mặc định 300000 steps (có thể truyền số steps làm tham số)
+  bash scripts/eval_ppo.sh    # Đánh giá và sinh biểu đồ trong ppo/results/
+  ```
+
+---
+
+### 4.6. Biến môi trường cấu hình nhanh & Xử lý lỗi thường gặp
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+|---|---|---|
+| `WIC_PROJECT_DIR` | Thư mục gốc repo | Đường dẫn dự án (dùng trong Docker / script) |
+| `NS3_DIR` | `$HOME/ns-3-dev` *(mặc định script: `/home/doantuyen/ns-3-dev`)* | Thư mục cài đặt `ns-3-dev + contrib/nr` |
+| `HEADLESS` | `false` (`true` trong Docker) | `true` để tắt cửa sổ Gazebo GUI (`gz sim -s -r`) |
+| `LENA_HOST` / `LENA_PORT` | `127.0.0.1` / `9998` | Địa chỉ UDP máy chủ 5G-LENA (`localhost` tự bật local) |
+| `LENA_FG_USERS` | `8` | Số UE trọng tâm chạy full-stack 3GPP trong Split-UE |
+| `LENA_WINDOW_MS` | `20` | Cửa sổ đo mô phỏng (ms) mỗi chu kỳ cập nhật |
+| `LENA_NUMEROLOGY` | `0` | Tham số Numerology 5G NR ($\mu$) |
+| `GZ_PARTITION` | `wic2026_live` | Tên partition Gazebo Transport để tránh xung đột mạng LAN |
+
+**Xử lý nhanh lỗi phổ biến:**
+- **Cổng `8080` đang bị chiếm (`address already in use`):** Tắt ứng dụng khác đang dùng cổng `8080` hoặc chạy `bash scripts/stop_live.sh` / `docker compose down` trước khi khởi động lại.
+- **Lỗi thiếu `ros2_ws/install/setup.bash`:** Chạy `source /opt/ros/humble/setup.bash && cd ros2_ws && colcon build --packages-select uav_iot_relay && cd ..`.
+- **Lỗi `Could not find libns3*-nr*.so` khi chạy `build_5glena_server.sh`:** Truyền đúng `NS3_DIR=/đường/dẫn/ns-3-dev` nơi đã build kèm `contrib/nr`.
+- **Lỗi Docker trên Windows:** Đảm bảo **Docker Desktop** đang mở và đã bật tích hợp **WSL 2**; nên đặt thư mục mã nguồn trong ổ đĩa Linux WSL2 (ví dụ `~/uav_relay_ros2_ns3`) để build nhanh hơn.
+- **Lỗi không mở được cửa sổ Gazebo GUI trên Docker (Linux):** Chạy `xhost +local:docker` trước khi chạy `docker compose -f docker-compose.yml -f docker-compose.gui.yml up`, và đảm bảo biến `DISPLAY` đang được đặt đúng (mặc định `:0`).
+
+---
+
 ## 5. Hướng dẫn sử dụng & Demo trên Web Dashboard (`http://localhost:8080`)
+
+> **Trải nghiệm nhanh trong 1 phút:** Sau khi mở `http://localhost:8080`, hãy bấm **`🚚 Xe Phát Trực Tiếp`** để xem sóng từ xe mặt đất bị che khuất (`R_s` thấp) → sau đó bấm **`🚀 SPOR (UAV 5G NR)`** để thấy UAV tự động cất cánh bay vào cụm người dùng và tăng mạnh tỷ lệ phục vụ. Muốn so sánh tự động có đồ thị & xuất CSV, bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**.
 
 1. **Chuyển đổi 2 kịch bản chính để đối chứng khi thuyết trình:**
    - Nhấn **`🚚 Xe Phát Trực Tiếp`**: UAV đỗ tại Helipad, chỉ dùng cột ăng-ten `25 m` của xe quân sự phát 5G trực tiếp xuống user (bị nhà cao tầng che khuất NLoS nên tỷ lệ phục vụ thấp).
@@ -147,5 +281,5 @@ WIC-2026/
    - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + NS-3):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực, cập nhật bảng chênh lệch và cho phép **`⬇ Tải CSV Live`**.
    - **Benchmark đa tập nhanh (5G-LENA Split-UE tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (5G-LENA)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và nút **`⬇ Tải CSV`**.
 6. **Giám sát Động Cơ 5G-LENA Full-Stack (`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)`):**
-   - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~40 ms/bước (~24 Hz)`** ở cả `J = 80` UE (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](file:///home/doantuyen/WIC-2026/MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
+   - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~40 ms/bước (~24 Hz)`** ở cả `J = 80` UE (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
    - Hiển thị trực tiếp tốc độ UDP thực của tầng `FG`, độ trễ RLC/HARQ, tỷ lệ nhận gói PDR, số RBG nền chiếm / IoT nền, thời gian `compute_ms` và hỗ trợ trỏ `Host:Port` sang laptop thứ 2 qua mạng LAN.
