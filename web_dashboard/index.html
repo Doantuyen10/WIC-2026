@@ -385,7 +385,8 @@
             <option value="120" selected>120s (2 phút) / pha</option>
           </select>
           <button class="btn" id="btn-live-cmp" onclick="toggleLiveComparison()" style="border-color:#22c55e;background:#14532d;">▶ Chạy So Sánh Live (Trên Mô Phỏng)</button>
-          <button class="btn" id="btn-dl-live-csv" onclick="downloadLiveCmpCSV()" style="border-color:#38bdf8;display:none;">⬇ Tải CSV Live</button>
+          <button class="btn" id="btn-dl-live-csv" onclick="downloadLiveCmpCSV()" disabled style="border-color:#38bdf8;opacity:0.5;">⬇ Tải CSV Chi Tiết (0 mẫu)</button>
+          <button class="btn" id="btn-dl-live-summary-csv" onclick="downloadLiveCmpSummaryCSV()" disabled style="border-color:#38bdf8;opacity:0.5;">⬇ Tải CSV Tóm Tắt</button>
           <span id="liveCmpGainBanner" style="font-size:0.76rem;font-weight:700;color:#4ade80;"></span>
         </div>
         <table>
@@ -421,7 +422,7 @@
               <option value="20,40,60,80">J = 20, 40, 60, 80</option>
             </select>
             <button class="btn" id="btn-run-cmp" onclick="runComparison()" style="border-color:#a855f7;">⚡ Benchmark Đa Tập (5G-LENA)</button>
-            <a class="btn" id="btn-dl-cmp-csv" href="/comparison_summary.csv" style="text-decoration:none;border-color:#38bdf8;display:none;">⬇ Tải CSV</a>
+            <a class="btn" id="btn-dl-cmp-csv" href="/comparison_summary.csv" download="comparison_vehicle_vs_uav.csv" style="text-decoration:none;border-color:#38bdf8;opacity:0.5;pointer-events:none;">⬇ Tải CSV Đa Tập</a>
           </div>
           <table>
             <thead>
@@ -923,6 +924,26 @@
       });
       renderLiveCmpTable();
       drawLiveCmpChart();
+      updateLiveCsvButtons();
+    }
+
+    function updateLiveCsvButtons() {
+      const total = liveCmpData.vehicle_direct.length + liveCmpData.uav_spor.length;
+      const btnDetail = document.getElementById('btn-dl-live-csv');
+      const btnSum = document.getElementById('btn-dl-live-summary-csv');
+      if (btnDetail) {
+        btnDetail.textContent = `⬇ Tải CSV Chi Tiết (${total} mẫu)`;
+        btnDetail.disabled = total === 0;
+        btnDetail.style.opacity = total === 0 ? '0.5' : '1';
+        btnDetail.style.background = total === 0 ? '' : '#0c4a6e';
+        btnDetail.style.borderColor = '#38bdf8';
+      }
+      if (btnSum) {
+        btnSum.disabled = total === 0;
+        btnSum.style.opacity = total === 0 ? '0.5' : '1';
+        btnSum.style.background = total === 0 ? '' : '#0c4a6e';
+        btnSum.style.borderColor = '#38bdf8';
+      }
     }
 
     function renderLiveCmpTable() {
@@ -1044,7 +1065,7 @@
       liveCmpData = { vehicle_direct: [], uav_spor: [] };
       liveCmpRunning = true;
       liveCmpAbort = false;
-      document.getElementById('btn-dl-live-csv').style.display = 'none';
+      updateLiveCsvButtons();
       btn.textContent = '⏹ Dừng So Sánh Live';
       btn.style.background = '#7f1d1d';
       btn.style.borderColor = '#ef4444';
@@ -1080,9 +1101,7 @@
       btn.textContent = '▶ Chạy So Sánh Live (Trên Mô Phỏng)';
       btn.style.background = '#14532d';
       btn.style.borderColor = '#22c55e';
-      if (liveCmpData.vehicle_direct.length > 0 || liveCmpData.uav_spor.length > 0) {
-        document.getElementById('btn-dl-live-csv').style.display = 'inline-block';
-      }
+      updateLiveCsvButtons();
       badge.textContent = liveCmpAbort ? 'Đã dừng thủ công' : '✓ Hoàn tất so sánh Live!';
       badge.style.color = liveCmpAbort ? '#94a3b8' : '#4ade80';
       renderLiveCmpTable();
@@ -1103,6 +1122,57 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `wic2026_live_comparison_${ts}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadLiveCmpSummaryCSV() {
+      const vArr = liveCmpData.vehicle_direct;
+      const uArr = liveCmpData.uav_spor;
+      const uSteady = uArr.filter(s => s.elapsed_s >= 10.0);
+      if (vArr.length === 0 && uArr.length === 0) return;
+      const header = [
+        'Kich_Ban',
+        'So_Mau',
+        'Service_Ratio_Pct',
+        'User_Phuc_Vu',
+        'User_Co_Nhu_Cau',
+        'Toc_Do_Mbps',
+        'Khoang_Cach_TB_m',
+        'SNR_TB_dB',
+        'CQI_TB',
+        'Delay_TB_ms',
+        'PDR_Pct',
+        'Backhaul_Mbps',
+        'Backhaul_SNR_dB',
+      ];
+      const mkRow = (label, arr, isBh) => ([
+        label,
+        arr.length,
+        avgField(arr, 'service_ratio_pct').toFixed(2),
+        avgField(arr, 'served_count').toFixed(2),
+        avgField(arr, 'demanding_count').toFixed(2),
+        avgField(arr, 'total_rate_mbps').toFixed(2),
+        avgField(arr, 'avg_service_dist_m').toFixed(1),
+        avgField(arr, 'avg_snr_db').toFixed(2),
+        avgField(arr, 'avg_cqi').toFixed(2),
+        avgField(arr, 'avg_delay_ms').toFixed(2),
+        avgField(arr, 'pdr_pct').toFixed(2),
+        isBh ? avgField(arr, 'bh_cap_mbps').toFixed(2) : '0.00',
+        isBh ? avgField(arr, 'bh_snr_db').toFixed(2) : '0.00',
+      ].map(v => JSON.stringify(v)).join(','));
+      const lines = [header.join(',')];
+      if (vArr.length > 0) lines.push(mkRow('Xe Phat Truc Tiep', vArr, false));
+      if (uArr.length > 0) lines.push(mkRow('UAV-gNB + SPOR (Toan pha)', uArr, true));
+      if (uSteady.length > 0) lines.push(mkRow('UAV-gNB + SPOR (Xac lap >10s)', uSteady, true));
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wic2026_live_summary_${ts}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1183,10 +1253,22 @@
               <td>${u.bh_cap_mbps_mean.toFixed(0)} Mbps (${u.bh_snr_db_mean.toFixed(1)} dB)</td>
             </tr>`;
           }).join('');
-          document.getElementById('btn-dl-cmp-csv').style.display = 'inline-block';
+          const cmpCsvBtn = document.getElementById('btn-dl-cmp-csv');
+          if (cmpCsvBtn) {
+            cmpCsvBtn.style.opacity = '1';
+            cmpCsvBtn.style.pointerEvents = 'auto';
+            cmpCsvBtn.style.background = '#0c4a6e';
+          }
           if (st.plot_ts) {
             document.getElementById('cmpPlotWrap').style.display = 'block';
             document.getElementById('cmpPlotImg').src = `/comparison_vehicle_vs_uav.png?t=${st.plot_ts}`;
+          }
+        } else {
+          const cmpCsvBtn = document.getElementById('btn-dl-cmp-csv');
+          if (cmpCsvBtn) {
+            cmpCsvBtn.style.opacity = '0.5';
+            cmpCsvBtn.style.pointerEvents = 'none';
+            cmpCsvBtn.style.background = '';
           }
         }
       } catch (e) {}

@@ -1,0 +1,4 @@
+﻿Kich_Ban,So_Mau,Service_Ratio_Pct,User_Phuc_Vu,User_Co_Nhu_Cau,Toc_Do_Mbps,Khoang_Cach_TB_m,SNR_TB_dB,CQI_TB,Delay_TB_ms,PDR_Pct,Backhaul_Mbps,Backhaul_SNR_dB
+"Xe Phat Truc Tiep",600,"19.01","3.87","20.38","10.37","1186.0","1.86","6.70","49.17","45.33","0.00","0.00"
+"UAV-gNB + SPOR (Toan pha)",600,"25.60","5.12","20.19","13.37","852.3","3.27","7.83","40.43","61.86","528.52","39.77"
+"UAV-gNB + SPOR (Xac lap >10s)",550,"25.88","5.15","20.07","13.40","831.2","3.15","7.81","38.77","62.53","509.52","38.34"
