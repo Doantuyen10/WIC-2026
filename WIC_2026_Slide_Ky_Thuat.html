@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WIC-2026 — Slide Kỹ thuật Tối giản (15 trang)</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --soft: #F9FAFB;
+    --surface: #F3F4F6;
+    --border: #E5E7EB;
+    --border-md: #D1D5DB;
+    --ink: #111827;
+    --body: #374151;
+    --muted: #6B7280;
+    --dark-card: #1F2937;
+    --dark-line: #374151;
+    --acc: #1D4ED8;
+    --acc-dk: #60A5FA;
+    --radius: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%; width: 100%;
+    background: #111827;
+    font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
+    color: var(--body);
+    overflow: hidden;
+  }
+  code {
+    font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+    background: var(--surface); color: var(--ink);
+    padding: 1px 5px; border-radius: 3px; font-size: 0.9em;
+  }
+  .stage { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .deck {
+    position: relative;
+    width: min(100vw, 177.78vh);
+    height: min(56.25vw, 100vh);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .slide {
+    position: absolute; inset: 0; background: var(--bg);
+    padding: 4.4% 4.4% 3.6%;
+    display: none; flex-direction: column; justify-content: space-between;
+  }
+  .slide.active { display: flex; }
+  .slide.dark { background: var(--ink); color: #E5E7EB; border-top: 3px solid var(--acc-dk); }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: clamp(9px, 0.88vw, 13px); font-weight: 700; color: var(--acc); letter-spacing: 0.04em;
+  }
+  .kicker::before { content: ""; width: 16px; height: 2px; background: var(--acc); }
+  h1.title {
+    font-size: clamp(20px, 2.3vw, 34px); color: var(--ink); line-height: 1.22;
+    margin-top: 6px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 18px 0 12px; gap: 18px; min-height: 0; }
+  .footer {
+    border-top: 1px solid var(--border); padding-top: 8px;
+    display: flex; justify-content: space-between; font-size: clamp(9px, 0.78vw, 12px); color: var(--muted);
+  }
+  .slide.dark .footer { border-top-color: var(--dark-line); color: #9CA3AF; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .split-left { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 22px; align-items: center; min-height: 0; }
+  .split-map { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 28px; align-items: center; min-height: 0; }
+  .card {
+    background: var(--soft); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card.white { background: #FFFFFF; border-color: var(--border-md); }
+  .card.dark { background: var(--dark-card); border-color: var(--dark-line); color: #E5E7EB; }
+  .card.acc-top { border-top: 3px solid var(--acc); }
+  .card.acc-left { border-left: 3px solid var(--acc); }
+  .card h3 { font-size: clamp(14px, 1.3vw, 20px); color: var(--ink); }
+  .card.dark h3 { color: #FFFFFF; }
+  ul.clean { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: clamp(12px, 1.16vw, 18px); line-height: 1.42; }
+  ul.clean li { position: relative; padding-left: 15px; }
+  ul.clean li::before {
+    content: ""; position: absolute; left: 0; top: 0.56em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--muted);
+  }
+  ul.clean.acc li::before { background: var(--acc); }
+  .slide.dark ul.clean li::before { background: #9CA3AF; }
+  .slide.dark ul.clean.acc li::before { background: var(--acc-dk); }
+  .tag {
+    display: inline-block; align-self: flex-start; padding: 3px 9px; border-radius: 4px;
+    font-size: clamp(9px, 0.76vw, 11.5px); font-weight: 700; background: var(--surface); color: var(--muted);
+  }
+  .tag.acc { color: var(--acc); }
+  .kpi-num { font-size: clamp(22px, 2.7vw, 40px); font-weight: 800; line-height: 1.1; color: var(--ink); }
+  .kpi-num.acc { color: var(--acc); }
+  .kpi-lbl { font-size: clamp(11px, 0.96vw, 14.5px); color: var(--muted); font-weight: 600; }
+  .img-wrap {
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; min-height: 0;
+  }
+  .img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  table.clean { width: 100%; border-collapse: collapse; font-size: clamp(11px, 1.08vw, 16px); }
+  table.clean th { background: var(--dark-card); color: #FFF; padding: 10px; text-align: center; border-bottom: 2px solid var(--acc); }
+  table.clean td { padding: 10px; text-align: center; border: 1px solid var(--border); color: var(--ink); }
+  table.clean tr:nth-child(even) td { background: var(--soft); }
+  .note-bar {
+    background: var(--ink); color: #E5E7EB; border-radius: var(--radius);
+    padding: 13px 18px; border-left: 3px solid var(--acc-dk); font-size: clamp(12px, 1.08vw, 16px);
+  }
+  .source { font-size: clamp(9px, 0.76vw, 11.5px); color: var(--muted); text-align: center; }
+  .hud { position: fixed; bottom: 14px; right: 18px; z-index: 50; display: flex; gap: 6px; opacity: 0.22; transition: opacity .2s; }
+  .hud:hover { opacity: 1; }
+  .hud button { background: var(--dark-card); color: #FFF; border: 1px solid var(--dark-line); border-radius: 5px; padding: 6px 10px; cursor: pointer; font-size: 12px; }
+  .progress { position: fixed; bottom: 0; left: 0; height: 2px; background: var(--acc-dk); transition: width .25s ease; z-index: 60; }
+  .overview { position: fixed; inset: 0; background: rgba(17,24,39,0.94); z-index: 90; display: none; padding: 28px; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+  .overview.open { display: grid; }
+  .ov-item { background: var(--dark-card); color: #E5E7EB; border: 1px solid var(--dark-line); border-radius: 6px; padding: 14px; cursor: pointer; font-size: 13px; }
+  .ov-item:hover { border-color: var(--acc-dk); }
+  @media print {
+    body { overflow: visible; background: #FFF; }
+    .hud, .progress, .overview { display: none !important; }
+    .deck { width: 100%; height: auto; box-shadow: none; }
+    .slide { position: relative; display: flex !important; page-break-after: always; aspect-ratio: 16 / 9; }
+  }
+</style>
+</head>
+<body>
+<div class="stage"><div class="deck" id="deck">
+
+  <section class="slide dark active">
+    <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:34px;align-items:center;flex:1;">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div style="font-size:13px;font-weight:700;color:var(--acc-dk);letter-spacing:0.05em;">BÁO CÁO KỸ THUẬT  •  WIC-2026</div>
+        <div style="font-size:clamp(28px,3.6vw,52px);font-weight:800;color:#FFF;line-height:1.15;">Mạng 5G NR Khẩn cấp<br>trên UAV-gNB</div>
+        <div style="font-size:clamp(14px,1.4vw,20px);color:#9CA3AF;line-height:1.5;">Đồng mô phỏng vòng kín Gazebo Sim 8 • ROS 2 Humble<br>5G-LENA v5.3 (Split-UE) • AI SPOR</div>
+        <div style="display:flex;gap:26px;margin-top:8px;">
+          <div><div style="font-weight:800;color:#FFF;font-size:clamp(14px,1.5vw,22px);">n78 / 3.5 GHz</div><div style="color:#9CA3AF;font-size:12px;">Băng tần 5G NR</div></div>
+          <div style="border-left:1px solid var(--dark-line);padding-left:22px;"><div style="font-weight:800;color:var(--acc-dk);font-size:clamp(14px,1.5vw,22px);">~24–25 Hz</div><div style="color:#9CA3AF;font-size:12px;">Tốc độ Split-UE</div></div>
+          <div style="border-left:1px solid var(--dark-line);padding-left:22px;"><div style="font-weight:800;color:#FFF;font-size:clamp(14px,1.5vw,22px);">80 UE</div><div style="color:#9CA3AF;font-size:12px;">Quy mô tối ưu AI</div></div>
+        </div>
+      </div>
+      <div class="card dark" style="padding:12px;align-items:center;">
+        <img src="web_dashboard/valley_aerial.png" alt="Bản đồ đô thị 3D" style="width:100%;border-radius:4px;">
+        <div style="font-size:12px;color:#9CA3AF;text-align:center;">Đô thị thảm họa 2000 × 2000 m (1:10)</div>
+      </div>
+    </div>
+    <div class="footer"><span>Nhóm dự án WIC-2026  •  12/2026</span><span style="color:#FFF;font-weight:700;">01 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">01 • BÀI TOÁN KỸ THUẬT</div><h1 class="title">Xe phát sóng mặt đất bị che khuất nặng trong đô thị</h1></div>
+    <div class="body">
+      <div class="grid-2" style="flex:1;">
+        <div class="card" style="justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <span class="tag">TRƯỚC • XE PHÁT TRỰC TIẾP</span>
+            <h3>Cột ăng-ten 25 m (mặt đất)</h3>
+            <ul class="clean">
+              <li>Đỗ ngoài rìa an toàn tại (240, 240 m).</li>
+              <li>Nhà cao 25–34 m chặn tầm nhìn thẳng.</li>
+              <li>Suy hao NLoS đô thị và tán cây dày.</li>
+              <li>Không tiến sâu vào vùng ngập, sạt lở.</li>
+            </ul>
+          </div>
+          <div style="background:#FFF;border:1px solid var(--border);padding:12px;border-radius:5px;text-align:center;color:var(--ink);">Tỷ lệ phục vụ (J=80): <b>4.8%</b> • Trễ <b>103.8 ms</b></div>
+        </div>
+        <div class="card white acc-top" style="justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <span class="tag acc">SAU • UAV-gNB + XE 6×6 (IAB)</span>
+            <h3>Trạm 5G bay 50–100 m</h3>
+            <ul class="clean acc">
+              <li>Cất cánh từ Helipad (350, 350 m).</li>
+              <li>Vượt vật cản, tăng mạnh xác suất LoS.</li>
+              <li>AI SPOR bám cụm 20–80 user di động.</li>
+              <li>Backhaul 5G IAB 40 MHz nối về xe.</li>
+            </ul>
+          </div>
+          <div style="background:var(--surface);padding:12px;border-radius:5px;text-align:center;color:var(--ink);">Tỷ lệ phục vụ (J=80): <b style="color:var(--acc);">57.3%</b> • Trễ <b style="color:var(--acc);">11.2 ms</b></div>
+        </div>
+      </div>
+      <div class="source">Nguồn: comparison_results/split_ue_benchmark.json (3GPP TR 38.901 UMa, P_i = 0.5)</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>2 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">02 • KIẾN TRÚC TỔNG THỂ</div><h1 class="title">Hệ thống đồng mô phỏng vòng kín 4 lớp thời gian thực</h1></div>
+    <div class="body" style="gap:14px;">
+      <div class="card" style="flex-direction:row;justify-content:space-between;align-items:center;padding:14px 20px;">
+        <h3>Lớp 4 — Web Live Dashboard <span style="color:var(--muted);font-weight:400;">(HTTP :8080)</span></h3>
+        <span style="font-size:13.5px;color:var(--muted);">Chuyển kịch bản • So Sánh Live &amp; CSV • Manual override</span>
+      </div>
+      <div style="text-align:center;color:var(--muted);font-weight:700;font-size:12px;">▲ ▼  HTTP / JSON</div>
+      <div class="card acc-top" style="background:var(--surface);border-color:var(--border-md);padding:14px 18px;">
+        <div style="font-weight:700;color:var(--ink);">Lớp 2 — Điều phối ROS 2 Humble <span style="color:var(--acc);">(5 node phân tán)</span></div>
+        <div class="grid-5">
+          <div class="card white" style="padding:10px;text-align:center;gap:4px;"><b>User / IoT</b><span style="color:var(--muted);font-weight:700;font-size:12px;">10 Hz</span></div>
+          <div class="card white" style="padding:10px;text-align:center;gap:4px;"><b>AI SPOR</b><span style="color:var(--acc);font-weight:700;font-size:12px;">2 Hz</span></div>
+          <div class="card white" style="padding:10px;text-align:center;gap:4px;"><b>Bay 3D</b><span style="color:var(--muted);font-weight:700;font-size:12px;">20 Hz</span></div>
+          <div class="card white" style="padding:10px;text-align:center;gap:4px;"><b>UDP Bridge</b><span style="color:var(--acc);font-weight:700;font-size:12px;">6.7 Hz</span></div>
+          <div class="card white" style="padding:10px;text-align:center;gap:4px;"><b>Web API</b><span style="color:var(--muted);font-weight:700;font-size:12px;">:8080</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div style="text-align:center;color:var(--muted);font-weight:700;font-size:12px;">▲ ▼  ros_gz_bridge</div>
+        <div style="text-align:center;color:var(--acc);font-weight:700;font-size:12px;">▲ ▼  UDP :9998 (LAN)</div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Lớp 1 — Gazebo Sim 8</h3><div>Vật lý 3D, đô thị NLoS 1:10, UAV &amp; Xe 6×6</div></div>
+        <div class="card acc-left"><h3>Lớp 3 — 5G-LENA v5.3 Split-UE</h3><div>C++ full-stack 3GPP • ~40 ms / bước (~25 Hz)</div></div>
+      </div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>3 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">03 • LỚP 1 — VẬT LÝ 3D</div><h1 class="title">Gazebo Sim 8 tái hiện đô thị NLoS tỷ lệ 1:10</h1></div>
+    <div class="body">
+      <div class="split-map" style="flex:1;">
+        <div class="img-wrap" style="height:100%;"><img src="web_dashboard/valley_aerial.png" alt="valley_aerial"></div>
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <h3 style="color:var(--ink);">Môi trường 3D &amp; cầu nối cảm biến</h3>
+          <ul class="clean">
+            <li><b>Nhà cao 25–34 m</b> và <b>96 cây xanh</b> tạo NLoS.</li>
+            <li><b>UAV x500_base</b> cất cánh tại Helipad (-65, -65).</li>
+            <li><b>Xe 6×6</b> mang cột 25 m và chảo 5G NTN.</li>
+            <li><b>ros_gz_bridge</b> nối <code>cmd_vel</code>, <code>enable</code>, <code>odom</code>.</li>
+            <li>Hỗ trợ cả GUI 3D và <b>Headless</b> trong Docker.</li>
+          </ul>
+          <div class="card acc-left" style="background:var(--surface);padding:14px 18px;">
+            <b>Ánh xạ tọa độ (1:10)</b>
+            <code style="background:transparent;color:var(--acc);padding:0;font-size:15px;">wx = (gz_x + 100) × 10  |  h = gz_z × 5</code>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>4 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">04 • LỚP 2 — ROS 2 HUMBLE</div><h1 class="title">5 Node ROS 2 điều phối phân tán và bảo đảm an toàn bay</h1></div>
+    <div class="body">
+      <div class="grid-3">
+        <div class="card"><h3>Tầng Mạng &amp; Cầu nối</h3><span class="tag">10 Hz • 6.7 Hz</span>
+          <ul class="clean"><li><b>iot_network_node</b><br>Maxwell–Boltzmann &amp; Poisson.</li><li><b>ns3_co_sim_bridge</b><br>UDP :9998 (150 ms).</li><li>Đổi IP worker LAN nóng.</li></ul>
+        </div>
+        <div class="card"><h3>Tầng AI &amp; Dashboard</h3><span class="tag">2.0 Hz • HTTP</span>
+          <ul class="clean"><li><b>ppo_policy_node</b><br>Suy luận SPOR (SHA-256).</li><li><b>live_dashboard_node</b><br>Phục vụ Web UI :8080.</li><li>Chạy benchmark đa tập.</li></ul>
+        </div>
+        <div class="card acc-top"><h3>Điều khiển Bay &amp; HITL</h3><span class="tag acc">20 Hz</span>
+          <ul class="clean"><li><b>uav_fleet_controller</b><br>Bám quỹ đạo world↔body.</li><li>8 chế độ nóng: <code>spor</code>, <code>manual</code>…</li><li>Con người toàn quyền ghi đè.</li></ul>
+        </div>
+      </div>
+      <div class="note-bar"><b style="color:var(--acc-dk);">QUY TRÌNH HẠ CÁNH AN TOÀN:</b> Về Helipad ở <b>z ≥ 12 m</b> → Hãm <b>vz ∈ [-0.85, 0.5] m/s</b> khi z &lt; 2.5 m → Tắt motor khi <b>z ≤ 0.50 m</b> &amp; sai số <b>≤ 2.0 m</b></div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>5 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">05 • KÊNH TRUYỀN 3GPP</div><h1 class="title">Kênh 3GPP TR 38.901 UMa giải thích lợi thế độ cao UAV</h1></div>
+    <div class="body">
+      <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:24px;">
+        <div class="card dark"><h3>Tham số 5G NR n78 (3.5 GHz)</h3>
+          <ul class="clean">
+            <li>Access: <b>20 MHz</b>, EIRP <b>41.02 dBm</b></li>
+            <li>Ngưỡng giải mã: <b>SNR ≥ 5.0 dB</b></li>
+            <li>LoS / NLoS: <b>β = 22.0 / 39.08</b></li>
+            <li>Tán cây đô thị: <b>+4.0 dB clutter</b></li>
+            <li>Shadowing: <b>4.0 dB / 6.0 dB</b></li>
+          </ul>
+        </div>
+        <div class="card white"><h3>Quỹ đường truyền tất định (Link Budget)</h3>
+          <table class="clean">
+            <tr><th>Cự ly</th><th>UAV (95 m)</th><th>Xe (25 m)</th><th>Đạt</th></tr>
+            <tr><td><b>100 m</b></td><td>+48.9 dB<br><small style="color:var(--muted);">LoS 72.5%</small></td><td>+37.2 dB<br><small style="color:var(--muted);">LoS 9.3%</small></td><td style="color:var(--acc);font-weight:700;">CQI 15</td></tr>
+            <tr><td><b>300 m</b></td><td>+20.2 dB<br><small style="color:var(--muted);">LoS 13.2%</small></td><td>+17.9 dB<br><small style="color:var(--muted);">LoS 3.6%</small></td><td style="color:var(--acc);font-weight:700;">CQI 11</td></tr>
+            <tr><td><b>500 m</b></td><td>+10.2 dB<br><small style="color:var(--muted);">LoS 6.7%</small></td><td>+9.1 dB<br><small style="color:var(--muted);">LoS 2.9%</small></td><td style="color:var(--acc);font-weight:700;">CQI 7</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="card acc-left" style="background:var(--surface);flex-direction:row;justify-content:space-between;align-items:center;padding:14px 20px;">
+        <b style="color:var(--ink);">5G IAB Backhaul (TR 36.777 UMa-AV) — 40 MHz, MIMO +12 dBi, d_3D = 1077 m</b>
+        <span>LoS <b>83.6%</b> • +33.6 dB • <b style="color:var(--acc);">446.9 Mbps</b></span>
+      </div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>6 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">06 • LỚP 3 — 5G-LENA V5.3</div><h1 class="title">5G-LENA v5.3 chạy full-stack 3GPP với 2 lát mạng ưu tiên</h1></div>
+    <div class="body">
+      <div class="grid-2">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div class="card" style="padding:12px 16px;"><b>UDP &amp; EPC</b><small style="color:var(--muted);">OnDemandUdpSender • NrPointToPointEpcHelper</small></div>
+          <div class="card white acc-left" style="padding:12px 16px;"><b>QoS &amp; Slicing</b><small style="color:var(--muted);">NrQosFlow • GnbBwpManagerAlgorithm</small></div>
+          <div class="card" style="padding:12px 16px;"><b>PDCP / RLC / HARQ</b><small style="color:var(--muted);">Đo Delay &amp; PDR thực • RLF tắt an toàn</small></div>
+          <div class="card white acc-left" style="padding:12px 16px;"><b>MAC Scheduler</b><small style="color:var(--muted);">NrMacSchedulerOfdmaPF (106 RBG, μ = 0)</small></div>
+          <div class="card" style="padding:12px 16px;"><b>PHY &amp; UMa Channel</b><small style="color:var(--muted);">ThreeGpp UMa • DlDataSinr &amp; CQI Trace</small></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;justify-content:center;">
+          <div class="card white acc-top">
+            <span class="tag acc">URLLC • CỨU HỘ &amp; Y TẾ</span>
+            <div class="kpi-num acc">Ưu tiên ×1.35</div>
+            <ul class="clean acc"><li>Gói <b>256 B / 2 ms</b> (~20% UE).</li><li>Luôn ưu tiên vào tầng <b>FG</b> full-stack.</li></ul>
+          </div>
+          <div class="card">
+            <span class="tag">eMBB • NGƯỜI DÂN</span>
+            <div class="kpi-num">Trọng số ×1.00</div>
+            <ul class="clean"><li>Gói <b>768 B / 2 ms</b> (~80% UE).</li><li>Chia sẻ động OFDMA Proportional Fair.</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="source">Biên dịch: ns-3-dev + cttc-lena/nr (5g-lena-v5.3.y), C++23 -O3, Eigen3, UDP JSON :9998</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>7 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">07 • ĐỘT PHÁ KỸ THUẬT</div><h1 class="title">Split-UE tách 8 UE trọng tâm và tiêm tải nền vào lõi 5G</h1></div>
+    <div class="body">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 18px;text-align:center;color:var(--ink);font-size:15px;">
+        <b>Nghẽn gốc (Monolithic):</b> 60–80 UE full-stack chỉ đạt <b>1.4–2.0 Hz</b> (489–740 ms/bước) — vỡ nhịp ROS 2.
+      </div>
+      <div style="display:grid;grid-template-columns:0.85fr 1.2fr 1.05fr;gap:22px;align-items:stretch;">
+        <div class="card" style="justify-content:center;text-align:center;">
+          <h3>1. Đầu vào</h3><div class="kpi-num">J ≤ 80 UE</div>
+          <ul class="clean" style="text-align:left;margin-top:8px;"><li>Ưu tiên URLLC trước.</li><li>Rồi tới eMBB gần trạm.</li></ul>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card white acc-left" style="flex:1;justify-content:center;"><h3>FG = 8 UE trọng tâm</h3><div>Full-stack 3GPP UMa • HARQ • RLC • UDP</div></div>
+          <div class="card" style="background:var(--surface);flex:1;justify-content:center;"><h3>BG = N − 8 UE nền (~40–74 µs)</h3><div>Tính tải RBG chiếm &amp; nhiễu nền IoT</div></div>
+        </div>
+        <div class="card dark" style="justify-content:space-between;">
+          <h3>3. Cell 5G-LENA thực</h3>
+          <div style="border:1px solid var(--dark-line);border-radius:5px;padding:10px;text-align:center;">
+            <code style="color:var(--acc-dk);background:transparent;">SetDlNotchedRbgMask()</code><br><small>Chiếm dụng RBG nền thật</small>
+          </div>
+          <div style="border:1px solid var(--dark-line);border-radius:5px;padding:10px;text-align:center;">
+            <code style="color:var(--acc-dk);background:transparent;">SetNoiseFigure()</code><br><small>Tiêm nhiễu nền IoT vào PHY</small>
+          </div>
+          <div style="text-align:center;font-weight:700;color:var(--acc-dk);">~40 ms / bước (O(1))</div>
+        </div>
+      </div>
+      <div class="source">Luôn chừa ≥ 2 RBG trống để tuân thủ NS_ASSERT(!remainingRbgSet.empty()) của OFDMA scheduler.</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>8 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">08 • HIỆU NĂNG THỰC NGHIỆM</div><h1 class="title">Split-UE tăng tốc 5G-LENA tới 18.65×, giữ ~24–25 Hz ở 80 UE</h1></div>
+    <div class="body">
+      <div class="grid-3">
+        <div class="card acc-top" style="text-align:center;padding:14px;"><div class="kpi-num acc">18.65×</div><div class="kpi-lbl">Tăng tốc bước tại J = 60</div></div>
+        <div class="card" style="text-align:center;padding:14px;"><div class="kpi-num">~40 ms</div><div class="kpi-lbl">Độ trễ mô phỏng (O(1))</div></div>
+        <div class="card" style="text-align:center;padding:14px;"><div class="kpi-num">36.63×</div><div class="kpi-lbl">Giảm Warm-up (2.27 → 0.06 s)</div></div>
+      </div>
+      <div class="img-wrap" style="flex:1;"><img src="comparison_results/split_ue_benchmark_chart.png" alt="Split-UE Benchmark"></div>
+      <div class="source">Nguồn: comparison_results/split_ue_benchmark.json • 20 MHz, μ=0, 106 RBG, window=20 ms, optimized (-O3)</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>9 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">09 • AI &amp; TỐI ƯU HÓA</div><h1 class="title">AI SPOR tối ưu đồng thời quỹ đạo 3D và phân bổ OFDMA</h1></div>
+    <div class="body">
+      <div class="grid-3" style="flex:1;">
+        <div class="card" style="justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:12px;"><h3>1. Bài toán MDP (80-UE)</h3>
+            <ul class="clean"><li>State: UAV &amp; J user.</li><li>Action: (Δx,Δy,Δh) + bw.</li><li>Năng lượng <b>Zeng 2019</b>.</li><li>Bước quyết định: <b>2.0 s</b>.</li></ul>
+          </div>
+          <div style="background:#FFF;border:1px solid var(--border);padding:12px;border-radius:5px;text-align:center;font-weight:700;color:var(--ink);font-size:13px;">r = 0.4·r_dtr + 0.4·r_ser − 0.2·r_dis</div>
+        </div>
+        <div class="card" style="justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:12px;"><h3>2. Kiến trúc SFE-PPO</h3>
+            <ul class="clean"><li>Backbone <b>256→256 ReLU</b>.</li><li>Actor/Critic: <b>256→128</b>.</li><li>Lịch cosine <b>SGDR</b>.</li><li><b>300k bước</b> (3,000 tập).</li></ul>
+          </div>
+          <div style="background:#FFF;border:1px solid var(--border);padding:12px;border-radius:5px;text-align:center;font-weight:700;color:var(--ink);font-size:13px;">Suy luận CPU nhẹ ở 2.0 Hz</div>
+        </div>
+        <div class="card white acc-top" style="justify-content:space-between;">
+          <div style="display:flex;flex-direction:column;gap:12px;"><h3>3. Toàn vẹn SHA-256</h3>
+            <ul class="clean acc"><li>Hợp đồng <code>sb3_v2</code> bắt buộc.</li><li>Kiểm tra <code>spor_uav.zip</code>.</li><li>Khớp <code>vecnorm</code> &amp; 3 file mã.</li><li>Từ chối nạp nếu sai 1 bit.</li></ul>
+          </div>
+          <div style="background:var(--surface);padding:12px;border-radius:5px;text-align:center;font-weight:700;color:var(--acc);font-size:13px;">5 mã băm SHA-256 Verified</div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>10 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">10 • ĐỐI CHỨNG AI</div><h1 class="title">SPOR vượt +62.2% tỷ lệ phục vụ so với PPO và DDPG</h1></div>
+    <div class="body">
+      <div class="split-left" style="flex:1;">
+        <div class="img-wrap" style="height:100%;"><img src="ppo/results/convergence_curves.png" alt="Convergence curves"></div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card acc-left"><div class="kpi-num acc">64.94%</div><div class="kpi-lbl">Service Ratio R_s (SPOR)</div></div>
+          <div class="card"><div class="kpi-num">+62.19%</div><div class="kpi-lbl">Cao hơn PPO (40.04%)</div></div>
+          <div class="card"><div class="kpi-num">−29.02%</div><div class="kpi-lbl">Giảm cự ly vs DDPG</div></div>
+          <div class="card dark"><b style="color:var(--acc-dk);font-size:13px;">Model triển khai 80-UE (UMa)</b><span style="font-size:13px;">73.3 Mbps • R_s 42.3% • EE 0.47 Mbit/J</span></div>
+        </div>
+      </div>
+      <div class="source">Nguồn: ppo/results/evaluation.json (30 tập held-out, J=30, P_i=0.5) &amp; ppo_model_meta.json</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>11 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">11 • QUỸ ĐẠO &amp; MỞ RỘNG</div><h1 class="title">Quỹ đạo 3D bám cụm di động, ổn định tới 80 người dùng</h1></div>
+    <div class="body">
+      <div style="display:grid;grid-template-columns:0.86fr 1.14fr;gap:22px;flex:1;min-height:0;">
+        <div class="img-wrap" style="height:100%;"><img src="ppo/results/ppo_trajectories.png" alt="Trajectories"></div>
+        <div style="display:flex;flex-direction:column;gap:16px;min-height:0;">
+          <div class="img-wrap" style="flex:1.25;"><img src="ppo/results/scalability_and_demand.png" alt="Scalability"></div>
+          <div class="card acc-left">
+            <ul class="clean">
+              <li><b>J = 20 → 80:</b> vẫn giữ R_s <b>50.8%</b> ở tải cao.</li>
+              <li><b>P_i = 0.2 → 0.8:</b> R_s ổn định <b>63.9%–67.7%</b>.</li>
+              <li>Hiệu suất năng lượng tăng đạt <b>1.10 Mbit/J</b>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>12 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">12 • ĐỐI CHỨNG THỰC NGHIỆM</div><h1 class="title">UAV-gNB phục vụ gấp 11.9× và giảm trễ 9.2× so với Xe trực tiếp</h1></div>
+    <div class="body">
+      <div class="split-left" style="flex:1;">
+        <div class="img-wrap" style="height:100%;"><img src="comparison_results/comparison_vehicle_vs_uav.png" alt="Vehicle vs UAV"></div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card acc-left"><div class="kpi-num acc">57.3%</div><div class="kpi-lbl">R_s: 4.8% → 57.3% (~11.9×)</div></div>
+          <div class="card"><div class="kpi-num">11.2 ms</div><div class="kpi-lbl">Độ trễ: 103.8 → 11.2 ms (↓9.2×)</div></div>
+          <div class="card"><div class="kpi-num">95.0%</div><div class="kpi-lbl">PDR: 14.7% → 95.0% (+80.3 đ%)</div></div>
+          <div class="card dark" style="text-align:center;"><b>Rate: 1.26 → 48.91 Mbps (~38.8×)</b></div>
+        </div>
+      </div>
+      <div class="source">Nguồn: comparison_results/split_ue_benchmark.json (5G-LENA J=80, P_i=0.5) &amp; comparison_vehicle_vs_uav.png</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>13 / 15</span></div>
+  </section>
+
+  <section class="slide">
+    <div><div class="kicker">13 • DEMO &amp; TRIỂN KHAI</div><h1 class="title">Sẵn sàng demo với Dashboard :8080, LAN Worker và Docker</h1></div>
+    <div class="body">
+      <div class="grid-2" style="flex:1;">
+        <div class="card"><h3>1. Web Live Dashboard <span class="tag">:8080</span></h3>
+          <ul class="clean"><li>So Sánh Live (30 / 60 / 120 s / pha).</li><li>Xuất CSV trực tiếp và đồ thị R_s(t).</li><li>Hiển thị FG/BG, CQI, Delay, PDR, Backhaul.</li></ul>
+        </div>
+        <div class="card"><h3>2. Chạy Phân tán LAN <span class="tag">2 máy</span></h3>
+          <ul class="clean"><li>Tách 5G-LENA sang máy thứ 2.</li><li>Chạy <code>start_5glena_worker.sh</code> (:9998).</li><li>Đổi nóng <code>LENA_HOST</code> trên Web UI.</li></ul>
+        </div>
+        <div class="card"><h3>3. Đóng gói Docker <span class="tag">Compose</span></h3>
+          <ul class="clean"><li>ROS 2 + Gazebo + 5G-LENA -O3 sẵn.</li><li>Headless: <code>docker compose up</code>.</li><li>Linux GUI: <code>docker-compose.gui.yml</code>.</li></ul>
+        </div>
+        <div class="card"><h3>4. Kiểm thử Tự động <span class="tag">CLI</span></h3>
+          <ul class="clean"><li><code>verify_system.py</code>: SDF + SHA-256 + UDP.</li><li><code>benchmark_5glena_split_ue.py</code>: tốc độ.</li><li><code>compare_vehicle_vs_uav.py</code>: đa tập.</li></ul>
+        </div>
+      </div>
+      <div class="source">Host: bash scripts/start_live.sh   |   Dừng: bash scripts/stop_live.sh</div>
+    </div>
+    <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>14 / 15</span></div>
+  </section>
+
+  <section class="slide dark">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--acc-dk);letter-spacing:0.05em;">14 • TỔNG KẾT &amp; LỘ TRÌNH</div>
+      <div style="font-size:clamp(22px,2.5vw,38px);font-weight:800;color:#FFF;line-height:1.2;">Hoàn tất Digital Twin 5G-LENA real-time<br>Hướng tới Đa kịch bản &amp; HITL</div>
+    </div>
+    <div class="body">
+      <div class="grid-2">
+        <div class="card dark" style="border-top:3px solid var(--acc-dk);">
+          <h3>ĐÃ ĐẠT (Giai đoạn 1–3)</h3>
+          <ul class="clean acc">
+            <li>Lõi 5G-LENA v5.3 Split-UE (~24–25 Hz).</li>
+            <li>Đồng mô phỏng vòng kín 4 lớp hoàn chỉnh.</li>
+            <li>AI SPOR 80-UE xác thực 5 mã SHA-256.</li>
+            <li>UAV vượt trội 11.9× R_s so với Xe trực tiếp.</li>
+          </ul>
+        </div>
+        <div class="card dark">
+          <h3 style="color:#E5E7EB;">MỞ RỘNG TIẾP THEO (GĐ 4–6)</h3>
+          <ul class="clean">
+            <li>Đa kịch bản: rural_flood, severe_storm, sos_surge.</li>
+            <li>Bản tin SOS 2 chặng &amp; Multi-hop uav_2.</li>
+            <li>Đối chứng 4G LTE / Wi-Fi trong NS-3.</li>
+            <li>Thử nghiệm bán thực tế PX4 + SDR (USRP).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer"><span style="color:#FFF;font-weight:700;">Cảm ơn đã lắng nghe  •  Sẵn sàng Demo Live &amp; Q&amp;A</span><span>github.com/Doantuyen10/uav_relay_ros2_ns3  |  15 / 15</span></div>
+  </section>
+
+</div></div>
+
+<div class="progress" id="progress"></div>
+<div class="hud">
+  <button onclick="prev()">◀</button>
+  <button onclick="toggleOverview()">▦</button>
+  <button onclick="toggleFS()">⛶</button>
+  <button onclick="next()">▶</button>
+</div>
+<div class="overview" id="overview"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const progress = document.getElementById('progress');
+  const overview = document.getElementById('overview');
+  let idx = 0;
+
+  function show(i) {
+    idx = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => s.classList.toggle('active', k === idx));
+    progress.style.width = (((idx + 1) / slides.length) * 100) + '%';
+    location.hash = '#' + (idx + 1);
+  }
+  function next() { show(idx + 1); }
+  function prev() { show(idx - 1); }
+  function toggleFS() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+  function toggleOverview() { overview.classList.toggle('open'); }
+
+  slides.forEach((s, k) => {
+    const h = s.querySelector('h1.title')?.textContent || (k === 0 ? 'Bìa: WIC-2026' : 'Tổng kết & Lộ trình');
+    const div = document.createElement('div');
+    div.className = 'ov-item';
+    div.innerHTML = '<b style="color:#60A5FA">#' + (k + 1) + '</b><div style="margin-top:6px">' + h + '</div>';
+    div.onclick = () => { show(k); overview.classList.remove('open'); };
+    overview.appendChild(div);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'f' || e.key === 'F') toggleFS();
+    else if (e.key === 'g' || e.key === 'G') toggleOverview();
+    else if (e.key === 'Escape') overview.classList.remove('open');
+  });
+
+  const init = parseInt((location.hash || '').slice(1), 10);
+  show(!isNaN(init) && init >= 1 && init <= slides.length ? init - 1 : 0);
+</script>
+</body>
+</html>
