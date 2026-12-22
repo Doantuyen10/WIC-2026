@@ -13,6 +13,7 @@ configurable user counts, and outputs:
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
 import os
@@ -48,11 +49,42 @@ from ppo.uav_relay_env import (
 )
 
 
-def query_ns3(sock: socket.socket, port: int, payload: dict) -> dict:
-    """Send one JSON state payload to the C++ NS-3 server and parse the reply."""
+def spawn_lena_server(lena_bin: Path, port: int, mimo: int, window_ms: int = 10) -> subprocess.Popen:
+    """Spawn one C++ 5G-LENA Split-UE server instance and wait until UDP ready."""
+    proc = subprocess.Popen(
+        [
+            str(lena_bin),
+            f"--port={port}",
+            f"--window-ms={window_ms}",
+            "--numerology=0",
+            "--fg-users=8",
+            "--max-users=80",
+            f"--mimo={mimo}",
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    deadline = time.monotonic() + 15.0
+    while time.monotonic() < deadline:
+        line = proc.stdout.readline() if proc.stdout else ""
+        if not line or "Ready on UDP" in line:
+            break
+    return proc
+
+
+def query_ns3(sock: socket.socket, port: int, payload: dict, step_id: int) -> dict:
+    """Send one JSON state payload with explicit step_id and verify correlation."""
+    payload["step_id"] = step_id
     sock.sendto(json.dumps(payload).encode("utf-8"), ("127.0.0.1", port))
-    raw, _ = sock.recvfrom(65535)
-    return json.loads(raw.decode("utf-8"))
+    last_res = {}
+    for _ in range(4):
+        raw, _ = sock.recvfrom(65535)
+        res = json.loads(raw.decode("utf-8"))
+        last_res = res
+        if "req_step_id" not in res or int(res["req_step_id"]) == step_id:
+            return res
+    return last_res
 
 
 def run_episode(
@@ -98,7 +130,7 @@ def run_episode(
                 "users": core.user_xy.ravel().tolist(),
                 "demands": core.demands.tolist(),
             }
-            res = query_ns3(sock, port, req)
+            res = query_ns3(sock, port, req, slot + 1)
             core.step_physics_and_ofdma(
                 np.zeros(3, dtype=np.float64),
                 np.ones(num_users, dtype=np.int32),
@@ -122,7 +154,7 @@ def run_episode(
                 "assoc": assoc.tolist(),
                 "bw": bw.tolist(),
             }
-            res = query_ns3(sock, port, req)
+            res = query_ns3(sock, port, req, slot + 1)
             core.step_physics_and_ofdma(v_norm, assoc, bw)
         else:
             raise ValueError(f"Unsupported mode: {mode}")
@@ -277,7 +309,8 @@ def main():
     parser.add_argument("--users", type=str, default="30,60,80", help="Comma-separated user counts J")
     parser.add_argument("--demand-prob", type=float, default=0.5, help="Poisson demand probability P_i")
     parser.add_argument("--seed", type=int, default=2026, help="Base random seed")
-    parser.add_argument("--port", type=int, default=19988, help="UDP port for temporary NS-3 server")
+    parser.add_argument("--port", type=int, default=19988, help="Base UDP port (uses port for UAV, port+1 for VEH)")
+    parser.add_argument("--mimo", type=int, default=1, choices=[0, 1], help="Enable Massive MIMO 64x4 + Beamforming (0=SISO, 1=MIMO)")
     parser.add_argument(
         "--deterministic-channel",
         action="store_true",
@@ -305,102 +338,98 @@ def main():
     model = PPO.load(str(models_dir / "spor_uav.zip"), env=vn, device="cpu")
 
     lena_bin = PROJECT_DIR / "ns3_sim" / "uav_iot_5glena_server"
-    proc = subprocess.Popen(
-        [
-            str(lena_bin),
-            f"--port={args.port}",
-            "--window-ms=10",
-            "--numerology=0",
-            "--fg-users=8",
-            "--max-users=80",
-        ],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        text=True,
-    )
-    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    sock.settimeout(5.0)
+    uav_port = args.port
+    veh_port = args.port + 1
+    proc_uav = spawn_lena_server(lena_bin, uav_port, args.mimo, window_ms=10)
+    proc_veh = spawn_lena_server(lena_bin, veh_port, args.mimo, window_ms=10)
+    sock_uav = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock_uav.settimeout(5.0)
+    sock_veh = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock_veh.settimeout(5.0)
 
     summary: Dict[str, Dict[str, dict]] = {}
     rep_traces: Dict[str, dict] = {}
     t0 = time.monotonic()
 
     try:
-        deadline = time.monotonic() + 15.0
-        while time.monotonic() < deadline:
-            line = proc.stdout.readline()
-            if not line or "Ready on UDP" in line:
-                break
         print(
-            f"\n=== SO SANH XE PHAT TRUC TIEP vs UAV-gNB + SPOR (5G-LENA Split-UE) "
+            f"\n=== SO SANH XE PHAT TRUC TIEP vs UAV-gNB + SPOR "
+            f"(5G-LENA Split-UE · 2 Parallel NS-3 Workers · MIMO={args.mimo}) "
             f"(episodes={args.episodes}, P_i={args.demand_prob}, users={user_counts}) ==="
         )
-        for j_idx, j_cnt in enumerate(user_counts):
-            veh_eps: List[Dict[str, object]] = []
-            uav_eps: List[Dict[str, object]] = []
-            for ep in range(args.episodes):
-                ep_seed = args.seed + j_cnt * 100 + ep
-                ep_v = run_episode(
-                    "vehicle_direct",
-                    j_cnt,
-                    args.demand_prob,
-                    ep_seed,
-                    sock,
-                    args.port,
-                    model,
-                    vn,
-                    args.deterministic_channel,
-                )
-                ep_u = run_episode(
-                    "uav_spor",
-                    j_cnt,
-                    args.demand_prob,
-                    ep_seed,
-                    sock,
-                    args.port,
-                    model,
-                    vn,
-                    args.deterministic_channel,
-                )
-                veh_eps.append(ep_v)
-                uav_eps.append(ep_u)
-                if j_idx == 0 and ep == 0:
-                    rep_traces["vehicle_direct"] = ep_v["trace"]
-                    rep_traces["uav_spor"] = ep_u["trace"]
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for j_idx, j_cnt in enumerate(user_counts):
+                veh_eps: List[Dict[str, object]] = []
+                uav_eps: List[Dict[str, object]] = []
+                for ep in range(args.episodes):
+                    ep_seed = args.seed + j_cnt * 100 + ep
+                    fut_v = pool.submit(
+                        run_episode,
+                        "vehicle_direct",
+                        j_cnt,
+                        args.demand_prob,
+                        ep_seed,
+                        sock_veh,
+                        veh_port,
+                        model,
+                        vn,
+                        args.deterministic_channel,
+                    )
+                    fut_u = pool.submit(
+                        run_episode,
+                        "uav_spor",
+                        j_cnt,
+                        args.demand_prob,
+                        ep_seed,
+                        sock_uav,
+                        uav_port,
+                        model,
+                        vn,
+                        args.deterministic_channel,
+                    )
+                    ep_v = fut_v.result()
+                    ep_u = fut_u.result()
+                    veh_eps.append(ep_v)
+                    uav_eps.append(ep_u)
+                    if j_idx == 0 and ep == 0:
+                        rep_traces["vehicle_direct"] = ep_v["trace"]
+                        rep_traces["uav_spor"] = ep_u["trace"]
 
-            veh_agg = aggregate_episodes(veh_eps)
-            uav_agg = aggregate_episodes(uav_eps)
-            gain_sr = uav_agg["service_ratio_pct_mean"] - veh_agg["service_ratio_pct_mean"]
-            mult_sr = uav_agg["service_ratio_pct_mean"] / max(1e-6, veh_agg["service_ratio_pct_mean"])
-            summary[str(j_cnt)] = {
-                "vehicle_direct": veh_agg,
-                "uav_spor": uav_agg,
-                "uav_gain_service_ratio_pct_pts": round(gain_sr, 2),
-                "uav_service_ratio_multiplier": round(mult_sr, 2),
-            }
+                veh_agg = aggregate_episodes(veh_eps)
+                uav_agg = aggregate_episodes(uav_eps)
+                gain_sr = uav_agg["service_ratio_pct_mean"] - veh_agg["service_ratio_pct_mean"]
+                mult_sr = uav_agg["service_ratio_pct_mean"] / max(1e-6, veh_agg["service_ratio_pct_mean"])
+                summary[str(j_cnt)] = {
+                    "vehicle_direct": veh_agg,
+                    "uav_spor": uav_agg,
+                    "uav_gain_service_ratio_pct_pts": round(gain_sr, 2),
+                    "uav_service_ratio_multiplier": round(mult_sr, 2),
+                }
 
-            print(
-                f"\n[J={j_cnt:2d} Users]"
-                f"\n  Xe Truc Tiep (25m) : Rs={veh_agg['service_ratio_pct_mean']:5.2f}±{veh_agg['service_ratio_pct_std']:4.2f}% "
-                f"| Served={veh_agg['served_count_mean']:4.1f}/{veh_agg['demanding_count_mean']:4.1f} "
-                f"| Rate={veh_agg['total_rate_mbps_mean']:6.2f} Mbps "
-                f"| Dist={veh_agg['avg_service_dist_m_mean']:6.1f} m "
-                f"| SNR={veh_agg['avg_snr_db_mean']:5.1f} dB (CQI {veh_agg['avg_cqi_mean']:4.1f})"
-                f"\n  UAV-gNB + SPOR     : Rs={uav_agg['service_ratio_pct_mean']:5.2f}±{uav_agg['service_ratio_pct_std']:4.2f}% "
-                f"| Served={uav_agg['served_count_mean']:4.1f}/{uav_agg['demanding_count_mean']:4.1f} "
-                f"| Rate={uav_agg['total_rate_mbps_mean']:6.2f} Mbps "
-                f"| Dist={uav_agg['avg_service_dist_m_mean']:6.1f} m "
-                f"| SNR={uav_agg['avg_snr_db_mean']:5.1f} dB (CQI {uav_agg['avg_cqi_mean']:4.1f}) "
-                f"| IAB={uav_agg['bh_cap_mbps_mean']:5.1f} Mbps ({uav_agg['bh_snr_db_mean']:4.1f} dB)"
-                f"\n  -> Chenh lech UAV vs Xe: +{gain_sr:.2f} diem % (gap {mult_sr:.2f}x so user duoc phuc vu)"
-            )
+                print(
+                    f"\n[J={j_cnt:2d} Users]"
+                    f"\n  Xe Truc Tiep (25m) : Rs={veh_agg['service_ratio_pct_mean']:5.2f}±{veh_agg['service_ratio_pct_std']:4.2f}% "
+                    f"| Served={veh_agg['served_count_mean']:4.1f}/{veh_agg['demanding_count_mean']:4.1f} "
+                    f"| Rate={veh_agg['total_rate_mbps_mean']:6.2f} Mbps "
+                    f"| Dist={veh_agg['avg_service_dist_m_mean']:6.1f} m "
+                    f"| SNR={veh_agg['avg_snr_db_mean']:5.1f} dB (CQI {veh_agg['avg_cqi_mean']:4.1f})"
+                    f"\n  UAV-gNB + SPOR     : Rs={uav_agg['service_ratio_pct_mean']:5.2f}±{uav_agg['service_ratio_pct_std']:4.2f}% "
+                    f"| Served={uav_agg['served_count_mean']:4.1f}/{uav_agg['demanding_count_mean']:4.1f} "
+                    f"| Rate={uav_agg['total_rate_mbps_mean']:6.2f} Mbps "
+                    f"| Dist={uav_agg['avg_service_dist_m_mean']:6.1f} m "
+                    f"| SNR={uav_agg['avg_snr_db_mean']:5.1f} dB (CQI {uav_agg['avg_cqi_mean']:4.1f}) "
+                    f"| IAB={uav_agg['bh_cap_mbps_mean']:5.1f} Mbps ({uav_agg['bh_snr_db_mean']:4.1f} dB)"
+                    f"\n  -> Chenh lech UAV vs Xe: +{gain_sr:.2f} diem % (gap {mult_sr:.2f}x so user duoc phuc vu)"
+                )
     finally:
-        sock.close()
-        proc.terminate()
-        try:
-            proc.wait(timeout=2.0)
-        except subprocess.TimeoutExpired:
-            proc.kill()
+        sock_uav.close()
+        sock_veh.close()
+        for p in (proc_uav, proc_veh):
+            p.terminate()
+            try:
+                p.wait(timeout=2.0)
+            except subprocess.TimeoutExpired:
+                p.kill()
         vn.close()
 
     csv_path = out_dir / "comparison_summary.csv"
@@ -447,6 +476,8 @@ def main():
             "demand_prob": args.demand_prob,
             "seed_base": args.seed,
             "deterministic_channel": args.deterministic_channel,
+            "parallel_shadow_workers": 2,
+            "mimo_enabled": bool(args.mimo),
             "elapsed_s": round(time.monotonic() - t0, 2),
         },
         "results": summary,

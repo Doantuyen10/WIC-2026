@@ -21,6 +21,14 @@ def generate_launch_description():
     lena_window_ms = int(os.environ.get("LENA_WINDOW_MS", "20"))
     lena_numerology = int(os.environ.get("LENA_NUMEROLOGY", "0"))
     lena_fg_users = int(os.environ.get("LENA_FG_USERS", "8"))
+    lena_mimo = int(os.environ.get("LENA_MIMO", "1"))
+    lena_beamforming = os.environ.get("LENA_BEAMFORMING", "DirectPathBeamforming").strip() or "DirectPathBeamforming"
+    lena_gnb_rows = int(os.environ.get("LENA_GNB_ROWS", "2"))
+    lena_gnb_cols = int(os.environ.get("LENA_GNB_COLS", "4"))
+    lena_shadow_enabled = int(os.environ.get("LENA_SHADOW_ENABLED", "1"))
+    lena_shadow_port = int(os.environ.get("LENA_SHADOW_PORT", str(lena_port + 1)))
+    is_local_lena = lena_host in ("127.0.0.1", "localhost")
+    active_shadow_port = lena_shadow_port if (is_local_lena and lena_shadow_enabled == 1) else 0
 
     headless_arg = DeclareLaunchArgument(
         "headless",
@@ -71,6 +79,7 @@ def generate_launch_description():
             {
                 "lena_host": lena_host,
                 "lena_port": lena_port,
+                "lena_shadow_port": active_shadow_port,
             }
         ],
         output="screen",
@@ -94,7 +103,7 @@ def generate_launch_description():
         headless_arg,
         set_gz_resource_path,
     ]
-    if lena_host in ("127.0.0.1", "localhost"):
+    if is_local_lena:
         actions.append(
             ExecuteProcess(
                 cmd=[
@@ -104,10 +113,32 @@ def generate_launch_description():
                     f"--numerology={lena_numerology}",
                     f"--fg-users={lena_fg_users}",
                     "--max-users=80",
+                    f"--mimo={lena_mimo}",
+                    f"--beamforming={lena_beamforming}",
+                    f"--gnb-rows={lena_gnb_rows}",
+                    f"--gnb-cols={lena_gnb_cols}",
                 ],
                 output="screen",
             )
         )
+        if lena_shadow_enabled == 1:
+            actions.append(
+                ExecuteProcess(
+                    cmd=[
+                        LENA_BIN,
+                        f"--port={lena_shadow_port}",
+                        f"--window-ms={lena_window_ms}",
+                        f"--numerology={lena_numerology}",
+                        f"--fg-users={lena_fg_users}",
+                        "--max-users=80",
+                        f"--mimo={lena_mimo}",
+                        f"--beamforming={lena_beamforming}",
+                        f"--gnb-rows={lena_gnb_rows}",
+                        f"--gnb-cols={lena_gnb_cols}",
+                    ],
+                    output="screen",
+                )
+            )
     actions.extend(
         [
             gz_bridge_node,

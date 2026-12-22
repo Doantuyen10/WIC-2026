@@ -66,7 +66,7 @@ Tài liệu này trình bày cơ sở thực tiễn tại Việt Nam, đối tư
    * **Lớp 3 — Mô phỏng 5G NR Full-Stack chuẩn 3GPP (C++ `ns-3-dev` + `5G-LENA nr` v5.3 — `ns3_sim/uav_iot_5glena_server.cc`):**
      * Sử dụng kiến trúc **Multi-Fidelity / Split-UE** độc đáo giải quyết nghẽn cổ chai đơn luồng của NS-3: mô phỏng **100% full-stack 3GPP** (`NrGnbPhy`, `NrUePhy`, `NrChannelHelper` UMa, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, `NrPointToPointEpcHelper`, UDP `SeqTsHeader`) cho `K = 8` UE trọng tâm (`FG`), đồng thời gom `N - 8` UE nền (`BG`) thành mặt nạ chiếm dụng PRB/RBG (`NrMacSchedulerNs3::SetDlNotchedRbgMask`) và mức tăng nhiễu nền IoT (`NrUePhy::SetNoiseFigure`) tiêm thẳng vào MAC/PHY của 5G-LENA.
      * Chạy theo cửa sổ đại diện `20 ms` trong mỗi chu kỳ `150 ms` của ROS 2, đạt tốc độ **`~40 ms/bước (~24–25 Hz)`** ngay cả ở tải `80 UE`.
-   * **Lớp 4 — Giám sát, Đối chứng Live & Điều khiển trực quan (`web_dashboard/index.html`):** Cho phép điều khiển UAV tự động/thủ công, đổi số user (`20–80`) và xác suất Poisson (`0.2–0.8`), giám sát từng user kèm nhãn `FG`/`BG`, chạy **So Sánh Live trực tiếp (`30s / 60s / 120s / pha`)** vẽ đồ thị $R_s(t)$ & xuất CSV, hoặc chạy **Benchmark Đa Tập 5G-LENA**.
+   * **Lớp 4 — Giám sát, Đối chứng Live & Điều khiển trực quan (`web_dashboard/index.html`):** Cho phép điều khiển UAV tự động/thủ công, đổi số user (`20–80`) và xác suất Poisson (`0.2–0.8`), giám sát từng user kèm nhãn `FG`/`BG`, chạy **So Sánh Live trực tiếp (`30s / 60s / 120s / pha`)** vẽ đồ thị $R_s(t)$ với 2 nút **`⬇ Tải CSV Chi Tiết`** & **`⬇ Tải CSV Tóm Tắt`** luôn hiển thị (tải được ngay khi đang chạy), hoặc chạy **Benchmark Đa Tập 5G-LENA** kèm nút **`⬇ Tải CSV Đa Tập`**.
 
 ### 4.2. Các công nghệ 5G NR chuẩn 3GPP đã hiện thực hóa
 
@@ -112,3 +112,17 @@ Tài liệu này trình bày cơ sở thực tiễn tại Việt Nam, đối tư
 * **Đối chứng chọn thuật toán (`ppo/results/evaluation.json`, 30 tập held-out trước khi chuẩn hóa về duy nhất `SPOR`):** `SPOR` đạt phần thưởng **`0.6925`** và tỷ lệ phục vụ **`64.94%`** (**vượt +62.19%** so với `PPO` `40.04%` và **+72.94%** so với `DDPG` `37.55%`), đồng thời giảm khoảng cách phục vụ trung bình **29.02%** so với `DDPG` (`764.66 m` vs `1077.25 m`).
 * **Kiểm định mô hình `SPOR` 80-user tái huấn luyện dưới kênh 3GPP TR 38.901 UMa (`ppo/models/ppo_model_meta.json`, 300.000 bước):** đạt `mean_step_reward = 0.5992`, `sum_rate = 73.30 Mbps`, `avg_service_dist = 772.52 m`, `service_ratio = 42.33%` và `ee = 0.4718 Mbit/J`.
 * **Kiểm thử tích hợp khép kín (`scripts/verify_system.py` với `SPOR` + `5G-LENA Split-UE` ở `J = 60`):** `UAV + SPOR` đạt `37.88 Mbps`, `R_s = 53.1% (17/32)`, `Delay = 5.64 ms`, `PDR = 100.0%` (`compute = 44.7 ms`), vượt trội so với `Xe trực tiếp` (`10.12 Mbps`, `R_s = 21.9% (7/32)`).
+
+#### C. Benchmark Đa Tập 5 episodes mới nhất (`16e/4p` + `TR 36.777 UMa-AV` + `2 Parallel NS-3 Workers`)
+* **Benchmark đa tập cùng seed (`comparison_results/comparison_summary.csv`, 5 tập/mức user, `P_i = 0.5`, kênh ngẫu nhiên `68.7 s`):**
+  * `J = 30`: Xe `1.89%` (`1.13 Mbps`, `35.1 ms`) vs UAV **`94.55%`** (`50.16×`, **`49.91 Mbps`**, **`4.9 ms`**, Backhaul `410.21 Mbps / 30.86 dB`).
+  * `J = 60`: Xe `6.39%` (`7.39 Mbps`, `34.0 ms`) vs UAV **`93.71%`** (`14.67×`, **`95.07 Mbps`**, **`5.5 ms`**, Backhaul `424.18 Mbps / 31.91 dB`).
+  * `J = 80`: Xe `8.91%` (`13.41 Mbps`, `34.8 ms`) vs UAV **`93.69%`** (`10.52×`, **`112.99 Mbps`**, **`6.5 ms`**, Backhaul `449.77 Mbps / 33.84 dB`).
+* **Kiểm thử tích hợp khép kín (`scripts/verify_system.py`, `J = 60`, `16e/4p`):**
+  * `UAV + SPOR`: **`88.23 Mbps`**, `R_s = 100.0% (32/32)`, `RI = 1.50/2`, `LoS = 93.4%`, `Delay = 3.97 ms`, `PDR = 97.5%`, `Sticky = 7/8 Reassign = 0`, `compute = 90.8 ms`.
+  * `Parallel 2W`: `UAV 96.9% (R_5dB = 2232 m)` vs `Xe 15.6% (R_5dB = 487 m, LoS = 2.1%)`, `Wall = 131.4 ms`.
+* **Đo So Sánh Live trên Gazebo + ROS 2 + 5G-LENA (`wic2026_live_summary_2026-12-20T08-19-56.csv`, 600 mẫu/pha):**
+  * `Xe Phát Trực Tiếp`: `R_s = 19.01%`, `10.37 Mbps`, `Delay = 49.17 ms`, `PDR = 45.33%`.
+  * `UAV-gNB + SPOR (Toàn pha)`: `R_s = 25.60%`, `13.37 Mbps`, `Delay = 40.43 ms`, `PDR = 61.86%`, Backhaul `528.52 Mbps`.
+  * `UAV-gNB + SPOR (Xác lập >10s, 550 mẫu)`: **`R_s = 25.88%`**, **`13.40 Mbps`**, **`Delay = 38.77 ms`**, **`PDR = 62.53%`**, Backhaul `509.52 Mbps`.
+* **Tài liệu & Slide đi kèm:** [WIC_2026_HO_SO_DU_THI.md](WIC_2026_HO_SO_DU_THI.md) (theo 8 tiêu chí chấm điểm 100 điểm), [WIC_2026_Slide_Ky_Thuat.pdf](WIC_2026_Slide_Ky_Thuat.pdf) & [WIC_2026_Slide_Ky_Thuat.html](WIC_2026_Slide_Ky_Thuat.html) (15 trang tối giản), [comparison_results/split_ue_benchmark_chart.png](comparison_results/split_ue_benchmark_chart.png).

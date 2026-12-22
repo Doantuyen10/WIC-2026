@@ -440,23 +440,23 @@ def s03_architecture(c):
     draw_p(c, "ros_gz_bridge", M + hw / 2 + 12, l2_y - 12, 160, st("agz", "DVM", 10.6, 13.0, C_SUB))
 
     draw_arrow(c, M + hw + 26 + hw / 2, l2_y, M + hw + 26 + hw / 2, bot_y + bot_h, C_ACC, 1.5, both=True)
-    draw_p(c, "UDP :9998 (LAN)", M + hw + 38 + hw / 2, l2_y - 12, 180, st("aud", "DVM", 10.6, 13.0, C_ACC))
+    draw_p(c, "UDP :9998 / :9999", M + hw + 38 + hw / 2, l2_y - 12, 180, st("aud", "DVM", 10.6, 13.0, C_ACC))
 
     draw_box(c, M, bot_y, hw, bot_h, fill=C_SOFT, stroke=C_BORDER, radius=6)
     draw_p(c, "<b>Lớp 1 — Gazebo Sim 8</b>", M + 20, bot_y + bot_h - 18, hw - 36, st("l1h", "DVB", 15.8, 20.0, C_INK))
-    draw_p(c, "Vật lý 3D, đô thị NLoS 1:10, UAV &amp; Xe 6×6", M + 20, bot_y + bot_h - 46, hw - 36, S_BODY_14)
+    draw_p(c, "Vùng ngập nhà thấp tầng 1:10, UAV 16 anten &amp; Xe 6×6", M + 20, bot_y + bot_h - 46, hw - 36, S_BODY_14)
 
     lx3 = M + hw + 26
     draw_box(c, lx3, bot_y, hw, bot_h, fill=C_SOFT, stroke=C_BORDER_MD, radius=6, left_line=C_ACC)
-    draw_p(c, "<b>Lớp 3 — 5G-LENA v5.3 Split-UE</b>", lx3 + 20, bot_y + bot_h - 18, hw - 36, st("l3h", "DVB", 15.8, 20.0, C_INK))
-    draw_p(c, "C++ full-stack 3GPP  •  ~40 ms / bước (~25 Hz)", lx3 + 20, bot_y + bot_h - 46, hw - 36, S_BODY_14)
+    draw_p(c, "<b>Lớp 3 — 5G-LENA v5.3 (2 Workers)</b>", lx3 + 20, bot_y + bot_h - 18, hw - 36, st("l3h", "DVB", 15.8, 20.0, C_INK))
+    draw_p(c, "Massive MIMO 16×4  •  TR 36.777 UMa-AV  •  Sticky FG", lx3 + 20, bot_y + bot_h - 46, hw - 36, S_BODY_14)
 
     draw_p(c, "Nhịp đồng bộ:  Bay <b>20 Hz</b>  ›  User <b>10 Hz</b>  ›  5G-LENA <b>6.7 Hz</b> (cửa sổ 20 ms)  ›  AI SPOR <b>2 Hz</b>",
            M, 56, bw, st("tm3", "DV", 12.2, 16.0, C_MUTED, TA_CENTER))
 
 
 def s04_gazebo(c):
-    draw_chrome(c, 4, "03  •  LỚP 1 — VẬT LÝ 3D", "Gazebo Sim 8 tái hiện đô thị NLoS tỷ lệ 1:10")
+    draw_chrome(c, 4, "03  •  LỚP 1 — VẬT LÝ 3D", "Gazebo Sim 8 tái hiện vùng ngập lụt thấp tầng 1:10")
 
     lw = 358
     lh = 358
@@ -470,8 +470,8 @@ def s04_gazebo(c):
     draw_p(c, "Môi trường 3D &amp; cầu nối cảm biến", rx, TOP_Y - 18, rw, st("h4r", "DVB", 17.5, 22.0, C_INK))
 
     draw_list(c, [
-        "<b>Nhà cao 25–34 m</b> và <b>96 cây xanh</b> tạo NLoS.",
-        "<b>UAV x500_base</b> cất cánh tại Helipad (-65, -65).",
+        "<b>Nhà 1–3 tầng (2.8–8.4 m)</b>, mái tôn &amp; vùng ngập.",
+        "<b>UAV x500_base</b> gắn mảng phẳng <b>16 anten</b> (~9×17 cm).",
         "<b>Xe 6×6</b> mang cột 25 m và chảo 5G NTN.",
         "<b>ros_gz_bridge</b> nối <code>cmd_vel</code>, <code>enable</code>, <code>odom</code>.",
         "Hỗ trợ cả GUI 3D và <b>Headless</b> trong Docker.",
@@ -527,7 +527,7 @@ def s05_ros2(c):
 
 
 def s06_channel(c):
-    draw_chrome(c, 6, "05  •  KÊNH TRUYỀN 3GPP", "Kênh 3GPP TR 38.901 UMa giải thích lợi thế độ cao UAV")
+    draw_chrome(c, 6, "05  •  KÊNH TRUYỀN 3D & MIMO", "3GPP TR 36.777 UMa-AV + Massive MIMO 16×4 phủ tới 2.2 km")
 
     bw = W - 2 * M
     lw = 368
@@ -537,31 +537,28 @@ def s06_channel(c):
 
     # Left: Key RF parameters (neutral charcoal)
     draw_box(c, M, cy, lw, ch, fill=C_INK, stroke=None, radius=6)
-    draw_p(c, "Tham số 5G NR n78 (3.5 GHz)", M + 22, cy + ch - 22, lw - 44,
+    draw_p(c, "5G NR n78 + Massive MIMO 16×4", M + 22, cy + ch - 22, lw - 44,
            st("ch6h", "DVB", 15.8, 20.0, C_WHITE))
     draw_list(c, [
-        "Access: <b>20 MHz</b>, EIRP <b>41.02 dBm</b>",
+        "gNB: <b>2×4×2 (16e / 4p)</b>, ~9×17 cm",
+        "UE: <b>1×2×2 (4e / 2p)</b>, Rank ≤ 2",
+        "BF: <b>DirectPath</b> + TypeOneSp",
+        "TxPower: <b>36.02 dBm (4 W)</b>, 20 MHz",
         "Ngưỡng giải mã: <b>SNR ≥ 5.0 dB</b>",
-        "LoS / NLoS: <b>β = 22.0 / 39.08</b>",
-        "Tán cây đô thị: <b>+4.0 dB clutter</b>",
-        "Shadowing: <b>4.0 dB / 6.0 dB</b>",
     ], M + 22, cy + ch - 60, lw - 44, S_BODY_DARK, gap=13.5, dot_color=C_DARK_SUB)
 
-    # Right: Clean monochrome Link Budget table
+    # Right: Clean monochrome 3D Channel comparison table
     rx = M + lw + 26
     draw_box(c, rx, cy, rw, ch, fill=C_WHITE, stroke=C_BORDER, radius=6)
-    draw_p(c, "Quỹ đường truyền tất định (Link Budget)", rx + 20, cy + ch - 20, rw - 40, S_CARD_H)
+    draw_p(c, "Kênh 3D theo độ cao (vùng ngập thấp tầng)", rx + 20, cy + ch - 20, rw - 40, S_CARD_H)
 
     rows = [
-        [Paragraph("Cự ly", S_TH), Paragraph("UAV (95 m)", S_TH), Paragraph("Xe (25 m)", S_TH), Paragraph("Đạt", S_TH)],
-        [Paragraph("<b>100 m</b>", S_TD_B), Paragraph("+48.9 dB<br/><font size='10' color='#6B7280'>LoS 72.5%</font>", S_TD),
-         Paragraph("+37.2 dB<br/><font size='10' color='#6B7280'>LoS 9.3%</font>", S_TD), Paragraph("CQI 15", S_TD_ACC)],
-        [Paragraph("<b>300 m</b>", S_TD_B), Paragraph("+20.2 dB<br/><font size='10' color='#6B7280'>LoS 13.2%</font>", S_TD),
-         Paragraph("+17.9 dB<br/><font size='10' color='#6B7280'>LoS 3.6%</font>", S_TD), Paragraph("CQI 11", S_TD_ACC)],
-        [Paragraph("<b>500 m</b>", S_TD_B), Paragraph("+10.2 dB<br/><font size='10' color='#6B7280'>LoS 6.7%</font>", S_TD),
-         Paragraph("+9.1 dB<br/><font size='10' color='#6B7280'>LoS 2.9%</font>", S_TD), Paragraph("CQI 7", S_TD_ACC)],
+        [Paragraph("Tiêu chí", S_TH), Paragraph("UAV (50–100 m)", S_TH), Paragraph("Xe (25 m)", S_TH)],
+        [Paragraph("<b>Chuẩn 3GPP</b>", S_TD_B), Paragraph("TR 36.777 UMa-AV", S_TD_ACC), Paragraph("TR 38.901 UMa", S_TD)],
+        [Paragraph("<b>LoS @ 500 m</b>", S_TD_B), Paragraph("<b>92.5%</b> (góc ngẩng cao)", S_TD), Paragraph("3.6% (che chắn)", S_TD)],
+        [Paragraph("<b>R_5dB thực</b>", S_TD_B), Paragraph("<b>~2.23 km</b> (d_BP 1727m)", S_TD_ACC), Paragraph("~487 m (d_BP 560m)", S_TD)],
     ]
-    cw_list = [90, 146, 138, rw - 40 - 374]
+    cw_list = [132, 205, rw - 40 - 337]
     t = Table(rows, colWidths=cw_list)
     t.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), C_DARK_CARD),
@@ -844,7 +841,7 @@ def s12_traj_scale(c):
 
 
 def s13_vehicle_vs_uav(c):
-    draw_chrome(c, 13, "12  •  ĐỐI CHỨNG THỰC NGHIỆM", "UAV-gNB phục vụ gấp 11.9× và giảm trễ 9.2× so với Xe trực tiếp")
+    draw_chrome(c, 13, "12  •  ĐỐI CHỨNG THỰC NGHIỆM", "UAV-gNB phục vụ gấp 10.5× và đạt 113 Mbps tại J = 80")
 
     bw = W - 2 * M
     lw = 540
@@ -858,23 +855,23 @@ def s13_vehicle_vs_uav(c):
     rx = M + lw + 24
     rw = bw - lw - 24
     cards = [
-        ("57.3%", "4.8%  →  57.3%  (~11.9×)", "Service Ratio R_s (J=80)", C_ACC, True),
-        ("11.2 ms", "103.8 ms  →  11.2 ms  (↓9.2×)", "Độ trễ gói RLC/HARQ", C_INK, False),
-        ("95.0%", "14.7%  →  95.0%  (+80.3 đ%)", "Tỷ lệ nhận gói PDR", C_INK, False),
+        ("93.7%", "8.9%  →  93.7%  (~10.5×)", "Service Ratio R_s (J=80)", C_ACC, True),
+        ("6.5 ms", "34.8 ms  →  6.5 ms  (↓5.3×)", "Độ trễ gói RLC/HARQ", C_INK, False),
+        ("450 Mbps", "IAB Backhaul SNR 33.8 dB", "TR 36.777 UMa-AV (40 MHz)", C_INK, False),
     ]
     kh = 92
     for i, (big, sub, lbl, col, hl) in enumerate(cards):
         ky = TOP_Y - 12 - (i + 1) * kh - i * 14
         draw_box(c, rx, ky, rw, kh, fill=C_SOFT, stroke=C_BORDER, radius=6, left_line=C_ACC if hl else None)
-        draw_p(c, big, rx + 20, ky + kh - 12, rw - 32, st("v13", "DVB", 28.0, 32.0, col))
+        draw_p(c, big, rx + 20, ky + kh - 12, rw - 32, st("v13", "DVB", 26.0, 30.0, col))
         draw_p(c, f"<b>{lbl}</b>", rx + 20, ky + 40, rw - 32, st("l13", "DVB", 12.0, 15.0, C_INK))
         draw_p(c, sub, rx + 20, ky + 22, rw - 32, st("s13", "DV", 11.0, 14.0, C_MUTED))
 
     draw_box(c, rx, cy, rw, 52, fill=C_INK, stroke=None, radius=6)
-    draw_p(c, "Rate:  <b>1.26 → 48.91 Mbps</b>  (~38.8×)",
+    draw_p(c, "Rate:  <b>13.4 → 113.0 Mbps</b>  (~8.4×)",
            rx + 12, cy + 33, rw - 24, st("r13", "DVB", 12.2, 15.5, C_WHITE, TA_CENTER))
 
-    draw_p(c, "Nguồn: comparison_results/split_ue_benchmark.json (5G-LENA J=80, P_i=0.5) &amp; comparison_vehicle_vs_uav.png.",
+    draw_p(c, "Nguồn: comparison_results/comparison_summary.csv (5 tập × 2 NS-3 song song, 16e/4p, P_i=0.5).",
            M, 52, bw, S_FOOT_C)
 
 
@@ -1175,26 +1172,26 @@ def build_html():
       </div>
       <div class="grid-2">
         <div style="text-align:center;color:var(--muted);font-weight:700;font-size:12px;">▲ ▼  ros_gz_bridge</div>
-        <div style="text-align:center;color:var(--acc);font-weight:700;font-size:12px;">▲ ▼  UDP :9998 (LAN)</div>
+        <div style="text-align:center;color:var(--acc);font-weight:700;font-size:12px;">▲ ▼  UDP :9998 / :9999</div>
       </div>
       <div class="grid-2">
-        <div class="card"><h3>Lớp 1 — Gazebo Sim 8</h3><div>Vật lý 3D, đô thị NLoS 1:10, UAV &amp; Xe 6×6</div></div>
-        <div class="card acc-left"><h3>Lớp 3 — 5G-LENA v5.3 Split-UE</h3><div>C++ full-stack 3GPP • ~40 ms / bước (~25 Hz)</div></div>
+        <div class="card"><h3>Lớp 1 — Gazebo Sim 8</h3><div>Vùng ngập nhà thấp tầng 1:10, UAV 16 anten &amp; Xe 6×6</div></div>
+        <div class="card acc-left"><h3>Lớp 3 — 5G-LENA v5.3 (2 Workers)</h3><div>Massive MIMO 16×4 • TR 36.777 UMa-AV • Sticky FG</div></div>
       </div>
     </div>
     <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>3 / 15</span></div>
   </section>
 
   <section class="slide">
-    <div><div class="kicker">03 • LỚP 1 — VẬT LÝ 3D</div><h1 class="title">Gazebo Sim 8 tái hiện đô thị NLoS tỷ lệ 1:10</h1></div>
+    <div><div class="kicker">03 • LỚP 1 — VẬT LÝ 3D</div><h1 class="title">Gazebo Sim 8 tái hiện vùng ngập lụt thấp tầng 1:10</h1></div>
     <div class="body">
       <div class="split-map" style="flex:1;">
         <div class="img-wrap" style="height:100%;"><img src="web_dashboard/valley_aerial.png" alt="valley_aerial"></div>
         <div style="display:flex;flex-direction:column;gap:20px;">
           <h3 style="color:var(--ink);">Môi trường 3D &amp; cầu nối cảm biến</h3>
           <ul class="clean">
-            <li><b>Nhà cao 25–34 m</b> và <b>96 cây xanh</b> tạo NLoS.</li>
-            <li><b>UAV x500_base</b> cất cánh tại Helipad (-65, -65).</li>
+            <li><b>Nhà 1–3 tầng (2.8–8.4 m)</b>, mái tôn &amp; vùng ngập.</li>
+            <li><b>UAV x500_base</b> gắn mảng phẳng <b>16 anten</b> (~9×17 cm).</li>
             <li><b>Xe 6×6</b> mang cột 25 m và chảo 5G NTN.</li>
             <li><b>ros_gz_bridge</b> nối <code>cmd_vel</code>, <code>enable</code>, <code>odom</code>.</li>
             <li>Hỗ trợ cả GUI 3D và <b>Headless</b> trong Docker.</li>
@@ -1229,24 +1226,24 @@ def build_html():
   </section>
 
   <section class="slide">
-    <div><div class="kicker">05 • KÊNH TRUYỀN 3GPP</div><h1 class="title">Kênh 3GPP TR 38.901 UMa giải thích lợi thế độ cao UAV</h1></div>
+    <div><div class="kicker">05 • KÊNH TRUYỀN 3D &amp; MIMO</div><h1 class="title">3GPP TR 36.777 UMa-AV + Massive MIMO 16×4 phủ tới 2.2 km</h1></div>
     <div class="body">
-      <div style="display:grid;grid-template-columns:0.8fr 1.2fr;gap:24px;">
-        <div class="card dark"><h3>Tham số 5G NR n78 (3.5 GHz)</h3>
+      <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:24px;">
+        <div class="card dark"><h3>5G NR n78 + Massive MIMO 16×4</h3>
           <ul class="clean">
-            <li>Access: <b>20 MHz</b>, EIRP <b>41.02 dBm</b></li>
+            <li>gNB: <b>2×4×2 (16e / 4p)</b>, ~9×17 cm</li>
+            <li>UE: <b>1×2×2 (4e / 2p)</b>, Rank ≤ 2</li>
+            <li>BF: <b>DirectPath</b> + TypeOneSp</li>
+            <li>TxPower: <b>36.02 dBm (4 W)</b>, 20 MHz</li>
             <li>Ngưỡng giải mã: <b>SNR ≥ 5.0 dB</b></li>
-            <li>LoS / NLoS: <b>β = 22.0 / 39.08</b></li>
-            <li>Tán cây đô thị: <b>+4.0 dB clutter</b></li>
-            <li>Shadowing: <b>4.0 dB / 6.0 dB</b></li>
           </ul>
         </div>
-        <div class="card white"><h3>Quỹ đường truyền tất định (Link Budget)</h3>
+        <div class="card white"><h3>Kênh 3D theo độ cao (vùng ngập thấp tầng)</h3>
           <table class="clean">
-            <tr><th>Cự ly</th><th>UAV (95 m)</th><th>Xe (25 m)</th><th>Đạt</th></tr>
-            <tr><td><b>100 m</b></td><td>+48.9 dB<br><small style="color:var(--muted);">LoS 72.5%</small></td><td>+37.2 dB<br><small style="color:var(--muted);">LoS 9.3%</small></td><td style="color:var(--acc);font-weight:700;">CQI 15</td></tr>
-            <tr><td><b>300 m</b></td><td>+20.2 dB<br><small style="color:var(--muted);">LoS 13.2%</small></td><td>+17.9 dB<br><small style="color:var(--muted);">LoS 3.6%</small></td><td style="color:var(--acc);font-weight:700;">CQI 11</td></tr>
-            <tr><td><b>500 m</b></td><td>+10.2 dB<br><small style="color:var(--muted);">LoS 6.7%</small></td><td>+9.1 dB<br><small style="color:var(--muted);">LoS 2.9%</small></td><td style="color:var(--acc);font-weight:700;">CQI 7</td></tr>
+            <tr><th>Tiêu chí</th><th>UAV (50–100 m)</th><th>Xe (25 m)</th></tr>
+            <tr><td><b>Chuẩn 3GPP</b></td><td style="color:var(--acc);font-weight:700;">TR 36.777 UMa-AV</td><td>TR 38.901 UMa</td></tr>
+            <tr><td><b>LoS @ 500 m</b></td><td><b>92.5%</b> (góc ngẩng cao)</td><td>3.6% (che chắn)</td></tr>
+            <tr><td><b>R_5dB thực</b></td><td style="color:var(--acc);font-weight:700;">~2.23 km (d_BP 1727m)</td><td>~487 m (d_BP 560m)</td></tr>
           </table>
         </div>
       </div>
@@ -1397,18 +1394,18 @@ def build_html():
   </section>
 
   <section class="slide">
-    <div><div class="kicker">12 • ĐỐI CHỨNG THỰC NGHIỆM</div><h1 class="title">UAV-gNB phục vụ gấp 11.9× và giảm trễ 9.2× so với Xe trực tiếp</h1></div>
+    <div><div class="kicker">12 • ĐỐI CHỨNG THỰC NGHIỆM</div><h1 class="title">UAV-gNB phục vụ gấp 10.5× và đạt 113 Mbps tại J = 80</h1></div>
     <div class="body">
       <div class="split-left" style="flex:1;">
         <div class="img-wrap" style="height:100%;"><img src="comparison_results/comparison_vehicle_vs_uav.png" alt="Vehicle vs UAV"></div>
         <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card acc-left"><div class="kpi-num acc">57.3%</div><div class="kpi-lbl">R_s: 4.8% → 57.3% (~11.9×)</div></div>
-          <div class="card"><div class="kpi-num">11.2 ms</div><div class="kpi-lbl">Độ trễ: 103.8 → 11.2 ms (↓9.2×)</div></div>
-          <div class="card"><div class="kpi-num">95.0%</div><div class="kpi-lbl">PDR: 14.7% → 95.0% (+80.3 đ%)</div></div>
-          <div class="card dark" style="text-align:center;"><b>Rate: 1.26 → 48.91 Mbps (~38.8×)</b></div>
+          <div class="card acc-left"><div class="kpi-num acc">93.7%</div><div class="kpi-lbl">R_s: 8.9% → 93.7% (~10.5×)</div></div>
+          <div class="card"><div class="kpi-num">6.5 ms</div><div class="kpi-lbl">Độ trễ: 34.8 → 6.5 ms (↓5.3×)</div></div>
+          <div class="card"><div class="kpi-num">450 Mbps</div><div class="kpi-lbl">IAB Backhaul SNR 33.8 dB</div></div>
+          <div class="card dark" style="text-align:center;"><b>Rate: 13.4 → 113.0 Mbps (~8.4×)</b></div>
         </div>
       </div>
-      <div class="source">Nguồn: comparison_results/split_ue_benchmark.json (5G-LENA J=80, P_i=0.5) &amp; comparison_vehicle_vs_uav.png</div>
+      <div class="source">Nguồn: comparison_results/comparison_summary.csv (5 tập × 2 NS-3 song song, 16e/4p, P_i=0.5)</div>
     </div>
     <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>13 / 15</span></div>
   </section>

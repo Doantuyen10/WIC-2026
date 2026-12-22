@@ -1,6 +1,6 @@
 # Kiến trúc Multi-Fidelity / Split-UE cho 5G-LENA Co-Simulation (WIC-2026)
 
-Tài liệu này mô tả thiết kế và kết quả đo hiệu năng kiến trúc **Multi-Fidelity / Split-UE** được triển khai trong [uav_iot_5glena_server.cc](file:///home/doantuyen/WIC-2026/ns3_sim/uav_iot_5glena_server.cc) trên nền **5G-LENA (`cttc-lena/nr` v5.3)** và `ns-3-dev` (`optimized -O3`, Eigen3), giúp chạy song song full-stack 3GPP NR ở tốc độ **~24–25 Hz** cho tới **80 user** mà không làm nghẽn vòng đồng mô phỏng **Gazebo + ROS 2 + AI SPOR**.
+Tài liệu này mô tả thiết kế và kết quả đo hiệu năng kiến trúc **Multi-Fidelity / Split-UE** được triển khai trong [uav_iot_5glena_server.cc](ns3_sim/uav_iot_5glena_server.cc) trên nền **5G-LENA (`cttc-lena/nr` v5.3)** và `ns-3-dev` (`optimized -O3`, Eigen3), giúp chạy song song full-stack 3GPP NR ở tốc độ **~24–25 Hz** cho tới **80 user** mà không làm nghẽn vòng đồng mô phỏng **Gazebo + ROS 2 + AI SPOR**.
 
 ---
 
@@ -27,9 +27,10 @@ Khi gắn toàn bộ `60–80` thực thể `NrUeNetDevice` full-stack vào mộ
 ### Thiết kế Split-UE (`--fg-users=8 --max-users=80`)
 Thay vì đưa cả `80` UE vào ngăn xếp MAC/PHY của 5G-LENA, hệ thống tách làm **2 tầng trung thực (Multi-Fidelity)**:
 
-1. **Tầng Trọng tâm Full-Stack 3GPP (`K = fg_users = 8` UE mặc định):**
-   - Duy trì đúng `K` thực thể `NrUeNetDevice` pre-attached qua **5G-LENA v5.3** đầy đủ (`NrGnbPhy`/`NrUePhy`, `NrChannelHelper` UMa ThreeGpp, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, `NrPointToPointEpcHelper`, UDP `SeqTsHeader`).
-   - Ở mỗi bước UDP từ ROS 2, chọn động `K` user trọng tâm đang có nhu cầu (`demand == 1`), ưu tiên **URLLC cứu hộ** trước rồi đến **eMBB** theo khoảng cách tới trạm phục vụ (`UAV-gNB` hoặc `Xe quân sự`), cập nhật tọa độ 3D và bật/tắt luồng dữ liệu tức thời (`OnDemandUdpSender::SetDemand`).
+1. **Tầng Trọng tâm Full-Stack 3GPP (`K = fg_users = 8` UE mặc định, Massive MIMO `2×4×2` 16e/4p):**
+   - Duy trì đúng `K` thực thể `NrUeNetDevice` pre-attached qua **5G-LENA v5.3** đầy đủ (`NrGnbPhy`/`NrUePhy`, `DirectPathBeamforming`, `NrCbTypeOneSp`, `NrPmSearchFast`, `Rank ≤ 2`, `ThreeGppUmaAvChannelConditionModel`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, `NrPointToPointEpcHelper`, UDP `SeqTsHeader`).
+   - Áp dụng **Sticky FG với ngưỡng bàn giao theo khoảng cách (`kFgStickyMaxDistM = 650 m`, `kFgHysteresisM = 150 m`)**: giữ nguyên slot FG của user đang hoạt động để không gây churn `RLC/CQI/RI`, tự động bàn giao khi UAV bay xa; khi đổi slot luôn cập nhật `g_slotResetSimTime[k]` để lọc bỏ gói UDP cũ còn kẹt trong hàng đợi RLC/HARQ và reset cache `SINR/CQI/RI`.
+   - Xuất kèm `fg_slot`, `metric_source` (`5G_LENA_MEASURED` / `5G_LENA_WARMUP` / `BG_ANALYTICAL`), `req_step_id`, `fg_sticky_count`, `fg_reassign_count`, `fg_avg_snr_db`, `bg_avg_snr_db`, `coverage_radius_m`, `high_rate_radius_m`.
    - Tắt `EnableRlfDetection` (`false`) để tránh ngắt kết nối RRC vĩnh viễn khi chuyển pha tức thời từ `Xe trực tiếp` sang `UAV`.
 
 2. **Tầng Nền Tổng hợp (`N_bg = J - K` UE nền, độ phức tạp $O(N_{\mathrm{bg}}) \approx 39\text{–}74\;\mu\text{s}$):**
@@ -60,10 +61,14 @@ Chạy trên `uav_iot_5glena_server` (`20 MHz`, `3.5 GHz`, `UMa`, $\mu=0$, `106 
 
 - Độ phức tạp mô phỏng đạt **$O(1)$ (~40 ms/bước, >24 Hz)** bất kể tăng lên 60 hay 80 user, dư sức chạy **real-time** cùng Gazebo + ROS 2 (`6.7 Hz`) mà không cần bỏ nhịp.
 - Khởi động giảm từ `2.27 s` xuống **`0.06 s`** (**nhanh hơn 36.63×**).
-- Dữ liệu thô được lưu tại [split_ue_benchmark.json](file:///home/doantuyen/WIC-2026/comparison_results/split_ue_benchmark.json).
+- Dữ liệu thô được lưu tại [split_ue_benchmark.json](comparison_results/split_ue_benchmark.json) và biểu đồ trực quan tại [split_ue_benchmark_chart.png](comparison_results/split_ue_benchmark_chart.png).
 
 ---
 
-## 4. Tùy chỉnh tham số
-- Mặc định qua launch/worker: `LENA_FG_USERS=8` (cờ `--fg-users=8 --max-users=80`).
-- Nếu muốn đối chứng ngược lại bản Monolithic trên máy trạm mạnh hoặc khi benchmark offline: truyền `--fg-users=80 --max-users=80` (hoặc đặt biến môi trường `LENA_FG_USERS=80`).
+## 4. Vì sao dùng 2 Parallel Shadow Workers thay vì chia 1 cell 20 MHz thành 4 tiến trình?
+- **1 UAV-gNB `20 MHz` (`2×4×2` = 16 anten, 4 ports)** vẫn chỉ là **1 cell duy nhất** (chung dải tần, chung tổng công suất `4 W`, chung MAC scheduler và phối hợp pha tạo chùm sóng chung) — chia 4 tiến trình NS-3 độc lập cho 1 cell sẽ biến thành 4 trạm phát sai vật lý.
+- Cách dùng đa tiến trình đúng vật lý (đã triển khai): **2 Parallel Shadow NS-3 Workers** (`:9998` cho `UAV SPOR` và `:9999` cho `Xe trực tiếp`, đồng bộ theo `req_step_id`) để đánh giá đối chứng tức thời trong **`~131 ms`** (`verify_system.py`) và rút ngắn thời gian chạy `compare_vehicle_vs_uav.py` (`5 episodes × 3 mật độ = 68.7 s`).
+
+## 5. Tùy chỉnh tham số
+- Mặc định qua launch/worker: `LENA_FG_USERS=8`, `LENA_MIMO=1`, `LENA_GNB_ROWS=2`, `LENA_GNB_COLS=4` (16 anten), `LENA_SHADOW_ENABLED=1`, `LENA_SHADOW_PORT=9999`.
+- Nếu muốn đối chứng ngược lại bản Monolithic hoặc SISO: truyền `--fg-users=80 --max-users=80` hoặc `--mimo=0` (hay đặt biến môi trường tương ứng).

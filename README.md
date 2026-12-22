@@ -1,6 +1,6 @@
-# WIC-2026: UAV-gNB 5G NR Emergency Communication Network (Gazebo + ROS 2 + NS-3 + SPOR)
+# WIC-2026: UAV-gNB 5G NR Emergency Communication Network (Gazebo + ROS 2 + 5G-LENA + SPOR)
 
-Hệ thống tối ưu hóa quỹ đạo bay 3D và phân bổ tài nguyên vô tuyến **5G NR** cho trạm phát sóng bay không người lái (**UAV-gNB**) phối hợp cùng **Xe thông tin quân sự cơ động 6×6 (5G IAB Backhaul)** phục vụ mạng truyền thông khẩn cấp sau thiên tai. Hệ thống tích hợp nền tảng đồng mô phỏng vòng kín thời gian thực **Gazebo Sim 8 + ROS 2 Humble + C++ NS-3 + Stable-Baselines3 (`SPOR`) + Web Live Dashboard**.
+Hệ thống tối ưu hóa quỹ đạo bay 3D và phân bổ tài nguyên vô tuyến **5G NR** cho trạm phát sóng bay không người lái (**UAV-gNB**) phối hợp cùng **Xe thông tin quân sự cơ động 6×6 (5G IAB Backhaul)** phục vụ mạng truyền thông khẩn cấp sau thiên tai. Hệ thống tích hợp nền tảng đồng mô phỏng vòng kín thời gian thực **Gazebo Sim 8 + ROS 2 Humble + 5G-LENA v5.3 (`Split-UE`, C++ `ns-3-dev`) + Stable-Baselines3 (`SPOR`) + Web Live Dashboard**.
 
 ---
 
@@ -10,19 +10,21 @@ Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, **Xe t
 
 Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 1. **Mô phỏng vật lý 3D (Gazebo Sim 8 + `worlds/` + `models/`)**:
-   - Bản đồ đô thị thảm họa tỷ lệ `1:10` (`[-100, 100]² m`) với các tòa nhà cao tầng (`25–34 m`) và `96` cây xanh tạo hiệu ứng che khuất **Dense Urban NLoS**.
-   - Mô hình UAV quadrotor 3D (`x500_base`) và **Xe thông tin quân sự 6×6** (`ground_base_station`) trang bị cột ăng-ten rút (`telescopic mast`) và chảo vệ tinh 5G NTN.
+   - Bản đồ **khu dân cư thấp tầng ngập lụt miền Trung / ngoại ô** tỷ lệ `1:10` (`[-100, 100]² m`) gồm nhà `1–3 tầng` (`2.8–8.4 m`, mái tôn xanh & mái ngói), trạm y tế, vùng ngập nước xanh bùn và `96` cây xanh.
+   - Mô hình UAV quadrotor 3D (`x500_base`) gắn **mảng phẳng 16 anten `2×4×2` (~`9×17 cm` PCB)** + radome **5G IAB Backhaul**, phối hợp **Xe thông tin quân sự 6×6** (`ground_base_station`) trang bị cột ăng-ten rút `25 m` và chảo vệ tinh **5G NTN**.
 2. **Điều phối phân tán (ROS 2 Humble — `ros2_ws/`)**:
    - `uav_fleet_controller`: Bộ điều khiển bám quỹ đạo `20 Hz` với bộ lọc làm mượt mục tiêu.
    - `ppo_policy_node`: Node suy luận chính sách **`SPOR`** (`2 Hz`) với kiểm tra toàn vẹn `SHA-256` (`PPOFleetBridge`).
-   - `ns3_co_sim_bridge`: Cầu nối UDP giao tiếp thời gian thực với máy chủ vô tuyến C++ NS-3.
+   - `ns3_co_sim_bridge`: Cầu nối UDP song song (`:9998` UAV chính + `:9999` **Shadow NS-3 Worker** đối chứng Xe trực tiếp, chu kỳ `150 ms`) với kiểm tra `req_step_id` (hỗ trợ đổi IP worker qua LAN).
    - `live_dashboard_node`: Máy chủ Web Dashboard tại cổng `8080`.
-3. **Mô phỏng kênh truyền 5G NR (C++ NS-3 — `ns3_sim/`)**:
-   - Kênh Access **5G NR n78** (`3.5 GHz`, `20 MHz`, `Pt = 4.0 W`) với mô hình che khuất **Dense Urban NLoS** (`η = 12.08, ς = 0.11, σ_sh = 2.0 dB`).
-   - Ánh xạ **CQI (`1–15`) / MCS (`0–27`) / Modulation (`QPSK`–`256QAM`)** chuẩn 3GPP TS 38.214.
-   - **5G Network Slicing**: Slice **`URLLC`** (ưu tiên đội cứu hộ/y tế với trọng số lập lịch `×1.35` và độ trễ xử lý `0.5 ms`) và Slice **`eMBB`**.
-   - **5G IAB Backhaul**: Tính toán trực tiếp liên kết truyền dẫn ngược giữa **UAV-gNB $\leftrightarrow$ Xe Quân Sự** (`40 MHz`, MIMO beamforming `12 dBi`).
-   - **Kịch bản đối chứng `vehicle_direct`**: Cho phép **Xe Quân Sự phát 5G trực tiếp** từ cột ăng-ten `25 m` tới các user (không dùng UAV) để so sánh trực tiếp hiệu quả khi có UAV bay hỗ trợ.
+3. **Mô phỏng 5G NR Full-Stack (C++ `ns-3-dev` + `5G-LENA nr` v5.3 Split-UE — `ns3_sim/uav_iot_5glena_server.cc`)**:
+   - **Massive MIMO `16×4` & 3D Beamforming**: gNB `2×4×2` (**16 phần tử phân cực chéo, 4 cổng CSI-RS, ~`9×17 cm`**) × UE `1×2×2` (4 phần tử, 2 cổng), `DirectPathBeamforming`, `NrCbTypeOneSp` + `NrPmSearchFast`, `Rank ≤ 2`, `TxPower = 36.02 dBm (4.0 W)`, băng thông `20 MHz`, `3.5 GHz n78` ($\mu = 0$, `106 RBG`).
+   - **Kênh 3D theo độ cao (`ThreeGppUmaAvChannelConditionModel`)**: gắn trực tiếp vào `SpectrumChannel` của `5G-LENA` và tầng `BG` — dùng **3GPP TR 36.777 Table B-1 (`UMa-AV`)** cho **UAV (`h = 50–100 m`, `LoS ~85–93%`, `R_5dB ≈ 1.8–2.2 km`)** và **3GPP TR 38.901 Table 7.4.2-1 (`UMa-Terrestrial`)** cho **Xe mặt đất (`25 m`, `LoS ~2%`, `R_5dB ≈ 487 m`)**, kèm đồng bộ vòng phủ thật (`5 dB` & `15 dB`) lên Web Dashboard.
+   - **Kiến trúc Multi-Fidelity / Split-UE ổn định**: chạy full-stack 3GPP (`NrGnbPhy`, `NrUePhy`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, EPC) cho `FG = 8` UE trọng tâm theo cơ chế **Sticky FG + bàn giao có ngưỡng trễ khoảng cách** (`650 m / +150 m`), lọc gói cũ (`g_slotResetSimTime`), minh bạch nguồn `5G_LENA_MEASURED` vs `BG_ANALYTICAL`, và tiêm tải nền `BG = N - 8` UE qua `SetDlNotchedRbgMask()` + `SetNoiseFigure()`.
+   - Ánh xạ **CQI (`1–15`) / MCS (`0–27`) / Modulation (`QPSK`–`256QAM`) / RI (`1–2`)** chuẩn 3GPP TS 38.214 từ trace `DlDataSinr` / `CqiFeedbackTrace`.
+   - **5G Network Slicing**: Slice **`URLLC`** (`NGBR_LOW_LAT_EMBB`, ưu tiên `×1.35`, gói `256 B / 2 ms`, ưu tiên vào tầng `FG`) và Slice **`eMBB`** (`GBR_CONV_VOICE`, trọng số `×1.0`, gói `768 B / 2 ms`).
+   - **5G IAB Backhaul**: Liên kết truyền dẫn ngược **UAV-gNB $\leftrightarrow$ Xe Quân Sự** theo **3GPP TR 36.777 (`UMa-AV`)** (`40 MHz`, MIMO beamforming `12 dBi`).
+   - **Kịch bản đối chứng `vehicle_direct` & 2 Parallel Shadow NS-3 Workers**: chạy đồng thời `UAV SPOR` (`:9998`) và `Xe trực tiếp` (`:9999`) để so sánh công bằng theo thời gian thực ngay trên Dashboard và trong `scripts/compare_vehicle_vs_uav.py`.
 4. **Tác tử AI điều phối (`ppo/`)**:
    - Sử dụng duy nhất thuật toán **`SPOR`** (*Shared Feature Extraction PPO + SGDR*), hỗ trợ tối đa **`80` user** (`MODEL_USER_SLOTS = 80`).
 
@@ -36,10 +38,12 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 | Vận tốc tối đa & bước thời gian | $v_{\max}, \Delta t$ | `15 m/s`, `2.0 s` |
 | Số người dùng & di động | $J, v_{\mathrm{rms}}$ | `20–80` (mặc định `30`), `2.2 m/s` (Maxwell–Boltzmann) |
 | Nhu cầu dịch vụ Poisson | $P_i, [T_{\min}, T_{\max}]$ | `0.2–0.8` (mặc định `0.5`), $\mathcal{U}\{2, 6\}$ slots |
-| Băng tần & Băng thông Access | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` |
-| Công suất phát & anten UAV-gNB | $P_t, G_{\mathrm{ant}}, \sigma^2$ | `4.0 W` + `5 dBi` (`41.02 dBm EIRP`), nhiễu `-101 dBm`, ngưỡng $\delta = 5\text{ dB}$ |
-| Kênh Đô thị 3GPP TR 38.901 UMa | $\beta_{\mathrm{LoS}}, \beta_{\mathrm{NLoS}}, L_{\mathrm{clutter}}, \sigma_{\mathrm{sh}}$ | `22.0 / 39.08`, `+4.0 dB` tán cây, `4.0 / 6.0 dB` shadowing ($\eta=12.08, \varsigma=0.11$) |
+| Băng tần & Băng thông Access | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` ($\mu = 0$, `106 RBG`) |
+| Massive MIMO & Beamforming | gNB × UE | **`2×4×2` (16e/4p, ~`9×17 cm`) × `1×2×2` (4e/2p)**, `DirectPathBeamforming`, `NrCbTypeOneSp`, `Rank ≤ 2` |
+| Công suất phát & Ngưỡng | $P_t, \delta$ | `4.0 W` (`36.02 dBm` MIMO / `41.02 dBm` EIRP SISO), `NF = 5 dB` (+IoT), ngưỡng $\delta = 5\text{ dB}$ |
+| Kênh 3D theo độ cao | TR 36.777 / 38.901 | **UAV (`50–100 m`):** `UMa-AV` (`R_5dB ≈ 1.8–2.2 km`) · **Xe (`25 m`):** `UMa-Terrestrial` (`R_5dB ≈ 487 m`) |
 | Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe (3GPP TR 36.777) | Kênh `40 MHz`, gain `12 dBi`, cột xe `25 m` tại `(240, 240 m)` |
+| Shadow Workers song song | UDP Ports | `:9998` (UAV chính) + `:9999` (đối chứng Xe trực tiếp) |
 
 > Chi tiết công thức suy hao đô thị 3GPP TR 38.901 UMa, tổn hao tán cây và bảng Link Budget kiểm chứng xem tại [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md).
 
@@ -49,17 +53,25 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 
 ```text
 WIC-2026/
-├── Dockerfile              # Đóng gói môi trường ROS 2 Humble + Gazebo Harmonic + NS-3 + SB3
-├── docker-compose.yml      # Khởi chạy nhanh container headless (cổng 8080, đa nền tảng)
-├── docker-compose.gui.yml  # Override mở cửa sổ Gazebo 3D X11 trên máy Linux
-├── requirements.txt        # Thư viện Python (PyTorch, Stable-Baselines3, Gymnasium...)
-├── ns3_sim/                # Mã nguồn C++ máy chủ kênh truyền 5G NR NS-3
-├── ppo/                    # Môi trường Gymnasium, mô hình SPOR (80-user) & bridge suy luận
-├── ros2_ws/                # Workspace ROS 2 (uav_iot_relay)
-├── scripts/                # Script build NS-3, kiểm thử hệ thống, huấn luyện & khởi chạy live
-├── web_dashboard/          # Giao diện Web Live Dashboard (:8080)
-├── worlds/                 # Bản đồ 3D Gazebo Sim 8
-└── models/                 # Mô hình 3D UAV, xe thông tin quân sự 6x6, khu đô thị
+├── Dockerfile                        # Đóng gói ROS 2 Humble + Gazebo Harmonic + 5G-LENA v5.3 + SB3
+├── docker-compose.yml                # Khởi chạy nhanh container headless (cổng 8080, đa nền tảng)
+├── docker-compose.gui.yml            # Override mở cửa sổ Gazebo 3D X11 trên máy Linux
+├── requirements.txt                  # Thư viện Python (PyTorch, Stable-Baselines3, Gymnasium...)
+├── ns3_sim/                          # Mã nguồn C++ máy chủ 5G-LENA v5.3 Split-UE (uav_iot_5glena_server.cc)
+├── ppo/                              # Môi trường Gymnasium, mô hình SPOR (80-user) & bridge suy luận
+├── ros2_ws/                          # Workspace ROS 2 (uav_iot_relay)
+├── scripts/                          # Script build 5G-LENA, verify, benchmark, train & sinh slide
+├── web_dashboard/                    # Giao diện Web Live Dashboard (:8080)
+├── comparison_results/               # Kết quả benchmark CSV/JSON/PNG (Split-UE & Xe vs UAV)
+├── worlds/                           # Bản đồ 3D Gazebo Sim 8
+├── models/                           # Mô hình 3D UAV, xe thông tin quân sự 6x6, khu đô thị
+├── WIC_2026_HO_SO_DU_THI.md          # Hồ sơ dự thi theo 8 tiêu chí chấm điểm (100 điểm)
+├── WIC_2026_Slide_Ky_Thuat.pdf       # Slide thuyết trình kỹ thuật tối giản 15 trang (PDF)
+├── WIC_2026_Slide_Ky_Thuat.html      # Slide thuyết trình kỹ thuật tương tác 15 trang (HTML5)
+├── MO_HINH_KENH_TRUYEN_5G_DO_THI.md  # Chi tiết công thức suy hao 3GPP TR 38.901 UMa & Link Budget
+├── MULTI_FIDELITY_5GLENA_SPLIT_UE.md # Thiết kế & benchmark kiến trúc Split-UE trên 5G-LENA v5.3
+├── readme_5Gwic.md                   # Tổng hợp thực tiễn, tác động & bằng chứng công nghệ 5G
+└── plan.md                           # Trạng thái triển khai & lộ trình mở rộng (GĐ 4–6)
 ```
 
 ---
@@ -278,8 +290,8 @@ Giúp giảm tải CPU cho máy trình diễn chính (máy chạy Gazebo 3D + RO
    - Thanh KPI trên cùng: Tốc độ tổng (`Mbps`), `CQI` trung bình, số user `URLLC`/`eMBB`, tỷ lệ phục vụ $R_s$, và trạng thái **5G IAB Backhaul (UAV ↔ Xe)**.
    - Bảng chi tiết từng user: Hiển thị **Slice (`URLLC` / `eMBB`)**, **SNR**, **CQI & Điều chế (`QPSK`–`256QAM`)**, **Băng thông (`MHz`)** và **Tốc độ (`Mbps`)**.
 5. **Chạy so sánh ngay trên Web (`⚖️ So Sánh Thực Tế Trên Mô Phỏng (Xe Trực Tiếp vs. UAV-gNB SPOR)`):**
-   - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + NS-3):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực, cập nhật bảng chênh lệch và cho phép **`⬇ Tải CSV Live`**.
-   - **Benchmark đa tập nhanh (5G-LENA Split-UE tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (5G-LENA)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và nút **`⬇ Tải CSV`**.
+   - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + 5G-LENA Split-UE):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực và cập nhật bảng chênh lệch. Hai nút **`⬇ Tải CSV Chi Tiết (N mẫu)`** và **`⬇ Tải CSV Tóm Tắt`** luôn hiển thị trên thanh công cụ và tự bật sáng ngay khi có mẫu dữ liệu (tải được ngay cả trong lúc đang chạy).
+   - **Benchmark đa tập nhanh (5G-LENA Split-UE tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (5G-LENA)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và tải kết quả qua nút **`⬇ Tải CSV Đa Tập`**.
 6. **Giám sát Động Cơ 5G-LENA Full-Stack (`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)`):**
    - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~40 ms/bước (~24 Hz)`** ở cả `J = 80` UE (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
    - Hiển thị trực tiếp tốc độ UDP thực của tầng `FG`, độ trễ RLC/HARQ, tỷ lệ nhận gói PDR, số RBG nền chiếm / IoT nền, thời gian `compute_ms` và hỗ trợ trỏ `Host:Port` sang laptop thứ 2 qua mạng LAN.

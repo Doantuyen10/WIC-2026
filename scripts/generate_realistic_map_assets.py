@@ -31,82 +31,81 @@ os.makedirs(WEB_DIR, exist_ok=True)
 WORLD_SPAN_GZ = 280.0
 
 # (name, bx, by, sx, sy, sz_height, kind)
-# Kinds: "skyscraper", "highrise_damaged", "office", "residential", "lowrise", "hospital", "damaged", "ruined", "collapsed"
-# Placed cleanly inside the 16 city blocks away from all roads (x=0,+-48,+-94; y=0,+-48,+-94; y=x)
-# and keeping central UAV cruise/takeoff airspace clear!
+# Suburban / Central Vietnam Low-Rise Flood-Disaster Residential Area (1-3 stories: 2.8m - 8.4m Gazebo)
+# All rooftops stay strictly below UAV cruise altitude (10m - 20m Gazebo <-> 50m - 100m wireless),
+# visually matching 3GPP TR 36.777 Table B-1 UMa-AV LoS physics.
 URBAN_BUILDINGS = [
-    # --- NW Quadrant (Tall 28-31m Skyscrapers, 20-23m Ruins, 12-16m Mid-rise & 5-7m Low-rise for NLoS) ---
-    ("bldg_nw_1", -63.0, 63.0, 11.0, 9.5, 22.0, "ruined"),
-    ("bldg_nw_5", -80.0, 80.0, 8.5, 7.0, 6.2, "collapsed"),
-    ("bldg_nw_7", -80.0, 61.0, 7.5, 6.8, 5.4, "lowrise"),
-    ("bldg_nw_2", -19.0, 65.0, 11.5, 10.0, 30.0, "skyscraper"),
-    ("bldg_nw_6", -35.0, 80.0, 9.0, 7.0, 7.8, "residential"),
-    ("bldg_nw_8", -35.0, 61.0, 8.0, 6.8, 13.5, "damaged"),
-    ("bldg_nw_3", -74.0, 28.0, 11.0, 10.0, 9.2, "collapsed"),
-    ("bldg_nw_9", -60.0, 14.0, 8.8, 7.5, 19.0, "damaged"),
-    ("bldg_nw_4", -28.0, 28.0, 9.8, 9.0, 15.5, "ruined"),
-    ("bldg_nw_10", -14.0, 15.0, 7.6, 6.8, 5.8, "lowrise"),
+    # --- NW Quadrant (Low-rise flooded neighborhood, corrugated tin roofs & landslide ruins) ---
+    ("bldg_nw_1", -63.0, 63.0, 10.5, 9.0, 6.2, "ruined"),
+    ("bldg_nw_5", -80.0, 80.0, 8.5, 7.0, 4.2, "collapsed"),
+    ("bldg_nw_7", -80.0, 61.0, 7.5, 6.8, 4.4, "tin_roof"),
+    ("bldg_nw_2", -19.0, 65.0, 10.8, 9.2, 7.8, "office"),
+    ("bldg_nw_6", -35.0, 80.0, 9.0, 7.0, 6.2, "residential"),
+    ("bldg_nw_8", -35.0, 61.0, 8.0, 6.8, 5.4, "damaged"),
+    ("bldg_nw_3", -74.0, 28.0, 10.5, 9.2, 4.8, "collapsed"),
+    ("bldg_nw_9", -60.0, 14.0, 8.5, 7.2, 5.8, "damaged"),
+    ("bldg_nw_4", -28.0, 28.0, 9.5, 8.6, 5.5, "ruined"),
+    ("bldg_nw_10", -14.0, 15.0, 7.6, 6.8, 4.2, "tin_roof"),
 
-    # --- NE Quadrant (34m Landmark Skyscraper, 26m Damaged High-Rise & Dense Mid-rise) ---
-    ("bldg_ne_1", 20.0, 73.0, 12.0, 10.0, 34.0, "skyscraper"),
-    ("bldg_ne_7", 36.0, 81.0, 8.2, 6.8, 6.5, "lowrise"),
-    ("bldg_ne_8", 16.0, 58.0, 8.0, 6.5, 12.0, "residential"),
-    ("bldg_ne_6", 60.0, 81.0, 9.2, 7.6, 8.2, "collapsed"),
-    ("bldg_ne_2", 79.0, 60.0, 10.5, 8.8, 21.5, "ruined"),
-    ("bldg_ne_3", 75.0, 28.0, 11.5, 9.5, 26.5, "highrise_damaged"),
-    ("bldg_ne_9", 60.0, 15.0, 8.5, 7.2, 5.6, "lowrise"),
-    ("bldg_ne_4", 34.0, 15.0, 8.5, 7.2, 8.0, "collapsed"),
-    ("bldg_ne_5", 15.0, 34.0, 8.4, 7.4, 15.0, "office"),
+    # --- NE Quadrant (Commune center, low-rise residential & flooded houses) ---
+    ("bldg_ne_1", 20.0, 73.0, 11.2, 9.2, 8.0, "office"),
+    ("bldg_ne_7", 36.0, 81.0, 8.2, 6.8, 4.6, "tin_roof"),
+    ("bldg_ne_8", 16.0, 58.0, 8.0, 6.5, 6.4, "residential"),
+    ("bldg_ne_6", 60.0, 81.0, 9.2, 7.6, 4.5, "collapsed"),
+    ("bldg_ne_2", 79.0, 60.0, 10.0, 8.5, 6.4, "ruined"),
+    ("bldg_ne_3", 75.0, 28.0, 10.2, 8.8, 6.8, "damaged"),
+    ("bldg_ne_9", 60.0, 15.0, 8.5, 7.2, 4.3, "lowrise"),
+    ("bldg_ne_4", 34.0, 15.0, 8.5, 7.2, 4.4, "collapsed"),
+    ("bldg_ne_5", 15.0, 34.0, 8.4, 7.4, 6.8, "residential"),
 
-    # --- SW Quadrant (25m West Tower, 19.5m Apt & Open Helipad Takeoff Corridor) ---
-    ("bldg_sw_1", -74.0, -20.0, 11.2, 9.2, 25.0, "skyscraper"),
-    ("bldg_sw_5", -60.0, -35.0, 8.2, 7.0, 5.5, "lowrise"),
-    ("bldg_sw_2", -20.0, -74.0, 11.0, 9.2, 9.5, "collapsed"),
-    ("bldg_sw_6", -36.0, -60.0, 8.8, 7.5, 19.5, "damaged"),
-    ("bldg_sw_3", -34.0, -15.0, 8.6, 7.4, 12.2, "ruined"),
-    ("bldg_sw_4", -15.0, -34.0, 8.4, 7.4, 6.8, "collapsed"),
+    # --- SW Quadrant (Low-rise neighborhood near command post, open helipad takeoff corridor) ---
+    ("bldg_sw_1", -74.0, -20.0, 10.2, 8.6, 7.2, "residential"),
+    ("bldg_sw_5", -60.0, -35.0, 8.2, 7.0, 4.3, "tin_roof"),
+    ("bldg_sw_2", -20.0, -74.0, 10.5, 8.8, 4.8, "collapsed"),
+    ("bldg_sw_6", -36.0, -60.0, 8.6, 7.4, 6.0, "damaged"),
+    ("bldg_sw_3", -34.0, -15.0, 8.6, 7.4, 5.2, "ruined"),
+    ("bldg_sw_4", -15.0, -34.0, 8.4, 7.4, 4.2, "collapsed"),
 
-    # --- SE Quadrant (16m Hospital, 29m South Tower, 24m High-rise) ---
-    ("bldg_se_1", 22.0, -18.0, 11.0, 9.0, 16.0, "hospital"),
-    ("bldg_se_2", 35.0, -34.0, 8.5, 7.2, 5.8, "lowrise"),
-    ("bldg_se_3", 20.0, -73.0, 11.5, 9.5, 29.0, "skyscraper"),
-    ("bldg_se_7", 36.0, -61.0, 8.4, 7.0, 7.2, "residential"),
-    ("bldg_se_4", 73.0, -26.0, 11.2, 9.5, 24.0, "highrise_damaged"),
-    ("bldg_se_8", 59.0, -14.0, 8.0, 6.8, 5.2, "lowrise"),
-    ("bldg_se_5", 63.0, -64.0, 11.5, 9.0, 9.2, "collapsed"),
-    ("bldg_se_6", 80.0, -80.0, 9.2, 7.5, 15.8, "damaged"),
+    # --- SE Quadrant (2-3 story District Clinic/Hospital, low-rise residential & tin-roof houses) ---
+    ("bldg_se_1", 22.0, -18.0, 11.0, 9.0, 8.2, "hospital"),
+    ("bldg_se_2", 35.0, -34.0, 8.5, 7.2, 4.5, "tin_roof"),
+    ("bldg_se_3", 20.0, -73.0, 10.5, 8.8, 7.2, "residential"),
+    ("bldg_se_7", 36.0, -61.0, 8.4, 7.0, 5.6, "residential"),
+    ("bldg_se_4", 73.0, -26.0, 10.2, 8.6, 6.5, "damaged"),
+    ("bldg_se_8", 59.0, -14.0, 8.0, 6.8, 4.2, "lowrise"),
+    ("bldg_se_5", 63.0, -64.0, 10.8, 8.8, 4.6, "collapsed"),
+    ("bldg_se_6", 80.0, -80.0, 9.0, 7.4, 5.8, "ruined"),
 
-    # --- Outer Suburban Ring (Dense mid-rise & suburban structures outside +-94m Ring) ---
-    ("bldg_out_n1", -56.0, 108.0, 10.5, 8.2, 8.5, "collapsed"),
-    ("bldg_out_n2", 26.0, 108.0, 9.5, 7.8, 12.5, "ruined"),
-    ("bldg_out_n3", 52.0, 106.0, 7.5, 6.5, 5.4, "lowrise"),
-    ("bldg_out_e1", 108.0, 58.0, 10.2, 8.8, 9.2, "collapsed"),
-    ("bldg_out_e2", 108.0, -26.0, 9.8, 8.0, 13.5, "damaged"),
-    ("bldg_out_e3", 106.0, -52.0, 7.6, 6.4, 5.6, "lowrise"),
-    ("bldg_out_s1", -24.0, -108.0, 10.2, 8.2, 10.8, "ruined"),
-    ("bldg_out_s2", 56.0, -108.0, 9.5, 8.0, 6.6, "collapsed"),
-    ("bldg_out_w1", -108.0, 56.0, 10.0, 8.5, 12.0, "ruined"),
-    ("bldg_out_w2", -108.0, -24.0, 9.8, 8.0, 7.0, "collapsed"),
+    # --- Outer Suburban Village Ring (1-2 story houses & flood-damaged shelters outside +-94m Ring) ---
+    ("bldg_out_n1", -56.0, 108.0, 9.8, 7.8, 4.2, "collapsed"),
+    ("bldg_out_n2", 26.0, 108.0, 9.2, 7.5, 5.6, "ruined"),
+    ("bldg_out_n3", 52.0, 106.0, 7.5, 6.5, 4.1, "tin_roof"),
+    ("bldg_out_e1", 108.0, 58.0, 9.6, 8.2, 4.4, "collapsed"),
+    ("bldg_out_e2", 108.0, -26.0, 9.4, 7.8, 5.8, "damaged"),
+    ("bldg_out_e3", 106.0, -52.0, 7.6, 6.4, 4.2, "lowrise"),
+    ("bldg_out_s1", -24.0, -108.0, 9.8, 7.8, 4.8, "ruined"),
+    ("bldg_out_s2", 56.0, -108.0, 9.2, 7.6, 3.8, "collapsed"),
+    ("bldg_out_w1", -108.0, 56.0, 9.6, 8.2, 5.0, "ruined"),
+    ("bldg_out_w2", -108.0, -24.0, 9.4, 7.8, 4.0, "collapsed"),
 ]
 
 FIRE_HOTSPOTS = [
-    (-63.0, 63.0, 13.5),
-    (34.0, 15.0, 8.2),
-    (-20.0, -74.0, 9.6),
-    (73.0, -26.0, 16.5),
-    (79.0, 60.0, 13.5),
-    (-34.0, -15.0, 8.8),
-    (108.0, 58.0, 9.2),
-    (-108.0, -24.0, 7.2),
+    (-63.0, 63.0, 5.2),
+    (73.0, -26.0, 5.5),
+    (34.0, 15.0, 3.8),
 ]
 
 MUD_FLOOD_ZONES = [
-    (-108.0, 14.0, 14.0, 9.5),
-    (108.0, -78.0, 14.5, 9.5),
-    (18.0, -110.0, 16.0, 8.5),
-    (-18.0, 110.0, 15.0, 8.5),
-    (-68.0, -4.0, 9.0, 5.5),
-    (68.0, 4.0, 9.0, 5.5),
+    (-108.0, 14.0, 16.5, 11.5),
+    (108.0, -78.0, 17.0, 11.5),
+    (18.0, -110.0, 19.0, 10.5),
+    (-18.0, 110.0, 18.0, 10.5),
+    (-68.0, -4.0, 11.5, 7.5),
+    (68.0, 4.0, 12.0, 8.0),
+    (44.0, 48.0, 14.5, 9.5),
+    (-42.0, 46.0, 13.0, 8.5),
+    (48.0, -48.0, 14.0, 9.0),
+    (0.0, -96.0, 15.5, 8.5),
 ]
 
 OUTER_HILLS = [
@@ -226,11 +225,11 @@ def generate_disaster_aerial_texture(size: int = 2048):
 
     for mx_c, my_c, rx, ry in MUD_FLOOD_ZONES:
         d_mud = np.hypot((X - mx_c) / rx, (Y - my_c) / ry)
-        m_mud = d_mud < 1.05
-        w_m = np.clip(1.05 - d_mud, 0.0, 1.0) * 0.82
-        R = np.where(m_mud, R * (1 - w_m) + (96.0 + 12.0 * n3) * w_m, R)
-        G = np.where(m_mud, G * (1 - w_m) + (78.0 + 10.0 * n3) * w_m, G)
-        B = np.where(m_mud, B * (1 - w_m) + (54.0 + 8.0 * n3) * w_m, B)
+        m_mud = d_mud < 1.08
+        w_m = np.clip(1.08 - d_mud, 0.0, 1.0) * 0.86
+        R = np.where(m_mud, R * (1 - w_m) + (58.0 + 10.0 * n3) * w_m, R)
+        G = np.where(m_mud, G * (1 - w_m) + (92.0 + 12.0 * n3) * w_m, G)
+        B = np.where(m_mud, B * (1 - w_m) + (114.0 + 14.0 * n3) * w_m, B)
 
     for fx, fy, _ in FIRE_HOTSPOTS:
         d_f = np.hypot(X - fx, Y - fy)
@@ -382,6 +381,13 @@ def generate_disaster_aerial_texture(size: int = 2048):
             draw.rectangle([c1_tl, c1_br], fill=(220, 38, 38, 255))
             draw.rectangle([c2_tl, c2_br], fill=(220, 38, 38, 255))
 
+        elif kind == "tin_roof":
+            # Central Vietnam corrugated blue-steel low-rise house roof
+            draw.rectangle([tl, br], fill=(64, 108, 152, 255), outline=(212, 228, 244, 255), width=2)
+            ridge_l = world_to_px(bx - sx * 0.38, by, size, span)
+            ridge_r = world_to_px(bx + sx * 0.38, by, size, span)
+            draw.line([ridge_l, ridge_r], fill=(168, 204, 232, 255), width=3)
+
         elif kind == "lowrise":
             # Warm terracotta / slate 1-2 story low-rise house roof
             draw.rectangle([tl, br], fill=(166, 118, 94, 255), outline=(228, 196, 176, 255), width=2)
@@ -485,24 +491,25 @@ def generate_disaster_valley_sdf():
         parts.append('        <material><ambient>0.34 0.38 0.30 1</ambient><diffuse>0.44 0.48 0.38 1</diffuse></material>')
         parts.append('      </visual>')
 
-    # Mud / Landslide Flood Pools
+    # Muddy-Blue Floodwater Inundation Pools
     for midx, (mx, my, mrx, _) in enumerate(MUD_FLOOD_ZONES, start=1):
         parts.append(f'      <visual name="mud_pool_{midx}">')
-        parts.append(f'        <pose>{mx} {my} 0.04 0 0 0</pose>')
-        parts.append(f'        <geometry><cylinder><radius>{mrx * 0.72:.2f}</radius><length>0.06</length></cylinder></geometry>')
-        parts.append('        <material><ambient>0.32 0.25 0.16 0.92</ambient><diffuse>0.40 0.31 0.20 0.92</diffuse><specular>0.6 0.6 0.6 1</specular></material>')
+        parts.append(f'        <pose>{mx} {my} 0.05 0 0 0</pose>')
+        parts.append(f'        <geometry><cylinder><radius>{mrx * 0.72:.2f}</radius><length>0.05</length></cylinder></geometry>')
+        parts.append('        <material><ambient>0.18 0.34 0.44 0.86</ambient><diffuse>0.24 0.44 0.56 0.86</diffuse><specular>0.75 0.80 0.85 1</specular></material>')
         parts.append('      </visual>')
 
     palette = {
         "skyscraper": ("0.26 0.38 0.52 1", "0.34 0.50 0.68 1"),
         "highrise_damaged": ("0.44 0.40 0.38 1", "0.56 0.51 0.47 1"),
-        "office": ("0.42 0.50 0.62 1", "0.55 0.65 0.78 1"),
-        "residential": ("0.66 0.62 0.56 1", "0.80 0.75 0.68 1"),
-        "lowrise": ("0.72 0.68 0.62 1", "0.86 0.82 0.75 1"),
-        "hospital": ("0.82 0.88 0.94 1", "0.94 0.97 1.00 1"),
-        "damaged": ("0.48 0.43 0.39 1", "0.60 0.54 0.49 1"),
-        "ruined": ("0.42 0.37 0.34 1", "0.54 0.48 0.44 1"),
-        "collapsed": ("0.36 0.32 0.29 1", "0.46 0.41 0.37 1"),
+        "office": ("0.68 0.72 0.76 1", "0.82 0.85 0.88 1"),
+        "residential": ("0.76 0.72 0.64 1", "0.88 0.84 0.76 1"),
+        "lowrise": ("0.74 0.70 0.64 1", "0.88 0.84 0.77 1"),
+        "tin_roof": ("0.76 0.74 0.70 1", "0.90 0.88 0.84 1"),
+        "hospital": ("0.84 0.90 0.95 1", "0.95 0.98 1.00 1"),
+        "damaged": ("0.50 0.45 0.41 1", "0.62 0.56 0.51 1"),
+        "ruined": ("0.44 0.39 0.36 1", "0.56 0.50 0.46 1"),
+        "collapsed": ("0.38 0.34 0.31 1", "0.48 0.43 0.39 1"),
     }
 
     for name, bx, by, sx, sy, sz, kind in URBAN_BUILDINGS:
@@ -578,6 +585,26 @@ def generate_disaster_valley_sdf():
                 parts.append(f'        <geometry><box><size>{sx*1.02:.2f} {sy*1.02:.2f} 0.16</size></box></geometry>')
                 parts.append('        <material><ambient>0.30 0.28 0.26 1</ambient><diffuse>0.38 0.35 0.33 1</diffuse></material>')
                 parts.append('      </visual>')
+
+        elif kind == "tin_roof":
+            # 1-2 story low-rise house with corrugated blue metal pitched roof
+            wall_h = sz * 0.74
+            roof_h = sz * 0.26
+            parts.append(f'      <visual name="{name}_walls">')
+            parts.append(f'        <pose>{bx} {by} {wall_h/2:.2f} 0 0 0</pose>')
+            parts.append(f'        <geometry><box><size>{sx:.2f} {sy:.2f} {wall_h:.2f}</size></box></geometry>')
+            parts.append(f'        <material><ambient>{amb}</ambient><diffuse>{diff}</diffuse></material>')
+            parts.append('      </visual>')
+            parts.append(f'      <visual name="{name}_roof_l">')
+            parts.append(f'        <pose>{bx} {by + sy*0.24:.2f} {wall_h + roof_h*0.38:.2f} -0.26 0 0</pose>')
+            parts.append(f'        <geometry><box><size>{sx*1.06:.2f} {sy*0.58:.2f} 0.22</size></box></geometry>')
+            parts.append('        <material><ambient>0.18 0.38 0.58 1</ambient><diffuse>0.26 0.50 0.74 1</diffuse><specular>0.45 0.50 0.55 1</specular></material>')
+            parts.append('      </visual>')
+            parts.append(f'      <visual name="{name}_roof_r">')
+            parts.append(f'        <pose>{bx} {by - sy*0.24:.2f} {wall_h + roof_h*0.38:.2f} 0.26 0 0</pose>')
+            parts.append(f'        <geometry><box><size>{sx*1.06:.2f} {sy*0.58:.2f} 0.22</size></box></geometry>')
+            parts.append('        <material><ambient>0.18 0.38 0.58 1</ambient><diffuse>0.26 0.50 0.74 1</diffuse><specular>0.45 0.50 0.55 1</specular></material>')
+            parts.append('      </visual>')
 
         elif kind == "lowrise":
             # Cozy 1-2 story low-rise house/shop with terracotta pitched roof cap

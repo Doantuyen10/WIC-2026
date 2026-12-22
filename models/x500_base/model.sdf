@@ -64,48 +64,85 @@
         </geometry>
       </visual>
 
-      <!-- Dual-Band LoRa + Wi-Fi Relay Transceiver Payload -->
-      <visual name="relay_payload_box">
-        <pose>0 0 -0.035 0 0 0</pose>
+      <!-- 5G NR UAV-gNB SDR Baseband + 16-Element (2x4x2 Dual-Pol) Planar Patch Array (~9x17 cm) -->
+      <visual name="gnb_baseband_unit">
+        <pose>0 0 -0.028 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.14 0.10 0.045</size>
+            <size>0.14 0.10 0.036</size>
           </box>
         </geometry>
         <material>
-          <ambient>0.08 0.35 0.65 1</ambient>
-          <diffuse>0.10 0.48 0.85 1</diffuse>
-          <specular>0.4 0.4 0.4 1</specular>
+          <ambient>0.12 0.18 0.26 1</ambient>
+          <diffuse>0.18 0.28 0.40 1</diffuse>
+          <specular>0.45 0.50 0.55 1</specular>
         </material>
       </visual>
 
-      <!-- Downward IoT Access Antenna -->
-      <visual name="antenna_iot_down">
-        <pose>0.04 0.04 -0.11 0 0 0</pose>
+      <visual name="mimo_array_pcb">
+        <pose>0 0 -0.056 0 0 0</pose>
         <geometry>
-          <cylinder>
-            <radius>0.006</radius>
-            <length>0.14</length>
-          </cylinder>
+          <box>
+            <size>0.17 0.09 0.010</size>
+          </box>
         </geometry>
         <material>
-          <ambient>0.9 0.2 0.1 1</ambient>
-          <diffuse>0.95 0.25 0.1 1</diffuse>
+          <ambient>0.08 0.24 0.14 1</ambient>
+          <diffuse>0.12 0.36 0.20 1</diffuse>
+          <specular>0.35 0.35 0.35 1</specular>
         </material>
       </visual>
 
-      <!-- Upward Backhaul Wi-Fi Antenna -->
-      <visual name="antenna_backhaul_up">
-        <pose>-0.04 0 0.13 0 0 0</pose>
+      <visual name="mimo_radome_rim">
+        <pose>0 0 -0.054 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.176 0.096 0.006</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.82 0.85 0.88 1</ambient>
+          <diffuse>0.92 0.94 0.96 1</diffuse>
+        </material>
+      </visual>
+
+      <!-- 2x4 grid of visible gold copper dual-pol patch radiators (16 cross-pol elements total) -->
+      <visual name="mimo_patch_0"><pose>-0.06 -0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_1"><pose>-0.02 -0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_2"><pose>0.02 -0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_3"><pose>0.06 -0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_4"><pose>-0.06 0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_5"><pose>-0.02 0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_6"><pose>0.02 0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+      <visual name="mimo_patch_7"><pose>0.06 0.02 -0.062 0 0 0</pose><geometry><box><size>0.026 0.026 0.003</size></box></geometry><material><ambient>0.72 0.56 0.16 1</ambient><diffuse>0.88 0.70 0.22 1</diffuse><specular>0.7 0.6 0.3 1</specular></material></visual>
+
+      <!-- Top-Mounted 5G IAB Backhaul Directional Radome -->
+      <visual name="iab_backhaul_dome">
+        <pose>0 0 0.065 0 0 0</pose>
         <geometry>
           <cylinder>
-            <radius>0.006</radius>
-            <length>0.16</length>
+            <radius>0.045</radius>
+            <length>0.028</length>
           </cylinder>
         </geometry>
         <material>
-          <ambient>0.1 0.85 0.3 1</ambient>
-          <diffuse>0.1 0.95 0.35 1</diffuse>
+          <ambient>0.78 0.82 0.86 1</ambient>
+          <diffuse>0.90 0.93 0.96 1</diffuse>
+          <specular>0.4 0.45 0.5 1</specular>
+        </material>
+      </visual>
+
+      <visual name="gnb_status_led">
+        <pose>0.06 0 0.055 0 0 0</pose>
+        <geometry>
+          <sphere>
+            <radius>0.012</radius>
+          </sphere>
+        </geometry>
+        <material>
+          <ambient>0.0 0.85 1.0 1</ambient>
+          <diffuse>0.0 0.95 1.0 1</diffuse>
+          <emissive>0.0 0.90 1.0 1</emissive>
         </material>
       </visual>
 

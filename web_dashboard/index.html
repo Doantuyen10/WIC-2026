@@ -613,15 +613,46 @@
           }
         }
 
-        // Effective 5 dB 5G NR 3GPP TR 38.901 UMa coverage circle
-        const covRadM = isVehDirect ? 520.0 : (560.0 + (uav.h - 50.0) * 2.2);
+        // Effective 5 dB & 15 dB 5G NR coverage rings synced from 5G-LENA (TR 36.777 / TR 38.901)
+        const spCov = latestState.split_ue || {};
+        const fallbackCovM = isVehDirect ? 520.0 : (560.0 + (uav.h - 50.0) * 2.2);
+        const covRadM = (spCov.coverage_radius_m !== undefined && spCov.coverage_radius_m > 0)
+          ? Number(spCov.coverage_radius_m)
+          : fallbackCovM;
+        const highRadM = (spCov.high_rate_radius_m !== undefined && spCov.high_rate_radius_m > 0)
+          ? Number(spCov.high_rate_radius_m)
+          : 0.0;
         const covPx = ((covRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
-        ctx.fillStyle = isVehDirect ? 'rgba(190, 242, 100, 0.08)' : 'rgba(34, 197, 94, 0.08)';
-        ctx.strokeStyle = isVehDirect ? 'rgba(190, 242, 100, 0.55)' : 'rgba(34, 197, 94, 0.45)';
+        ctx.fillStyle = isVehDirect ? 'rgba(190, 242, 100, 0.08)' : 'rgba(34, 197, 94, 0.07)';
+        ctx.strokeStyle = isVehDirect ? 'rgba(190, 242, 100, 0.58)' : 'rgba(34, 197, 94, 0.50)';
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.arc(txX, txY, covPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.setLineDash([]);
+
+        const lbl5X = Math.max(8, Math.min(canvas.width - 108, txX - 48));
+        const lbl5Y = Math.max(14, Math.min(canvas.height - 8, txY - covPx - 5));
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+        ctx.fillRect(lbl5X - 3, lbl5Y - 10, 102, 13);
+        ctx.fillStyle = isVehDirect ? '#bef264' : '#4ade80';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(`Phủ 5dB: ~${Math.round(covRadM)}m`, lbl5X, lbl5Y);
+
+        if (highRadM > 50 && highRadM < covRadM - 60) {
+          const highPx = ((highRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.arc(txX, txY, highPx, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          const lbl15X = Math.max(8, Math.min(canvas.width - 108, txX - 46));
+          const lbl15Y = Math.max(14, Math.min(canvas.height - 8, txY - highPx + 12));
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+          ctx.fillRect(lbl15X - 3, lbl15Y - 10, 98, 13);
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 8.5px sans-serif';
+          ctx.fillText(`Lõi 15dB: ~${Math.round(highRadM)}m`, lbl15X, lbl15Y);
+        }
 
         // UAV Trail
         if (uavTrail.length > 1) {
@@ -787,7 +818,9 @@
           const fidTag = (u.fidelity === 'FG')
             ? '<span class="tag" style="background:rgba(192,132,252,0.2);color:#e9d5ff;border:1px solid #a855f7;margin-left:3px;">FG</span>'
             : '<span class="tag" style="background:rgba(100,116,139,0.2);color:#cbd5e1;border:1px solid #475569;margin-left:3px;">BG</span>';
-          const cqiTxt = (u.cqi !== undefined) ? `CQI ${u.cqi} (${u.modulation || 'QPSK'})` : '--';
+          const mimoEnabled = !!(data.mimo && data.mimo.enabled);
+          const riTxt = (mimoEnabled && u.fidelity === 'FG' && u.rank !== undefined) ? ` · RI=${u.rank}` : '';
+          const cqiTxt = (u.cqi !== undefined) ? `CQI ${u.cqi} (${u.modulation || 'QPSK'})${riTxt}` : '--';
           return `<tr>
             <td><b>${u.id}</b></td>
             <td>${sliceTag}${u.fidelity ? fidTag : ''}</td>
@@ -853,22 +886,45 @@
       const rbgTot = sp.rbg_total ?? 106;
       const prbPct = Number(sp.prb_occupancy_pct || 0);
       const iotDb = Number(sp.bg_iot_db || 0);
+      const mm = data.mimo || {};
+      const mimoRow = mm.enabled
+        ? `<tr>
+          <td><b>Massive MIMO &amp; Beamforming</b></td>
+          <td style="color:#f472b6;font-weight:700;">gNB ${mm.gnb_array} (${mm.gnb_elements}e/${mm.gnb_ports}p) × UE ${mm.ue_array} (${mm.ue_elements}e/${mm.ue_ports}p)</td>
+          <td><b>${mm.beamforming}</b> · ${mm.codebook}/${mm.pm_search} · RI TB <b>${Number(mm.avg_rank || 1).toFixed(2)}</b>/${mm.max_rank} · Gain +${Number(mm.array_gain_db || 0).toFixed(1)} dB</td>
+        </tr>`
+        : `<tr>
+          <td><b>Massive MIMO &amp; Beamforming</b></td>
+          <td style="color:#94a3b8;">SISO 1×1 (Đang tắt)</td>
+          <td>--</td>
+        </tr>`;
+
+      const sh = data.shadow_vehicle || null;
+      const shadowRow = (sh && sh.enabled)
+        ? `<tr>
+          <td><b>Đối Chứng Song Song (NS-3 #2 · Xe 25m)</b></td>
+          <td style="color:#fbbf24;font-weight:700;">Xe R_s = ${Number(sh.service_ratio_pct || 0).toFixed(1)}% (${sh.served_count}/${sh.demanding_count}) · ${Number(sh.total_rate_mbps || 0).toFixed(2)} Mbps</td>
+          <td>UAV vượt Xe: <b style="color:${Number(sh.gain_service_ratio_pct_pts || 0) > 0 ? '#4ade80' : '#fbbf24'};">${Number(sh.gain_service_ratio_pct_pts || 0) >= 0 ? '+' : ''}${Number(sh.gain_service_ratio_pct_pts || 0).toFixed(1)} điểm %</b> · <b style="color:${Number(sh.gain_rate_mbps || 0) > 0 ? '#4ade80' : '#fbbf24'};">${Number(sh.gain_rate_mbps || 0) >= 0 ? '+' : ''}${Number(sh.gain_rate_mbps || 0).toFixed(2)} Mbps</b> · RTT ${sh.rtt_ms ?? '--'} ms</td>
+        </tr>`
+        : '';
 
       tbody.innerHTML = `
+        ${mimoRow}
         <tr>
           <td><b>Tầng Full-Stack 3GPP (FG)</b></td>
           <td style="color:#c084fc;font-weight:700;">${sp.fg_pool || '-'} UE full-stack · ${Number(sp.fg_rate_mbps || 0).toFixed(2)} Mbps (UDP thực)</td>
-          <td>Độ trễ RLC/HARQ: <b>${avgDelay.toFixed(2)} ms</b> · PDR: <b>${pdr.toFixed(1)}%</b> (${sum.rx_packets || 0}/${sum.tx_packets || 0}, mất ${sum.lost_packets || 0})</td>
+          <td>Độ trễ RLC/HARQ: <b>${avgDelay.toFixed(2)} ms</b> · PDR: <b>${pdr.toFixed(1)}%</b> (${sum.rx_packets || 0}/${sum.tx_packets || 0}, mất ${sum.lost_packets || 0}) · SNR đo 5G-LENA: <b>${Number(sp.fg_avg_snr_db ?? sum.avg_snr_db ?? 0).toFixed(1)} dB</b> · Sticky FG: <b>${sp.fg_sticky_count ?? '-'}/${sp.fg_demanding ?? '-'}</b> (đổi slot: ${sp.fg_reassign_count ?? 0})</td>
         </tr>
         <tr>
           <td><b>Tầng Nền Tổng Hợp (BG)</b></td>
           <td style="color:#38bdf8;font-weight:700;">${sp.bg_users ?? 0} UE nền (${sp.bg_served ?? 0}/${sp.bg_demanding ?? 0} PV) · ${Number(sp.bg_rate_mbps || 0).toFixed(2)} Mbps</td>
-          <td>RBG nền chiếm: <b>${rbgOcc}/${rbgTot}</b> (${prbPct.toFixed(1)}%) · Nhiễu nền IoT: <b>+${iotDb.toFixed(2)} dB</b></td>
+          <td>RBG nền chiếm: <b>${rbgOcc}/${rbgTot}</b> (${prbPct.toFixed(1)}%) · Nhiễu nền IoT: <b>+${iotDb.toFixed(2)} dB</b> · SNR ước lượng UMa: <b>${Number(sp.bg_avg_snr_db ?? 0).toFixed(1)} dB</b></td>
         </tr>
+        ${shadowRow}
         <tr>
           <td><b>Tổng Cell 5G-LENA</b></td>
           <td style="color:#4ade80;font-weight:700;">R_s = ${Number(sum.service_ratio_pct || 0).toFixed(1)}% (${sum.served_count}/${sum.demanding_count}) · ${Number(sum.total_rate_mbps || 0).toFixed(2)} Mbps</td>
-          <td>SNR TB: ${Number(sum.avg_snr_db || 0).toFixed(1)} dB · CQI ${Number(sum.avg_cqi || 0).toFixed(1)} · K/c TB ${Number(sum.avg_service_dist_m || 0).toFixed(0)} m</td>
+          <td>SNR TB: ${Number(sum.avg_snr_db || 0).toFixed(1)} dB · CQI ${Number(sum.avg_cqi || 0).toFixed(1)} · K/c TB ${Number(sum.avg_service_dist_m || 0).toFixed(0)} m · Kênh: <b>${sp.channel_model || '3GPP UMa'}</b> (LoS TB <b>${Number(sp.avg_los_prob_pct ?? 0).toFixed(1)}%</b>)</td>
         </tr>
         <tr>
           <td><b>Hiệu Năng Thực Thi</b></td>

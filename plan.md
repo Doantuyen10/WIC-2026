@@ -6,10 +6,10 @@ Dự án `WIC-2026` đã được chuẩn hóa thành nền tảng đồng mô p
 
 Kiến trúc đang vận hành (**thuần `5G-LENA` + Gazebo + ROS 2**, không dùng PX4, đã loại bỏ hoàn toàn server 5G link-level cũ):
 - **Mô phỏng 3D & ROS 2:** `Gazebo Sim 8 + ROS 2 Humble + AI SPOR (80-user, SHA-256 verified) + Web Dashboard (:8080)`.
-- **Lõi vô tuyến duy nhất (`ns3_sim/uav_iot_5glena_server.cc`, UDP `:9998`):** Xây dựng trên **`ns-3-dev` + `5G-LENA` (`cttc-lena/nr`, nhánh `5g-lena-v5.3.y`, biên dịch `optimized -O3` với `Eigen3`)** theo kiến trúc **Multi-Fidelity / Split-UE**:
-  - **`K = 8` UE trọng tâm (`FG`, full-stack 3GPP):** Chạy qua toàn bộ ngăn xếp `NrHelper`, `NrPointToPointEpcHelper`, `NrChannelHelper` (`UMa`, `ThreeGpp`), `NrMacSchedulerOfdmaPF`, `HARQ`, `RLC`, `PDCP`, UDP `SeqTsHeader` (ưu tiên lát `URLLC` cứu hộ trước rồi tới `eMBB` gần trạm phát).
-  - **`N - 8` UE nền (`BG`, tải tổng hợp):** Tính kênh 3GPP TR 38.901 UMa + Urban Clutter (`+4.0 dB`) + Al-Hourani Dense Urban, sau đó **tiêm trực tiếp** mặt nạ chiếm dụng PRB/RBG vào MAC Scheduler (`NrMacSchedulerNs3::SetDlNotchedRbgMask`) và mức tăng nhiễu nền IoT vào PHY (`NrUePhy::SetNoiseFigure`).
-  - **Đồng bộ real-time:** Cửa sổ đo `20 ms` trong mỗi chu kỳ `150 ms` (`~6.7 Hz`) của ROS 2 chỉ tốn **`~40 ms/bước` (`~24–25 Hz`)** ngay cả ở `J = 80` UE (tăng tốc **11.98× – 18.65×** so với chạy 60–80 UE nguyên khối), đồng thời hỗ trợ tách riêng server 5G-LENA sang máy thứ 2 qua mạng LAN (`scripts/start_5glena_worker.sh` + biến `LENA_HOST` hoặc nhập IP trực tiếp trên Web Dashboard).
+- **Lõi vô tuyến duy nhất (`ns3_sim/uav_iot_5glena_server.cc`, UDP `:9998` + Shadow `:9999`):** Xây dựng trên **`ns-3-dev` + `5G-LENA` (`cttc-lena/nr`, nhánh `5g-lena-v5.3.y`, biên dịch `optimized -O3` với `Eigen3`)** với **Massive MIMO `2×4×2` (16e/4p) × `1×2×2` (4e/2p) + `DirectPathBeamforming`**, kênh 3D **`ThreeGppUmaAvChannelConditionModel`** (`TR 36.777 UMa-AV` cho UAV vs `TR 38.901 UMa-Terrestrial` cho Xe) và kiến trúc **Multi-Fidelity / Split-UE**:
+  - **`K = 8` UE trọng tâm (`FG`, full-stack 3GPP):** Chạy qua toàn bộ ngăn xếp `NrHelper`, `NrPointToPointEpcHelper`, `NrMacSchedulerOfdmaPF`, `HARQ`, `RLC`, `PDCP`, UDP `SeqTsHeader` với cơ chế **Sticky FG có ngưỡng bàn giao khoảng cách (`650 m / +150 m`)** và lọc gói cũ `g_slotResetSimTime`.
+  - **`N - 8` UE nền (`BG`, tải tổng hợp):** Tính kênh 3GPP đồng bộ, sau đó **tiêm trực tiếp** mặt nạ chiếm dụng PRB/RBG vào MAC Scheduler (`SetDlNotchedRbgMask`) và mức tăng nhiễu nền IoT vào PHY (`SetNoiseFigure`).
+  - **2 Parallel Shadow NS-3 Workers:** Chạy song song worker `:9998` (`UAV SPOR`) và worker `:9999` (`Xe trực tiếp` đối chứng tức thời) kèm kiểm tra `req_step_id`, hỗ trợ tách máy qua mạng LAN (`scripts/start_5glena_worker.sh`).
 
 ---
 
@@ -33,8 +33,11 @@ Kiến trúc đang vận hành (**thuần `5G-LENA` + Gazebo + ROS 2**, không d
 - [x] Nâng cấp [web_dashboard/index.html](web_dashboard/index.html):
   - Bảng **`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)`** hiển thị `FG`/`BG`, RBG nền chiếm, `IoT +dB`, `Delay`, `PDR`, `compute_ms` và ô trỏ `Host:Port` qua LAN.
   - Nhãn `FG`/`BG` cùng `URLLC`/`eMBB` cho từng user trong bảng chi tiết.
-  - Công cụ **So Sánh Live trực tiếp trên mô phỏng** (`30s / 60s / 120s / pha`, đồ thị $R_s(t)$, tải CSV Live) và mục **Benchmark Đa Tập (`5G-LENA`)**.
+  - Công cụ **So Sánh Live trực tiếp trên mô phỏng** (`30s / 60s / 120s / pha`, đồ thị $R_s(t)$, 2 nút luôn hiển thị **`⬇ Tải CSV Chi Tiết`** & **`⬇ Tải CSV Tóm Tắt`** tải được ngay khi đang chạy) và mục **Benchmark Đa Tập (`5G-LENA`)** kèm nút **`⬇ Tải CSV Đa Tập`**.
 - [x] Cập nhật [verify_system.py](scripts/verify_system.py), [compare_vehicle_vs_uav.py](scripts/compare_vehicle_vs_uav.py) và tạo [benchmark_5glena_split_ue.py](scripts/benchmark_5glena_split_ue.py) đo hiệu năng Monolithic vs. Split-UE (`J = 30 / 60 / 80`), ghi nhận chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md) và [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md).
+- [x] Cập nhật bộ kết quả benchmark mới nhất (`16e/4p`, `TR 36.777 UMa-AV`, `2 Parallel NS-3 Workers`, 5 episodes/mức) vào `comparison_results/comparison_summary.csv`, `comparison_summary.json`, `comparison_vehicle_vs_uav.png` (`J=80`: UAV `93.69% / 112.99 Mbps / 6.52 ms` vs Xe `8.91% / 13.41 Mbps / 34.79 ms`).
+- [x] Nâng cấp mô hình 3D Gazebo phù hợp kịch bản **vùng ngập lụt nhà thấp tầng miền Trung** (`2.8–8.4 m`, mái tôn xanh, vùng ngập nước) và mô hình UAV `x500_base` gắn **mảng phẳng 16 anten `2×4×2` (~`9×17 cm`)** + radome `5G IAB Backhaul`.
+- [x] Đồng bộ bộ tài liệu dự thi & trình chiếu: [WIC_2026_HO_SO_DU_THI.md](WIC_2026_HO_SO_DU_THI.md), [README.md](README.md), [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md), [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md), [readme_5Gwic.md](readme_5Gwic.md), và slide 15 trang ([WIC_2026_Slide_Ky_Thuat.pdf](WIC_2026_Slide_Ky_Thuat.pdf), [WIC_2026_Slide_Ky_Thuat.html](WIC_2026_Slide_Ky_Thuat.html)).
 
 ---
 

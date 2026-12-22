@@ -5,6 +5,7 @@ Synchronizes Gazebo 3D UAV pose, Maxwell-Boltzmann mobile users, Poisson service
 and SB3 SPOR decisions with C++ 5G-LENA (`uav_iot_5glena_server`) over UDP 9998.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 import socket
@@ -26,12 +27,18 @@ class NS3CoSimBridge(Node):
 
         self.declare_parameter("lena_host", os.environ.get("LENA_HOST", "127.0.0.1"))
         self.declare_parameter("lena_port", int(os.environ.get("LENA_PORT", "9998")))
+        self.declare_parameter("lena_shadow_port", int(os.environ.get("LENA_SHADOW_PORT", "0")))
 
         self.lena_host = str(self.get_parameter("lena_host").value or "127.0.0.1")
         self.lena_port = int(self.get_parameter("lena_port").value)
+        self.lena_shadow_port = int(self.get_parameter("lena_shadow_port").value)
 
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.sock.settimeout(2.0)
+        self.shadow_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.shadow_sock.settimeout(0.8)
+        self.rpc_pool = ThreadPoolExecutor(max_workers=2)
+        self.step_seq = 0
 
         self.uav_pose = {
             "x": -65.0,
@@ -70,8 +77,13 @@ class NS3CoSimBridge(Node):
         self.marker_pub = self.create_publisher(MarkerArray, "/rviz/network_markers", 10)
 
         self.timer = self.create_timer(0.15, self.step_ns3)  # ~6.7 Hz
+        shadow_note = (
+            f", shadow_veh={self.lena_host}:{self.lena_shadow_port}"
+            if self.lena_shadow_port > 0
+            else ""
+        )
         self.get_logger().info(
-            f"5G-LENA Split-UE Co-Sim Bridge connected to {self.lena_host}:{self.lena_port}"
+            f"5G-LENA Split-UE Co-Sim Bridge connected to {self.lena_host}:{self.lena_port}{shadow_note}"
         )
 
     def on_fleet_state(self, msg: String):
@@ -109,6 +121,27 @@ class NS3CoSimBridge(Node):
         except Exception:
             pass
 
+    def _rpc_lena(
+        self,
+        sock: socket.socket,
+        host: str,
+        port: int,
+        payload: dict,
+        expected_step_id: int,
+    ):
+        raw_req = json.dumps(payload).encode("utf-8")
+        t0 = time.perf_counter()
+        sock.sendto(raw_req, (host, port))
+        last_res = {}
+        for _ in range(3):
+            raw_res, _ = sock.recvfrom(65535)
+            res = json.loads(raw_res.decode("utf-8"))
+            last_res = res
+            if "req_step_id" not in res or int(res["req_step_id"]) == expected_step_id:
+                break
+        rtt_ms = (time.perf_counter() - t0) * 1000.0
+        return last_res, rtt_ms
+
     def step_ns3(self):
         if not self.latest_users:
             return
@@ -126,7 +159,10 @@ class NS3CoSimBridge(Node):
             role_map[u["id"]] = u.get("role", "Emergency User")
 
         n_u = len(self.latest_users)
+        self.step_seq += 1
+        step_id = self.step_seq
         req_payload = {
+            "step_id": step_id,
             "uav": [round(wx, 2), round(wy, 2), round(wh, 2)],
             "users": [round(v, 2) for v in flat_xy],
             "demands": demands,
@@ -142,19 +178,76 @@ class NS3CoSimBridge(Node):
             req_payload["assoc"] = self.latest_alloc["assoc"]
             req_payload["bw"] = self.latest_alloc["bw"]
 
-        try:
-            raw_req = json.dumps(req_payload).encode("utf-8")
-            t0 = time.perf_counter()
-            self.sock.sendto(raw_req, (self.lena_host, self.lena_port))
-            raw_res, _ = self.sock.recvfrom(65535)
-            rtt_ms = (time.perf_counter() - t0) * 1000.0
-            ns3_res = json.loads(raw_res.decode("utf-8"))
-        except Exception as exc:
-            self.get_logger().warning(
-                f"Waiting for 5G-LENA server on {self.lena_host}:{self.lena_port}: {exc}",
-                throttle_duration_sec=5.0,
+        shadow_vehicle = None
+        if self.lena_shadow_port > 0 and self.flight_mode != "vehicle_direct":
+            shadow_req = {
+                "step_id": step_id,
+                "direct_vehicle": True,
+                "uav": [350.0, 350.0, 1.7],
+                "users": req_payload["users"],
+                "demands": req_payload["demands"],
+            }
+            fut_primary = self.rpc_pool.submit(
+                self._rpc_lena, self.sock, self.lena_host, self.lena_port, req_payload, step_id
             )
-            return
+            fut_shadow = self.rpc_pool.submit(
+                self._rpc_lena,
+                self.shadow_sock,
+                self.lena_host,
+                self.lena_shadow_port,
+                shadow_req,
+                step_id,
+            )
+            try:
+                ns3_res, rtt_ms = fut_primary.result()
+            except Exception as exc:
+                self.get_logger().warning(
+                    f"Waiting for 5G-LENA server on {self.lena_host}:{self.lena_port}: {exc}",
+                    throttle_duration_sec=5.0,
+                )
+                return
+            try:
+                sh_res, sh_rtt_ms = fut_shadow.result()
+                sh_sum = sh_res.get("summary", {})
+                pr_sum = ns3_res.get("summary", {})
+                shadow_vehicle = {
+                    "enabled": True,
+                    "host": self.lena_host,
+                    "port": self.lena_shadow_port,
+                    "step_id": int(sh_res.get("req_step_id", step_id)),
+                    "rtt_ms": round(sh_rtt_ms, 1),
+                    "compute_ms": round(float(sh_res.get("compute_ms", 0.0)), 1),
+                    "service_ratio_pct": round(float(sh_sum.get("service_ratio_pct", 0.0)), 2),
+                    "total_rate_mbps": round(float(sh_sum.get("total_rate_mbps", 0.0)), 2),
+                    "served_count": int(sh_sum.get("served_count", 0)),
+                    "demanding_count": int(sh_sum.get("demanding_count", 0)),
+                    "avg_snr_db": round(float(sh_sum.get("avg_snr_db", 0.0)), 2),
+                    "avg_delay_ms": round(float(sh_sum.get("avg_delay_ms", 0.0)), 2),
+                    "avg_service_dist_m": round(float(sh_sum.get("avg_service_dist_m", 0.0)), 1),
+                    "gain_service_ratio_pct_pts": round(
+                        float(pr_sum.get("service_ratio_pct", 0.0))
+                        - float(sh_sum.get("service_ratio_pct", 0.0)),
+                        2,
+                    ),
+                    "gain_rate_mbps": round(
+                        float(pr_sum.get("total_rate_mbps", 0.0))
+                        - float(sh_sum.get("total_rate_mbps", 0.0)),
+                        2,
+                    ),
+                }
+            except Exception:
+                shadow_vehicle = None
+        else:
+            try:
+                ns3_res, rtt_ms = self._rpc_lena(
+                    self.sock, self.lena_host, self.lena_port, req_payload, step_id
+                )
+            except Exception as exc:
+                self.get_logger().warning(
+                    f"Waiting for 5G-LENA server on {self.lena_host}:{self.lena_port}: {exc}",
+                    throttle_duration_sec=5.0,
+                )
+                return
 
         users_res = ns3_res.get("users", [])
         for idx, u in enumerate(users_res):
@@ -205,7 +298,10 @@ class NS3CoSimBridge(Node):
             "port": self.lena_port,
             "rtt_ms": round(rtt_ms, 1),
             "connected": True,
+            "shadow_port": self.lena_shadow_port if self.lena_shadow_port > 0 else None,
         }
+        if shadow_vehicle is not None:
+            ns3_res["shadow_vehicle"] = shadow_vehicle
 
         out_msg = String()
         out_msg.data = json.dumps(ns3_res)
@@ -251,6 +347,8 @@ def main(args=None):
     except KeyboardInterrupt:
         pass
     finally:
+        node.rpc_pool.shutdown(wait=False)
+        node.shadow_sock.close()
         node.sock.close()
         node.destroy_node()
         rclpy.shutdown()
