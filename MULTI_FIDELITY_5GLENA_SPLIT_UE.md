@@ -1,6 +1,6 @@
 # Kiến trúc Multi-Fidelity / Split-UE cho 5G-LENA Co-Simulation (WIC-2026)
 
-Tài liệu này mô tả thiết kế và kết quả đo hiệu năng kiến trúc **Multi-Fidelity / Split-UE** được triển khai trong [uav_iot_5glena_server.cc](ns3_sim/uav_iot_5glena_server.cc) trên nền **5G-LENA (`cttc-lena/nr` v5.3)** và `ns-3-dev` (`optimized -O3`, Eigen3), giúp chạy song song full-stack 3GPP NR ở tốc độ **~24–25 Hz** cho tới **80 user** mà không làm nghẽn vòng đồng mô phỏng **Gazebo + ROS 2 + AI SPOR**.
+Tài liệu này mô tả thiết kế và kết quả đo hiệu năng kiến trúc **Multi-Fidelity / Split-UE** được triển khai trong [uav_iot_5glena_server.cc](ns3_sim/uav_iot_5glena_server.cc) trên nền **5G-LENA (`cttc-lena/nr` v5.3)** và `ns-3-dev` (`optimized -O3`, Eigen3), giúp chạy song song full-stack 3GPP NR tới **80 user** ở tốc độ **`~24–25 Hz` (chế độ SISO)** và **`~92 ms/bước` (`~104.5 ms` song song 2 Worker ở cấu hình Massive MIMO `2×4×2` 16e/4p)**, nằm gọn trong chu kỳ `150 ms` của vòng đồng mô phỏng **Gazebo + ROS 2 + AI SPOR**.
 
 ---
 
@@ -34,7 +34,7 @@ Thay vì đưa cả `80` UE vào ngăn xếp MAC/PHY của 5G-LENA, hệ thống
    - Tắt `EnableRlfDetection` (`false`) để tránh ngắt kết nối RRC vĩnh viễn khi chuyển pha tức thời từ `Xe trực tiếp` sang `UAV`.
 
 2. **Tầng Nền Tổng hợp (`N_bg = J - K` UE nền, độ phức tạp $O(N_{\mathrm{bg}}) \approx 39\text{–}74\;\mu\text{s}$):**
-   - Tính kênh truyền 3GPP TR 38.901 UMa + Al-Hourani Dense Urban cho từng user nền (`ComputeUmaBgSnrDb`), xác định số user nền phủ được ($\Gamma_b \ge 5\text{ dB}$) và tải yêu cầu.
+   - Tính kênh truyền **`3GPP TR 36.777 Table B-1 (UMa-AV)`** cho UAV (`h > 30 m`) / **`3GPP TR 38.901 Table 7.4.2-1 (UMa-Terrestrial)`** cho Xe (`h ≤ 25 m`) kèm khoảng cách breakpoint $d_{\mathrm{BP}}$ và độ lợi tạo chùm **`16e/4p` (`9.03 dB`)** cho từng user nền (`ComputeUmaBgSnrDb`), xác định số user nền phủ được ($\Gamma_b \ge 5\text{ dB}$) và tải yêu cầu.
    - **Chiếm dụng PRB/RBG trực tiếp trong MAC Scheduler của 5G-LENA:**
      Tính hệ số chiếm dụng $\rho_{\mathrm{bg}} \in [0, 0.85]$ và số RBG bị tải nền chiếm $M_{\mathrm{occ}} = \min(\text{totalRbgs} - 2,\; \lfloor \rho_{\mathrm{bg}} \cdot \text{totalRbgs} \rfloor)$, trải đều thành mặt nạ `dlMask` rồi gọi API gốc **`NrMacSchedulerNs3::SetDlNotchedRbgMask(dlMask)`**. Nhờ đó, bộ lập lịch `NrMacSchedulerOfdmaPF` và `NrMacSchedulerHarqRr` của 5G-LENA thực sự bị thu hẹp băng thông khả dụng chỉ còn $\text{totalRbgs} - M_{\mathrm{occ}}$ RBG cho `K` UE trọng tâm. *(Luôn giữ lại $\ge 2$ RBG trống để không vi phạm `NS_ASSERT(!remainingRbgSet.empty())` của OFDMA scheduler).*
    - **Tiêm nhiễu nền Interference-over-Thermal (`IoT`) trực tiếp vào PHY 5G-LENA:**
@@ -44,9 +44,11 @@ Thay vì đưa cả `80` UE vào ngăn xếp MAC/PHY của 5G-LENA, hệ thống
 
 ---
 
-## 3. Kết quả Đo Đạc Thực tế (`scripts/benchmark_5glena_split_ue.py`)
+## 3. Kết quả Đo Đạc Thực tế
 
-Chạy trên `uav_iot_5glena_server` (`20 MHz`, `3.5 GHz`, `UMa`, $\mu=0$, `106 RBG`, cửa sổ `20 ms`, biên dịch `optimized -O3`):
+### 3.1. Benchmark tăng tốc `Monolithic` vs. `Split-UE` (lịch sử SISO `--mimo=0`, `2 × 2 km`, `comparison_results/split_ue_benchmark.json`)
+
+Chạy trên `uav_iot_5glena_server` (`scripts/benchmark_5glena_split_ue.py`, chế độ SISO `--mimo=0`, `20 MHz`, `3.5 GHz`, `UMa`, $\mu=0$, `106 RBG`, cửa sổ `20 ms`, biên dịch `optimized -O3`) để chứng minh hệ số tăng tốc kiến trúc `Split-UE` so với `Monolithic`:
 
 | Kịch bản | Warm-up | Bước TB (`p95`) | Tần số tối đa | Tăng tốc bước | BG Model ($\mu\text{s}$) | RBG nền chiếm | IoT Nền | $R_s$ (%) | Tốc độ (Mbps) | Delay (ms) | PDR (%) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -59,15 +61,20 @@ Chạy trên `uav_iot_5glena_server` (`20 MHz`, `3.5 GHz`, `UMa`, $\mu=0$, `106 
 | **Split-UE J=80 (`Pi=0.2`)** | `0.06 s` | `46.5 ms` (`50.3`) | `21.5 Hz` | — | `60.1 µs` | `12.2 / 106` | `+0.05 dB` | `70.1%` | `18.76` | `11.33` | `88.2%` |
 | **Split-UE J=80 (`Xe trực tiếp`)** | `0.06 s` | `21.1 ms` (`30.2`) | `47.4 Hz` | — | `60.2 µs` | `0.0 / 106` | `+0.00 dB` | `4.8%` | `1.26` | `103.83` | `14.7%` |
 
-- Độ phức tạp mô phỏng đạt **$O(1)$ (~40 ms/bước, >24 Hz)** bất kể tăng lên 60 hay 80 user, dư sức chạy **real-time** cùng Gazebo + ROS 2 (`6.7 Hz`) mà không cần bỏ nhịp.
+- Độ phức tạp mô phỏng đạt **$O(1)$ (~40 ms/bước, >24 Hz ở SISO)** bất kể tăng lên 60 hay 80 user, dư sức chạy **real-time** cùng Gazebo + ROS 2 (`6.7 Hz`) mà không cần bỏ nhịp.
 - Khởi động giảm từ `2.27 s` xuống **`0.06 s`** (**nhanh hơn 36.63×**).
 - Dữ liệu thô được lưu tại [split_ue_benchmark.json](comparison_results/split_ue_benchmark.json) và biểu đồ trực quan tại [split_ue_benchmark_chart.png](comparison_results/split_ue_benchmark_chart.png).
+
+### 3.2. Hiệu năng bản hiện hành (`Massive MIMO 16e/4p`, `5 km × 5 km`, `2 Parallel Shadow Workers`)
+- **Kiểm thử tích hợp (`scripts/verify_system.py`, `J = 60`):** `UAV + SPOR` đạt **`67.74 Mbps`**, `R_s = 96.9% (31/32)`, `MIMO = 2x4x2(16e/4p)x1x2x2`, `RI = 1.38/2`, `RBG = 88/106`, `IoT = +3.86 dB`, `Sticky = 7/8 Reassign = 0`, `SNR(FG=19.7 dB, BG=14.4 dB)`, `LoS = 74.9%`, `Delay = 6.83 ms`, `PDR = 83.8%`, `compute = 92.3 ms`.
+- **Đối chứng song song 2 Worker:** `Wall = 104.5 ms` — `UAV` **`81.2%` (`55.81 Mbps`, `R_5dB = 2176 m`)** vs `Xe` **`9.4%` (`4.99 Mbps`, `R_5dB = 487 m`, `LoS = 1.3%`)**.
+- **Benchmark đa tập (`comparison_results/comparison_summary.json`, 5 episodes × 3 mật độ `30/60/80`):** hoàn tất trong **`58.1 s`**.
 
 ---
 
 ## 4. Vì sao dùng 2 Parallel Shadow Workers thay vì chia 1 cell 20 MHz thành 4 tiến trình?
 - **1 UAV-gNB `20 MHz` (`2×4×2` = 16 anten, 4 ports)** vẫn chỉ là **1 cell duy nhất** (chung dải tần, chung tổng công suất `4 W`, chung MAC scheduler và phối hợp pha tạo chùm sóng chung) — chia 4 tiến trình NS-3 độc lập cho 1 cell sẽ biến thành 4 trạm phát sai vật lý.
-- Cách dùng đa tiến trình đúng vật lý (đã triển khai): **2 Parallel Shadow NS-3 Workers** (`:9998` cho `UAV SPOR` và `:9999` cho `Xe trực tiếp`, đồng bộ theo `req_step_id`) để đánh giá đối chứng tức thời trong **`~131 ms`** (`verify_system.py`) và rút ngắn thời gian chạy `compare_vehicle_vs_uav.py` (`5 episodes × 3 mật độ = 68.7 s`).
+- Cách dùng đa tiến trình đúng vật lý (đã triển khai): **2 Parallel Shadow NS-3 Workers** (`:9998` cho `UAV SPOR` và `:9999` cho `Xe trực tiếp`, đồng bộ theo `req_step_id`) để đánh giá đối chứng tức thời trong **`104.5 ms`** (`verify_system.py`) và rút ngắn thời gian chạy `compare_vehicle_vs_uav.py` (`5 episodes × 3 mật độ = 58.1 s`).
 
 ## 5. Tùy chỉnh tham số
 - Mặc định qua launch/worker: `LENA_FG_USERS=8`, `LENA_MIMO=1`, `LENA_GNB_ROWS=2`, `LENA_GNB_COLS=4` (16 anten), `LENA_SHADOW_ENABLED=1`, `LENA_SHADOW_PORT=9999`.

@@ -10,7 +10,7 @@ Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, **Xe t
 
 Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 1. **Mô phỏng vật lý 3D (Gazebo Sim 8 + `worlds/` + `models/`)**:
-   - Bản đồ **khu dân cư thấp tầng ngập lụt miền Trung / ngoại ô** tỷ lệ `1:10` (`[-100, 100]² m`) gồm nhà `1–3 tầng` (`2.8–8.4 m`, mái tôn xanh & mái ngói), trạm y tế, vùng ngập nước xanh bùn và `96` cây xanh.
+   - Bản đồ **khu dân cư thấp tầng ngập lụt miền Trung / ngoại ô** tỷ lệ `1:25` (`[-100, 100]² m` $\leftrightarrow$ `5000 × 5000 m`) gồm nhà `1–3 tầng` (`2.8–8.4 m`, mái tôn xanh & mái ngói), trạm y tế (`8.2 m`), `10` vùng ngập nước xanh bùn, `3` điểm cháy thấp và `96` cây xanh.
    - Mô hình UAV quadrotor 3D (`x500_base`) gắn **mảng phẳng 16 anten `2×4×2` (~`9×17 cm` PCB)** + radome **5G IAB Backhaul**, phối hợp **Xe thông tin quân sự 6×6** (`ground_base_station`) trang bị cột ăng-ten rút `25 m` và chảo vệ tinh **5G NTN**.
 2. **Điều phối phân tán (ROS 2 Humble — `ros2_ws/`)**:
    - `uav_fleet_controller`: Bộ điều khiển bám quỹ đạo `20 Hz` với bộ lọc làm mượt mục tiêu.
@@ -23,7 +23,7 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
    - **Kiến trúc Multi-Fidelity / Split-UE ổn định**: chạy full-stack 3GPP (`NrGnbPhy`, `NrUePhy`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, EPC) cho `FG = 8` UE trọng tâm theo cơ chế **Sticky FG + bàn giao có ngưỡng trễ khoảng cách** (`1600 m / +350 m`), lọc gói cũ (`g_slotResetSimTime`), minh bạch nguồn `5G_LENA_MEASURED` vs `BG_ANALYTICAL`, và tiêm tải nền `BG = N - 8` UE qua `SetDlNotchedRbgMask()` + `SetNoiseFigure()`.
    - Ánh xạ **CQI (`1–15`) / MCS (`0–27`) / Modulation (`QPSK`–`256QAM`) / RI (`1–2`)** chuẩn 3GPP TS 38.214 từ trace `DlDataSinr` / `CqiFeedbackTrace`.
    - **5G Network Slicing**: Slice **`URLLC`** (`NGBR_LOW_LAT_EMBB`, ưu tiên `×1.35`, gói `256 B / 2 ms`, ưu tiên vào tầng `FG`) và Slice **`eMBB`** (`GBR_CONV_VOICE`, trọng số `×1.0`, gói `768 B / 2 ms`).
-   - **5G IAB Backhaul**: Liên kết truyền dẫn ngược **UAV-gNB $\leftrightarrow$ Xe Quân Sự** theo **3GPP TR 36.777 (`UMa-AV`)** (`40 MHz`, MIMO beamforming `12 dBi`).
+   - **5G IAB Backhaul**: Liên kết truyền dẫn ngược **UAV-gNB $\leftrightarrow$ Xe Quân Sự** theo **3GPP TR 36.777 (`UMa-AV`)** (`40 MHz`, Donor `10 W / 40 dBm`, ăng-ten định hướng **`+24 dBi`**).
    - **Kịch bản đối chứng `vehicle_direct` & 2 Parallel Shadow NS-3 Workers**: chạy đồng thời `UAV SPOR` (`:9998`) và `Xe trực tiếp` (`:9999`) để so sánh công bằng theo thời gian thực ngay trên Dashboard và trong `scripts/compare_vehicle_vs_uav.py`.
 4. **Tác tử AI điều phối (`ppo/`)**:
    - Sử dụng duy nhất thuật toán **`SPOR`** (*Shared Feature Extraction PPO + SGDR*), hỗ trợ tối đa **`80` user** (`MODEL_USER_SLOTS = 80`).
@@ -42,10 +42,10 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 | Massive MIMO & Beamforming | gNB × UE | **`2×4×2` (16e/4p, ~`9×17 cm`) × `1×2×2` (4e/2p)**, `DirectPathBeamforming`, `NrCbTypeOneSp`, `Rank ≤ 2` |
 | Công suất phát & Ngưỡng | $P_t, \delta$ | `4.0 W` (`36.02 dBm` MIMO / `41.02 dBm` EIRP SISO), `NF = 5 dB` (+IoT), ngưỡng $\delta = 5\text{ dB}$ |
 | Kênh 3D theo độ cao | TR 36.777 / 38.901 | **UAV (`50–100 m`):** `UMa-AV` (`R_5dB ≈ 1.8–2.2 km`) · **Xe (`25 m`):** `UMa-Terrestrial` (`R_5dB ≈ 487 m`) |
-| Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe (3GPP TR 36.777) | Kênh `40 MHz`, gain `12 dBi`, cột xe `25 m` tại `(240, 240 m)` |
+| Tuyến Backhaul 5G IAB | UAV $\leftrightarrow$ Xe (3GPP TR 36.777) | Kênh `40 MHz`, Donor `10 W (40 dBm)`, gain `+24 dBi`, cột xe `25 m` tại `(600, 600 m)` |
 | Shadow Workers song song | UDP Ports | `:9998` (UAV chính) + `:9999` (đối chứng Xe trực tiếp) |
 
-> Chi tiết công thức suy hao đô thị 3GPP TR 38.901 UMa, tổn hao tán cây và bảng Link Budget kiểm chứng xem tại [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md).
+> Chi tiết công thức suy hao 3GPP TR 36.777 UMa-AV / TR 38.901 UMa, Massive MIMO `16×4` và bảng Link Budget kiểm chứng xem tại [MO_HINH_KENH_TRUYEN_5G_DO_THI.md](MO_HINH_KENH_TRUYEN_5G_DO_THI.md).
 
 ---
 
@@ -68,7 +68,7 @@ WIC-2026/
 ├── WIC_2026_HO_SO_DU_THI.md          # Hồ sơ dự thi theo 8 tiêu chí chấm điểm (100 điểm)
 ├── WIC_2026_Slide_Ky_Thuat.pdf       # Slide thuyết trình kỹ thuật tối giản 15 trang (PDF)
 ├── WIC_2026_Slide_Ky_Thuat.html      # Slide thuyết trình kỹ thuật tương tác 15 trang (HTML5)
-├── MO_HINH_KENH_TRUYEN_5G_DO_THI.md  # Chi tiết công thức suy hao 3GPP TR 38.901 UMa & Link Budget
+├── MO_HINH_KENH_TRUYEN_5G_DO_THI.md  # Mô hình kênh 3GPP TR 36.777 UMa-AV / TR 38.901 UMa & Massive MIMO 16×4
 ├── MULTI_FIDELITY_5GLENA_SPLIT_UE.md # Thiết kế & benchmark kiến trúc Split-UE trên 5G-LENA v5.3
 ├── readme_5Gwic.md                   # Tổng hợp thực tiễn, tác động & bằng chứng công nghệ 5G
 └── plan.md                           # Trạng thái triển khai & lộ trình mở rộng (GĐ 4–6)
@@ -266,6 +266,9 @@ Giúp giảm tải CPU cho máy trình diễn chính (máy chạy Gazebo 3D + RO
 | `LENA_FG_USERS` | `8` | Số UE trọng tâm chạy full-stack 3GPP trong Split-UE |
 | `LENA_WINDOW_MS` | `20` | Cửa sổ đo mô phỏng (ms) mỗi chu kỳ cập nhật |
 | `LENA_NUMEROLOGY` | `0` | Tham số Numerology 5G NR ($\mu$) |
+| `LENA_MIMO` | `1` | Bật/tắt Massive MIMO `2×4×2` (16e/4p) × `1×2×2` (`0` = SISO fallback) |
+| `LENA_SHADOW_ENABLED` | `1` | Bật/tắt Shadow NS-3 Worker #2 đối chứng Xe trực tiếp song song |
+| `LENA_SHADOW_PORT` | `9999` | Cổng UDP cho Shadow NS-3 Worker #2 |
 | `GZ_PARTITION` | `wic2026_live` | Tên partition Gazebo Transport để tránh xung đột mạng LAN |
 
 **Xử lý nhanh lỗi phổ biến:**
@@ -282,16 +285,17 @@ Giúp giảm tải CPU cho máy trình diễn chính (máy chạy Gazebo 3D + RO
 > **Trải nghiệm nhanh trong 1 phút:** Sau khi mở `http://localhost:8080`, hãy bấm **`🚚 Xe Phát Trực Tiếp`** để xem sóng từ xe mặt đất bị che khuất (`R_s` thấp) → sau đó bấm **`🚀 SPOR (UAV 5G NR)`** để thấy UAV tự động cất cánh bay vào cụm người dùng và tăng mạnh tỷ lệ phục vụ. Muốn so sánh tự động có đồ thị & xuất CSV, bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**.
 
 1. **Chuyển đổi 2 kịch bản chính để đối chứng khi thuyết trình:**
-   - Nhấn **`🚚 Xe Phát Trực Tiếp`**: UAV đỗ tại Helipad, chỉ dùng cột ăng-ten `25 m` của xe quân sự phát 5G trực tiếp xuống user (bị nhà cao tầng che khuất NLoS nên tỷ lệ phục vụ thấp).
+   - Nhấn **`🚚 Xe Phát Trực Tiếp`**: UAV đỗ tại Helipad, chỉ dùng cột ăng-ten `25 m` của xe quân sự phát 5G trực tiếp xuống user (bị che khuất NLoS theo **3GPP TR 38.901 `UMa-Terrestrial`** với bán kính phủ chỉ `R_5dB ≈ 487 m` so với vùng lũ `5 × 5 km` nên tỷ lệ phục vụ rất thấp).
    - Nhấn **`🚀 SPOR (UAV 5G NR)`**: UAV tự động cất cánh lên độ cao `50–100 m`, bay vào tâm vùng thảm họa bám theo cụm user di động và thiết lập tuyến **5G IAB Backhaul** về xe quân sự, giúp tỷ lệ phục vụ tăng mạnh.
 2. **Điều khiển bay thủ công:** Dùng các nút **`Cất cánh`**, **`Tuần tra`**, **`Đứng yên`**, **`Hạ cánh`**, hoặc **click trực tiếp lên bản đồ** để điều động UAV tới vị trí bất kỳ.
 3. **Thay đổi tải mạng theo thời gian thực:** Điều chỉnh **`Số User (J)`** (`20, 30, 40, 60, 80`) và **`Xác suất nhu cầu Poisson (P_i)`** (`0.2` – `0.8`) hoặc bật/tắt di động ngay dưới bản đồ.
 4. **Quan sát thông số 5G NR trực tiếp:**
    - Thanh KPI trên cùng: Tốc độ tổng (`Mbps`), `CQI` trung bình, số user `URLLC`/`eMBB`, tỷ lệ phục vụ $R_s$, và trạng thái **5G IAB Backhaul (UAV ↔ Xe)**.
+   - Bản đồ trực quan & panel đối chứng: Hiển thị vòng phủ động **`Phủ 5dB`** & **`Lõi 15dB`** đồng bộ trực tiếp từ C++ (`coverage_radius_m`, `high_rate_radius_m`), cấu hình **`MIMO 2×4×2 (16e/4p)`**, **`channel_model`**, **`avg_los_prob_pct`**, và dòng **`Đối Chứng Song Song (NS-3 #2 · Xe 25m)`**.
    - Bảng chi tiết từng user: Hiển thị **Slice (`URLLC` / `eMBB`)**, **SNR**, **CQI & Điều chế (`QPSK`–`256QAM`)**, **Băng thông (`MHz`)** và **Tốc độ (`Mbps`)**.
 5. **Chạy so sánh ngay trên Web (`⚖️ So Sánh Thực Tế Trên Mô Phỏng (Xe Trực Tiếp vs. UAV-gNB SPOR)`):**
    - **So sánh trực tiếp trên mô phỏng đang chạy (Live Gazebo + ROS 2 + 5G-LENA Split-UE):** Chọn thời lượng mỗi pha (`30s / 60s / 120s (2 phút) / pha`) rồi bấm **`▶ Chạy So Sánh Live (Trên Mô Phỏng)`**. Hệ thống sẽ tự động chạy Pha 1 (`🚚 Xe Phát Trực Tiếp`) cho UAV hạ cánh về Helipad, sau đó chuyển sang Pha 2 (`🚀 SPOR (UAV 5G NR)`) để UAV cất cánh bay vào vùng phủ sóng, vẽ đồ thị $R_s(t)$ trực tiếp theo thời gian thực và cập nhật bảng chênh lệch. Hai nút **`⬇ Tải CSV Chi Tiết (N mẫu)`** và **`⬇ Tải CSV Tóm Tắt`** luôn hiển thị trên thanh công cụ và tự bật sáng ngay khi có mẫu dữ liệu (tải được ngay cả trong lúc đang chạy).
    - **Benchmark đa tập nhanh (5G-LENA Split-UE tách biệt):** Mở mục **`⚡ Benchmark Đa Tập (Chạy nhanh trên 5G-LENA Split-UE tách biệt)`**, chọn số tập (`3 / 5 / 10` tập) và mức mật độ user (`J = 30`, `J = 30, 60, 80`, hoặc `J = 20, 40, 60, 80`), bấm **`⚡ Benchmark Đa Tập (5G-LENA)`** để sinh bảng trung bình nhiều hạt giống, ảnh `comparison_vehicle_vs_uav.png` và tải kết quả qua nút **`⬇ Tải CSV Đa Tập`**.
 6. **Giám sát Động Cơ 5G-LENA Full-Stack (`📡 Động Cơ Mô Phỏng 5G-LENA Full-Stack (nr v5.3 · Split-UE)`):**
-   - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~40 ms/bước (~24 Hz)`** ở cả `J = 80` UE (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
+   - **Kiến trúc Multi-Fidelity / Split-UE (`LENA_FG_USERS=8` mặc định):** 5G-LENA chạy full-stack 3GPP cho `8` UE trọng tâm (gắn nhãn `FG`, ưu tiên URLLC + vùng phủ gần) và gom `N - 8` UE nền (nhãn `BG`) thành tải chiếm dụng RBG (`SetDlNotchedRbgMask`) + nhiễu nền IoT (`SetNoiseFigure`), đạt **`~92 ms/bước` (`~104.5 ms` song song 2 Worker)** ở cấu hình Massive MIMO `16e/4p` (và **`~40 ms/bước` / `~24 Hz`** ở chế độ SISO `--mimo=0`), nằm gọn trong chu kỳ `150 ms` của ROS 2 (chi tiết tại [MULTI_FIDELITY_5GLENA_SPLIT_UE.md](MULTI_FIDELITY_5GLENA_SPLIT_UE.md)).
    - Hiển thị trực tiếp tốc độ UDP thực của tầng `FG`, độ trễ RLC/HARQ, tỷ lệ nhận gói PDR, số RBG nền chiếm / IoT nền, thời gian `compute_ms` và hỗ trợ trỏ `Host:Port` sang laptop thứ 2 qua mạng LAN.

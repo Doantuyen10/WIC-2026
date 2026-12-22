@@ -34,7 +34,7 @@ Tài liệu này được cấu trúc bám sát **8 tiêu chí chấm điểm (t
 
 ### 1.2. Hạn chế của giải pháp xe phát sóng cơ động truyền thống (COW) trong địa hình Việt Nam
 Hiện nay, phương án ứng cứu phổ biến của các nhà mạng và lực lượng chức năng là điều động **xe phát sóng cơ động (COW — Cell on Wheels)** tới rìa vùng thảm họa. Tuy nhiên, thực tiễn triển khai gặp 3 điểm nghẽn lớn:
-1. **Suy hao che khuất đô thị nặng (Dense Urban NLoS):** Tại các khu đô thị Việt Nam nhiều nhà cao tầng (`20–34 m`), ngõ hẹp và cây xanh dày đặc, cột ăng-ten trên xe cơ động chỉ cao khoảng `20–25 m` nên tia sóng phần lớn bị chặn tầm nhìn thẳng (NLoS), suy hao nhanh qua tường bê tông và tán lá.
+1. **Suy hao che khuất mặt đất nặng (NLoS):** Tại các vùng lũ lụt liên xã nhà thấp tầng miền Trung (`5 × 5 km`, `2.8–8.4 m` kèm tán cây) cũng như khu đô thị nhiều nhà cao tầng, cột ăng-ten trên xe cơ động chỉ cao khoảng `20–25 m` nên tia sóng phần lớn bị chặn tầm nhìn thẳng theo **3GPP TR 38.901 `UMa-Terrestrial`** (`LoS ~1.3–3.6%`, bán kính phủ chỉ **`R_5dB ≈ 487 m`**).
 2. **Không thể tiến sâu vào tâm vùng thảm họa:** Đường sá bị ngập sâu, chia cắt do lũ hoặc sạt lở khiến xe cơ giới nặng không thể tiếp cận khu vực dân cư bị cô lập, buộc xe phải đỗ ở bãi chỉ huy an toàn ngoài rìa.
 3. **Thiếu liên kết truyền dẫn và ưu tiên lưu lượng khẩn cấp:** Khi mật độ thiết bị trong vùng cô lập tăng cao đột biến (người dân đồng loạt gọi cứu trợ, gửi vị trí), mạng không phân tách ưu tiên dễ bị nghẽn cục bộ, làm chậm liên lạc chỉ huy của lực lượng cứu hộ.
 
@@ -58,24 +58,13 @@ Hiện nay, phương án ứng cứu phổ biến của các nhà mạng và l�
 |---|---|---|---|
 | **1. Lực lượng cứu hộ, cứu nạn & y tế tuyến đầu** | Tiến vào vùng ngập sâu/đổ nát không có sóng; cần truyền tọa độ GPS, trạng thái nạn nhân, lệnh điều phối liên tục; dễ bị nghẽn băng thông bởi lưu lượng dân sự. | Độ tin cậy cao (PDR cao), độ trễ thấp, được bảo vệ đường truyền ưu tiên tuyệt đối. | **Slice `URLLC`** (`NrQosFlow::NGBR_LOW_LAT_EMBB`, trọng số lập lịch `×1.35`, gói `256 B / 2 ms`, luôn ưu tiên vào tầng `FG` full-stack). |
 | **2. Người dân mắc kẹt trong vùng thiên tai** | Bị cô lập trong nhà cao tầng/khu ngập, điện thoại mất sóng hoàn toàn; di chuyển tìm nơi trú ẩn, cần gửi tin báo vị trí an toàn và nhận cảnh báo thiên tai. | Kết nối 5G ổn định trên điện thoại phổ thông (không cần thiết bị chuyên dụng), phủ sóng công bằng cả vùng khuất sóng. | **Slice `eMBB`** (`NrQosFlow::GBR_CONV_VOICE`, gói `768 B / 2 ms`, chia sẻ OFDMA động); AI `SPOR` tối ưu tỷ lệ người dùng được phục vụ ($R_s$). |
-| **3. Đơn vị vận hành & chỉ huy** *(Ban chỉ đạo PCTT, Quân đội, Nhà mạng)* | Không thể đưa xe COW vào tâm vùng lũ; thiếu công cụ trực quan để điều động UAV và đánh giá chất lượng mạng 5G theo thời gian thực. | Đứng tại bãi chỉ huy an toàn, giám sát KPI mạng (CQI, tốc độ, độ trễ, Backhaul), chuyển đổi chế độ AI tự động/thủ công linh hoạt. | **Xe thông tin cơ động 6×6** tại bãi chỉ huy `(240, 240 m)` với cột ăng-ten `25 m` + **5G IAB Backhaul** (`40 MHz`, MIMO `12 dBi`) + **Web Dashboard (`:8080`)**. |
+| **3. Đơn vị vận hành & chỉ huy** *(Ban chỉ đạo PCTT, Quân đội, Nhà mạng)* | Không thể đưa xe COW vào tâm vùng lũ; thiếu công cụ trực quan để điều động UAV và đánh giá chất lượng mạng 5G theo thời gian thực. | Đứng tại bãi chỉ huy an toàn, giám sát KPI mạng (CQI, tốc độ, độ trễ, Backhaul), chuyển đổi chế độ AI tự động/thủ công linh hoạt. | **Xe thông tin cơ động 6×6** tại bãi chỉ huy `(600, 600 m)` với cột ăng-ten `25 m` + **5G IAB Backhaul** (`40 MHz`, Donor `10 W / +24 dBi`) + **2 Parallel Shadow NS-3 Workers** + **Web Dashboard (`:8080`)**. |
 
 ### 2.2. Bằng chứng kỹ thuật xác thực vấn đề (Đo đạc trên 5G-LENA Full-Stack)
-Để chứng minh vấn đề mất vùng phủ của xe phát sóng mặt đất trong đô thị dày đặc không chỉ là giả định lý thuyết, nhóm đã dựng kịch bản đối chứng trực tiếp **`Xe Phát Trực Tiếp` (`vehicle_direct`)** vs **`UAV-gNB SPOR`** trên máy chủ mô phỏng chuẩn 3GPP **`5G-LENA nr v5.3` Split-UE** ([uav_iot_5glena_server.cc](ns3_sim/uav_iot_5glena_server.cc)):
+Để chứng minh vấn đề mất vùng phủ của xe phát sóng mặt đất trong thiên tai không chỉ là giả định lý thuyết, nhóm đã dựng kịch bản đối chứng trực tiếp **`Xe Phát Trực Tiếp` (`vehicle_direct`)** vs **`UAV-gNB SPOR`** trên máy chủ mô phỏng chuẩn 3GPP **`5G-LENA nr v5.3` Split-UE** ([uav_iot_5glena_server.cc](ns3_sim/uav_iot_5glena_server.cc)):
 
-#### A. Thực nghiệm trên kịch bản chuẩn hóa `5G-LENA Split-UE` (`comparison_results/split_ue_benchmark.json`)
-Cấu hình kiểm thử: băng tần `3.5 GHz` (`n78`), băng thông `20 MHz` ($\mu = 0$, `106 RBG`), mô hình kênh `3GPP TR 38.901 UMa` + Urban Clutter `+4.0 dB` + Al-Hourani Dense Urban ($\eta = 12.08, \varsigma = 0.11$), tải cao `J = 80` user di động, xác suất nhu cầu `P_i = 0.5`:
-
-| Chỉ số đo trên 5G-LENA Split-UE | `Xe Phát Trực Tiếp` (`25 m` tại `(240, 240 m)`) | `UAV-gNB` (`50–100 m` trong vùng phủ) | Mức cải thiện thực nghiệm |
-|---|---:|---:|---|
-| **Tỷ lệ phục vụ ($R_s$)** | `4.8%` | **`57.3%`** | **Gấp ~11.9 lần** |
-| **Tổng thông lượng (`Rate`)** | `1.26 Mbps` | **`48.91 Mbps`** | **Gấp ~38.8 lần** |
-| **Độ trễ gói (`Delay`)** | `103.83 ms` | **`11.24 ms`** | **Giảm ~9.2 lần** |
-| **Tỷ lệ nhận gói (`PDR`)** | `14.7%` | **`95.0%`** | **Tăng +80.3 điểm %** |
-| **SNR trung bình** | `-9.7 dB` | **`+12.4 dB`** | Vượt ngưỡng giải mã `5.0 dB` |
-
-#### B. Thực nghiệm đa tập trên vùng lũ liên xã `5 km × 5 km` (`comparison_results/comparison_summary.csv` — `16e/4p`, `TR 36.777 UMa-AV`, `2 Parallel NS-3 Workers`)
-Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×2` 16 anten/4 ports, `DirectPathBeamforming`, kênh 3D `TR 36.777 UMa-AV` cho UAV vs `TR 38.901 UMa-Terrestrial` cho Xe, **AI `SPOR` đã huấn luyện lại cho `5×5 km`**, `P_i = 0.5`, `58.6 s`):
+#### A. Thực nghiệm đa tập bản hiện hành — Vùng lũ liên xã `5 km × 5 km` (`comparison_results/comparison_summary.csv`, `16e/4p`, `TR 36.777 UMa-AV`, `2 Parallel NS-3 Workers`)
+Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×2` 16 anten/4 ports, `DirectPathBeamforming`, kênh 3D `TR 36.777 UMa-AV` cho UAV vs `TR 38.901 UMa-Terrestrial` cho Xe, **AI `SPOR` đã huấn luyện lại cho `5×5 km`**, `P_i = 0.5`, `58.1 s`):
 
 | Mật độ (`J`) | Chế độ | Tỷ lệ phục vụ TB ($R_s$) | Tốc độ (Mbps) | Độ trễ TB (ms) | SNR / CQI TB | K/c TB (m) | Backhaul 5G IAB (Mbps / SNR) |
 |:---:|---|---:|---:|---:|---:|---:|---:|
@@ -86,7 +75,7 @@ Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×
 | **80** | `vehicle_direct` (`25 m`) | `0.04%` (±0.05%) | `0.05` | `44.8` | `0.0 dB` / `0.1` | `3328.9` | *(chỉ Access)* |
 | **80** | `uav_spor` (`50–100 m`) | **`73.83%`** (±2.81%) | **`69.25`** | **`14.0`** | **`14.1 dB` / `8.7`** | **`1888.8`** | **`352.67` / `26.40 dB`** |
 
-#### B2. Chứng minh vai trò tối ưu quỹ đạo của AI `SPOR` (đối chứng 4 bậc, pha xác lập `t ≥ 25`, 5 tập × `J = 60`, `P_i = 0.5`)
+#### B. Chứng minh vai trò tối ưu quỹ đạo của AI `SPOR` (đối chứng 4 bậc, pha xác lập `t ≥ 25`, 5 tập × `J = 60`, `P_i = 0.5`)
 | Chiến lược trên vùng lũ `5 km × 5 km` | $R_s$ (%) | Tốc độ (Mbps) | SNR TB | K/c TB (m) | Delay (ms) |
 |---|---:|---:|---:|---:|---:|
 | 1. `VEH_direct` (`25 m`, `(600, 600)`) | `0.43%` | `0.49` | `0.9 dB` | `3036.0` | `43.02` |
@@ -95,13 +84,24 @@ Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×
 | **4. `SPOR` (AI bay tự hành bám cụm)** | **`84.22%`** | **`79.92`** (`+14.0%`) | **`22.0 dB`** | **`1355.3`** | **`8.68`** |
 
 #### C. Kiểm thử tích hợp khép kín (`scripts/verify_system.py` ở `J = 60`, `16e/4p` + `2 Parallel NS-3 Workers`)
-- `UAV + SPOR`: **`67.74 Mbps`**, $R_s = \mathbf{96.9\%}\;(31/32)$, `RI = 1.38/2`, `LoS = 74.9%`, `SNR(FG=19.7 dB, BG=14.4 dB)`, `Delay = 6.83 ms`, `PDR = 83.8%`, `Sticky = 7/8 Reassign = 0`, `compute = 92.3 ms`.
+- `UAV + SPOR`: **`67.74 Mbps`**, $R_s = \mathbf{96.9\%}\;(31/32)$, `MIMO = 2x4x2(16e/4p)x1x2x2`, `RI = 1.38/2`, `RBG = 88/106`, `IoT = +3.86 dB`, `LoS = 74.9%`, `SNR(FG=19.7 dB, BG=14.4 dB)`, `Delay = 6.83 ms`, `PDR = 83.8%`, `Sticky = 7/8 Reassign = 0`, `compute = 92.3 ms`.
 - Đối chứng song song 2 Worker (`Wall = 104.5 ms`): `UAV` **`81.2%` (`55.81 Mbps`, `R_5dB = 2176 m`)** vs `Xe` **`9.4%` (`4.99 Mbps`, `R_5dB = 487 m`, `LoS = 1.3%`)**.
 
-#### D. Kết quả đo So Sánh Live 2 phút/pha (`wic2026_live_summary_2026-12-20T08-19-56.csv`)
-Đo trực tiếp trên vòng đồng mô phỏng **Gazebo + ROS 2 + 5G-LENA Split-UE** (`600` mẫu/pha):
+#### D. Tham khảo lịch sử — Thực nghiệm SISO `2 × 2 km` & Nhật ký Live `20/12/2026`
+*(Giữ lại để đối chứng tính nhất quán khi tách biệt nâng cấp `Split-UE` và `Massive MIMO 16e/4p`)*:
+- **Benchmark tăng tốc `Split-UE` (*lịch sử SISO `--mimo=0`, `2 × 2 km`, `comparison_results/split_ue_benchmark.json`*, `J = 80, P_i = 0.5`):**
 
-| Kịch bản (Live) | Số mẫu | $R_s$ (%) | User PV / Nhu cầu | Tốc độ (Mbps) | K/c TB (m) | Delay (ms) | PDR (%) | Backhaul IAB |
+| Chỉ số đo (`5G-LENA Split-UE`, SISO lịch sử) | `Xe Phát Trực Tiếp` (`25 m`) | `UAV-gNB` (`50–100 m`) | Mức cải thiện thực nghiệm |
+|---|---:|---:|---|
+| **Tỷ lệ phục vụ ($R_s$)** | `4.8%` | **`57.3%`** | **Gấp ~11.9 lần** |
+| **Tổng thông lượng (`Rate`)** | `1.26 Mbps` | **`48.91 Mbps`** | **Gấp ~38.8 lần** |
+| **Độ trễ gói (`Delay`)** | `103.83 ms` | **`11.24 ms`** | **Giảm ~9.2 lần** |
+| **Tỷ lệ nhận gói (`PDR`)** | `14.7%` | **`95.0%`** | **Tăng +80.3 điểm %** |
+| **SNR trung bình** | `-9.7 dB` | **`+12.4 dB`** | Vượt ngưỡng giải mã `5.0 dB` |
+
+- **Nhật ký đo So Sánh Live 2 phút/pha (*phiên SISO trước nâng cấp, `20/12/2026`*, `wic2026_live_summary_2026-12-20T08-19-56.csv`, `600` mẫu/pha):**
+
+| Kịch bản (Live `20/12/2026`) | Số mẫu | $R_s$ (%) | User PV / Nhu cầu | Tốc độ (Mbps) | K/c TB (m) | Delay (ms) | PDR (%) | Backhaul IAB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | **Xe Phát Trực Tiếp** | `600` | `19.01%` | `3.87 / 20.38` | `10.37` | `1186.0` | `49.17` | `45.33%` | `DIRECT_TX` |
 | **UAV-gNB + SPOR (Toàn pha)** | `600` | `25.60%` | `5.12 / 20.19` | `13.37` | `852.3` | `40.43` | `61.86%` | `528.52 Mbps` (`39.77 dB`) |
@@ -128,12 +128,12 @@ Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×
 ### 3.2. Tính hòa nhập (Inclusivity)
 - **Công bằng hóa khả năng tiếp cận sóng (Fairness-by-Design):** Trong [uav_relay_env.py](ppo/uav_relay_env.py), hàm thưởng đa mục tiêu của `SPOR` có dạng:
   $$r_t = 0.4\,r_{\mathrm{dtr}} + 0.4\,r_{\mathrm{ser}} - 0.2\,r_{\mathrm{dis}}$$
-  Với trọng số `0.4` cho tỷ lệ người dùng được phục vụ ($r_{\mathrm{ser}}$) và phạt khoảng cách ($-0.2\,r_{\mathrm{dis}}$), AI không cho phép UAV "đứng yên phục vụ một nhóm nhỏ ở gần để ăn điểm thông lượng", mà buộc phải cơ động bám theo cụm người dùng phân tán để giảm khoảng cách phục vụ trung bình (xuống `764.66 m` so với `1077.25 m` của `DDPG` và `1071.01 m` của `FP` trong `evaluation.json`).
+  Với trọng số `0.4` cho tỷ lệ người dùng được phục vụ ($r_{\mathrm{ser}}$) và phạt khoảng cách ($-0.2\,r_{\mathrm{dis}}$), AI không cho phép UAV "đứng yên phục vụ một nhóm nhỏ ở gần để ăn điểm thông lượng", mà buộc phải cơ động bám theo cụm xã cô lập: giảm khoảng cách phục vụ trung bình xuống **`1556.13 m`** so với **`3012.43 m`** của `FP` trong `ppo_model_meta.json` (`1355.3 m` so với `1449.8 m` của `FP_center` và `3036.0 m` của `VEH` trên `5G-LENA` live; ở bản tiền chuẩn hóa `evaluation.json`: `764.66 m` vs `1077.25 m` của `DDPG`).
 - **Hòa nhập đa đối tượng trên cùng hạ tầng:** Cơ chế **5G Network Slicing** bảo vệ luồng cứu hộ `URLLC` nhưng vẫn phân bổ băng thông động `OFDMA` cho người dân (`eMBB`) qua bộ lập lịch tỷ lệ công bằng `NrMacSchedulerOfdmaPF`.
 - **Không đòi hỏi phần cứng đầu cuối đặc thù:** Người dân sử dụng trực tiếp điện thoại 5G thương mại hỗ trợ băng tần `n78 (3.5 GHz)` thay vì phải trang bị máy bộ đàm hay thiết bị vệ tinh đắt đỏ.
 
 ### 3.3. Tính bền vững (Sustainability)
-- **Tối ưu hiệu suất năng lượng bay (Energy Efficiency):** Dự án tích hợp mô hình công suất đẩy cánh quạt vật lý (*Zeng et al., 2019*) `propulsion_power(velocity)` trong [uav_bs_env.py](ppo/uav_bs_env.py) và theo dõi mức tiêu hao pin (`E_MAX_JOULES = 40000.0`, `ee_kbit_per_j`, `battery_pct`) trong [ppo_bridge.py](ppo/ppo_bridge.py). `SPOR` đạt hiệu suất năng lượng **`0.9989 Mbit/J`** ở tập kiểm định 30 user (và **`0.4718 Mbit/J`** khi tái huấn luyện dưới mô hình kênh 3GPP TR 38.901 UMa cho `80` user).
+- **Tối ưu hiệu suất năng lượng bay (Energy Efficiency):** Dự án tích hợp mô hình công suất đẩy cánh quạt vật lý (*Zeng et al., 2019*) `propulsion_power(velocity)` trong [uav_bs_env.py](ppo/uav_bs_env.py) và theo dõi mức tiêu hao pin (`E_MAX_JOULES = 40000.0`, `ee_kbit_per_j`, `battery_pct`) trong [ppo_bridge.py](ppo/ppo_bridge.py). `SPOR` đạt hiệu suất năng lượng **`0.4634 Mbit/J`** trên vùng lũ **`5 × 5 km`** (`TR 36.777 UMa-AV`, `v_max = 25 m/s`) và **`0.9989 Mbit/J`** ở tập kiểm định tiền chuẩn hóa.
 - **Tận dụng hạ tầng sẵn có, giảm lãng phí xây dựng:** Kiến trúc **5G IAB Backhaul** sử dụng liên kết không dây tới xe thông tin cơ động sẵn có của lực lượng chức năng/nhà mạng, không cần kéo cáp tạm hay dựng cột cố định gây phát sinh rác thải công nghiệp sau thảm họa.
 - **Diễn tập và huấn luyện không phát thải qua Digital Twin:** Hệ thống đóng gói bằng `Dockerfile` và `docker-compose.yml` cho phép huấn luyện AI, diễn tập kịch bản thiên tai nhiều lần trên môi trường số mà không tiêu tốn nhiên liệu bay, không gây tiếng ồn hay rủi ro hư hỏng UAV thật.
 
@@ -142,8 +142,8 @@ Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×
 > | Nhóm tác động | Chỉ số đo lường (KPI) | Kết quả hiện tại trên PoC | Mục tiêu triển khai thực tế (1–3 năm) |
 > |---|---|---|---|
 > | *Xã hội* | Thời gian khôi phục phủ sóng vùng lõm | `[Mô phỏng cất cánh tức thời]` | `[VD: < 15 phút từ khi xe tới bãi chỉ huy]` |
-> | *Hòa nhập* | Tỷ lệ người dùng có sóng trong vùng phủ (`R_s`) | `57.3%` ở `J=80` (gấp `11.9×` xe trực tiếp) | `[Mục tiêu theo mật độ dân cư...]` |
-> | *Bền vững* | Hiệu suất năng lượng bay (`EE`) & giảm chi phí diễn tập | `0.4718–0.9989 Mbit/J` | `[Mục tiêu thời gian bay/tái sử dụng pin...]` |
+> | *Hòa nhập* | Tỷ lệ người dùng có sóng trong vùng phủ (`R_s`) | `80.95%` (`J=60`) / `73.83%` (`J=80`) vs `0.25%` / `0.04%` xe trực tiếp | `[Mục tiêu theo mật độ dân cư...]` |
+> | *Bền vững* | Hiệu suất năng lượng bay (`EE`) & giảm chi phí diễn tập | `0.4634–0.9989 Mbit/J` | `[Mục tiêu thời gian bay/tái sử dụng pin...]` |
 
 ---
 
@@ -168,7 +168,7 @@ Hệ thống là một vòng lặp điều khiển thời gian thực khép kín
 │  • ns3_co_sim_bridge (~6.7 Hz / 150 ms): Giao tiếp UDP tới 5G-LENA      │
 │  • live_dashboard_node: Cầu nối ROS 2 ↔ Web & chạy benchmark            │
 └───────────▲───────────────────────────────────────────▲─────────────────┘
-            │ Gazebo Transport (ros_gz_bridge)          │ UDP (:9998)
+            │ Gazebo Transport (ros_gz_bridge)          │ UDP (:9998 + Shadow :9999)
 ┌───────────┴───────────────────────┐   ┌───────────────┴─────────────────┐
 │ LỚP 1: Mô phỏng vật lý 3D         │   │ LỚP 3: Lõi 5G NR Full-Stack     │
 │ Gazebo Sim 8 (worlds/, models/)   │   │ C++ ns-3-dev + 5G-LENA nr v5.3  │
@@ -185,7 +185,7 @@ So sánh nhanh với các lựa chọn thay thế cho thấy **5G NR** giải qu
 |---|---|---|---|---|
 | **Tương thích điện thoại người dân** | Cần bắt SSID thủ công, tầm phủ hẹp | Tương thích tốt | Đa số điện thoại phổ thông chưa hỗ trợ trực tiếp hoặc tốc độ rất thấp | **Kết nối trực tiếp thiết bị 5G `n78` phổ thông** |
 | **Ưu tiên lưu lượng cứu hộ** | Không có QoS Slicing chuẩn viễn thông | Hạn chế ở QCI cơ bản | Băng thông chia sẻ, trễ truyền dẫn lớn | **5G Network Slicing (`URLLC` vs `eMBB`) qua `NrQosFlow` & `NrMacSchedulerOfdmaPF`** |
-| **Truyền dẫn ngược không dây** | Phải tự thiết kế relay riêng, dễ nhiễu | Cần tuyến microwave/cáp riêng | Chi phí thiết bị đầu cuối bay cao | **5G IAB Backhaul chuẩn 3GPP (`40 MHz`, MIMO `+12 dBi`) nối UAV ↔ Xe 6×6** |
+| **Truyền dẫn ngược không dây** | Phải tự thiết kế relay riêng, dễ nhiễu | Cần tuyến microwave/cáp riêng | Chi phí thiết bị đầu cuối bay cao | **5G IAB Backhaul chuẩn 3GPP (`40 MHz`, Donor `10 W / +24 dBi`) nối UAV ↔ Xe 6×6** |
 | **Thích ứng kênh đô thị NLoS** | CSMA/CA dễ sụp đổ khi đông user | Điều chế tối đa thấp hơn 5G | Bị suy hao nặng khi vào trong nhà/che khuất | **OFDMA + AMC 3GPP TS 38.214 (`QPSK`–`256QAM`, `CQI 1–15`, `HARQ`)** |
 
 ### 4.3. Chi tiết thông số chuẩn 3GPP & Mô hình AI đã hiện thực hóa
@@ -195,12 +195,12 @@ So sánh nhanh với các lựa chọn thay thế cho thấy **5G NR** giải qu
    - **Mô hình kênh 3D theo độ cao (`ThreeGppUmaAvChannelConditionModel`):** gắn thẳng vào `SpectrumChannel` của `5G-LENA` và tầng `BG` — **UAV (`50–100 m`)** dùng **3GPP TR 36.777 Table B-1 (`UMa-AV`, `R_5dB ≈ 1.8–2.2 km`, `LoS ~85–93%`)** phù hợp vùng lũ lụt ngoại ô/nhà thấp tầng miền Trung; **Xe mặt đất (`25 m`)** dùng **3GPP TR 38.901 Table 7.4.2-1 (`UMa-Terrestrial`, `R_5dB ≈ 487 m`, `LoS ~2%`)**.
    - **Sticky FG & 2 Parallel Shadow NS-3 Workers:** giữ ổn định slot FG với ngưỡng bàn giao khoảng cách (`1600 m / +350 m` trên vùng **`5 km × 5 km`**), lọc gói cũ `g_slotResetSimTime`, và chạy song song 2 tiến trình NS-3 (`:9998` UAV chính + `:9999` Xe đối chứng tức thời theo `req_step_id`).
    - **Network Slicing & Đo PHY thực:** Tách `URLLC` (`NrQosFlow::NGBR_LOW_LAT_EMBB`, ưu tiên `×1.35`, gói `256 B / 2 ms`) và `eMBB` (`NrQosFlow::GBR_CONV_VOICE`, trọng số `×1.0`, gói `768 B / 2 ms`); đọc trực tiếp trace `DlDataSinr` và `CqiFeedbackTrace` để ánh xạ `CQI (1–15)`, `MCS (0–27)`, điều chế `QPSK → 16QAM → 64QAM → 256QAM`.
-   - **Tuyến 5G IAB Backhaul:** Theo chuẩn **3GPP TR 36.777 (`UMa-AV`)** giữa UAV-gNB (`50–100 m`) và cột ăng-ten xe quân sự (`25 m` tại `(240, 240 m)`), băng thông `40 MHz`, MIMO beamforming gain `+12 dBi`.
+   - **Tuyến 5G IAB Backhaul:** Theo chuẩn **3GPP TR 36.777 (`UMa-AV`)** giữa UAV-gNB (`50–100 m`) và cột ăng-ten xe quân sự (`25 m` tại `(600, 600 m)`), băng thông `40 MHz`, Donor `10 W (40 dBm)`, ăng-ten định hướng **`+24 dBi`** (`353–467 Mbps`, `26.4–35.1 dB`).
 
 2. **Tác tử AI `SPOR` (`ppo/spor_models.py`, `ppo/results/evaluation.json`, `ppo/models/ppo_model_meta.json`):**
    - Kiến trúc **SFE-PPO + SGDR** (*Shared Feature Extraction `256 → 256 ReLU`* dùng chung cho Actor và Critic + lịch học *Cosine Annealing with Warm Restarts*), hỗ trợ tối đa `80` user (`MODEL_USER_SLOTS = 80`), suy luận `2 Hz` trên CPU.
-   - **Kết quả chọn thuật toán (`evaluation.json`, 30 tập held-out, `J=30, P_i=0.5`):** `SPOR` đạt `mean_step_reward = 0.6925` và `service_ratio = 64.94%`, **vượt `+62.19%` về tỷ lệ phục vụ so với `PPO` (`40.04%`)** và **`+72.94%` so với `DDPG` (`37.55%`)**, đồng thời giảm khoảng cách phục vụ trung bình **`29.02%`** so với `DDPG` (`764.66 m` vs `1077.25 m`).
-   - **Kiểm định mô hình `SPOR` 80-user dưới kênh 3GPP TR 38.901 UMa (`ppo_model_meta.json`, 300.000 bước / 3.000 tập):** `mean_step_reward = 0.5992`, `sum_rate_mbps = 73.299`, `service_ratio = 42.33%`, `avg_service_dist_m = 772.52 m`, `ee_mbit_per_j = 0.4718 Mbit/J`.
+   - **Kết quả chọn thuật toán (*lịch sử tiền chuẩn hóa*, `evaluation.json`, 30 tập held-out, `J=30, P_i=0.5`):** `SPOR` đạt `mean_step_reward = 0.6925` và `service_ratio = 64.94%`, **vượt `+62.19%` về tỷ lệ phục vụ so với `PPO` (`40.04%`)** và **`+72.94%` so với `DDPG` (`37.55%`)**, đồng thời giảm khoảng cách phục vụ trung bình **`29.02%`** so với `DDPG` (`764.66 m` vs `1077.25 m`).
+   - **Kiểm định mô hình `SPOR` 80-user tái huấn luyện trên vùng lũ `5 × 5 km` (`TR 36.777 UMa-AV` + `16e/4p`, `ppo_model_meta.json`, 300.000 bước / `169.4 s`, `v_max = 25 m/s`):** `mean_step_reward = 0.6703`, `norm_dtr = 0.9161`, `sum_rate_mbps = 166.175`, `service_ratio = 47.57%` (vs `FP` `30.56%`), `avg_service_dist_m = 1556.13 m` (vs `FP` `3012.43 m`), `ee_mbit_per_j = 0.4634 Mbit/J`.
 
 ---
 
@@ -213,20 +213,20 @@ Dự án sở hữu **4 điểm sáng tạo kỹ thuật cốt lõi** được h
 - **Bài toán nghẽn cổ chai gốc:** Khi mô phỏng nguyên khối (`Monolithic`) `60–80` thực thể `NrUeNetDevice` full-stack trong luồng đơn nhân của NS-3, mỗi bước `20 ms` tốn tới `740.1 ms` (`1.4 Hz` ở `J=60`) và `489.2 ms` (`2.0 Hz` ở `J=80`, thời gian warm-up `2.27 s`), khiến đồng mô phỏng real-time với Gazebo + ROS 2 bị đứng/vỡ nhịp.
 - **Giải pháp sáng tạo Split-UE (`--fg-users=8 --max-users=80`):**
   1. Tách `K = 8` UE trọng tâm (`FG`, ưu tiên `URLLC` cứu hộ trước rồi đến `eMBB` gần trạm phát) chạy **100% full-stack 3GPP** (`NrGnbPhy`, `NrUePhy`, `NrChannelHelper` UMa, `NrMacSchedulerOfdmaPF`, `HARQ`, `RLC`, `PDCP`, `NrPointToPointEpcHelper`, UDP).
-  2. Tính kênh 3GPP TR 38.901 UMa cho `N - 8` UE nền (`BG`) với chi phí chỉ `~39–74 µs`, sau đó **tiêm trực tiếp** hai tác động vật lý thật vào ngăn xếp 5G-LENA:
+  2. Tính kênh **`3GPP TR 36.777 UMa-AV / TR 38.901 UMa + breakpoint + độ lợi tạo chùm 16e/4p`** cho `N - 8` UE nền (`BG`) với chi phí chỉ `~39–74 µs`, sau đó **tiêm trực tiếp** hai tác động vật lý thật vào ngăn xếp 5G-LENA:
      - Gọi `NrMacSchedulerNs3::SetDlNotchedRbgMask()` để chiếm dụng thật các RBG tải nền trên `106 RBG` của bộ lập lịch MAC.
      - Gọi `NrUePhy::SetNoiseFigure()` để tiêm mức tăng nhiễu nền IoT ($\Delta\text{NF}_{\mathrm{bg}}$) vào `NrInterference`, làm thay đổi thực sự SINR, CQI, MCS và BLER của các UE `FG`.
-- **Hiệu quả định lượng (`comparison_results/split_ue_benchmark.json`):**
-  - Tăng tốc bước mô phỏng: **`4.98×` (`J=30`)**, **`18.65×` (`J=60`)**, **`11.98×` (`J=80`)**.
+- **Hiệu quả định lượng (`comparison_results/split_ue_benchmark.json` — lịch sử SISO `--mimo=0`, & bản hiện hành `16e/4p`):**
+  - Tăng tốc bước mô phỏng (SISO vs `Monolithic`): **`4.98×` (`J=30`)**, **`18.65×` (`J=60`)**, **`11.98×` (`J=80`)**.
   - Rút ngắn khởi động warm-up: tới **`36.63×`** (`2.271 s → 0.062 s` ở `J=80`).
-  - Duy trì tốc độ ổn định **`~40 ms/bước (~24–25 Hz)`**, đáp ứng dư dả chu kỳ `150 ms (~6.7 Hz)` của vòng ROS 2 + Gazebo.
+  - Tốc độ thực tế: **`~40 ms/bước (~24–25 Hz)`** ở SISO và **`~92 ms/bước` (`~104.5 ms` song song 2 Worker)** ở cấu hình **Massive MIMO `16e/4p`**, đáp ứng dư dả chu kỳ `150 ms (~6.7 Hz)` của vòng ROS 2 + Gazebo.
 
-### 5.2. Mô hình phối hợp lai UAV-gNB + Xe thông tin quân sự 6×6 (5G IAB + NTN)
-- Kết hợp ưu thế cơ động tầm cao của UAV-gNB (`x500_base`) với năng lực nguồn điện, cột ăng-ten `25 m` và đường truyền NTN/Core của xe quân sự `ground_base_station` tại vùng an toàn `(240, 240 m)`.
-- Cho phép chuyển đổi nóng trên cùng một hệ thống giữa kịch bản đối chứng `vehicle_direct` (UAV tự bay về Helipad hạ cánh tắt motor) và `SPOR (UAV 5G NR)`.
+### 5.2. Mô hình phối hợp lai UAV-gNB + Xe thông tin quân sự 6×6 (5G IAB + NTN) & 2 Parallel Shadow Workers
+- Kết hợp ưu thế cơ động tầm cao của UAV-gNB (`x500_base`, gắn mảng `16` anten `2×4×2`) với năng lực nguồn điện, cột ăng-ten `25 m` và đường truyền NTN/Core của xe quân sự `ground_base_station` tại vùng an toàn **`(600, 600 m)`**, liên kết bằng **5G IAB Backhaul `10 W / +24 dBi`**.
+- Cho phép chuyển đổi nóng trên cùng một hệ thống giữa `vehicle_direct` (UAV tự bay về Helipad `(875, 875 m)` hạ cánh tắt motor) và `SPOR (UAV 5G NR)`, đồng thời đánh giá song song cả hai qua **2 Parallel Shadow NS-3 Workers (`:9998` & `:9999`)**.
 
 ### 5.3. Tối ưu hóa liên hợp (Joint Optimization) bằng AI `SPOR` cho 80 user di động
-- Đồng thời tối ưu **quỹ đạo bay 3D `(x, y, h)`**, **liên kết người dùng (User Association)** và **phân bổ băng thông OFDMA** trong môi trường mật độ biến thiên (`20–80` user di động Maxwell–Boltzmann + nhu cầu Poisson) thay vì tối ưu rời rạc từng bài toán.
+- Đồng thời tối ưu **quỹ đạo bay 3D `(x, y, h)`** (`v_max = 25 m/s`), **liên kết người dùng (User Association)** và **phân bổ băng thông OFDMA** trong môi trường cụm xã ngập lụt **`5 × 5 km`** (`20–80` user di động Maxwell–Boltzmann $v_{\mathrm{rms}} = 4.0\text{–}4.5\text{ m/s}$ + nhu cầu Poisson) thay vì tối ưu rời rạc từng bài toán.
 
 ### 5.4. Kiến trúc đồng mô phỏng phân tán qua LAN & Đóng gói chuẩn hóa
 - Hỗ trợ tách riêng động cơ nặng `5G-LENA` sang máy thứ 2 qua mạng LAN bằng `scripts/start_5glena_worker.sh` và đổi `Host:Port` nóng ngay trên Web Dashboard (`ns3_co_sim_bridge.py` nhận qua `/emergency/config`).
@@ -251,9 +251,9 @@ Dự án sở hữu **4 điểm sáng tạo kỹ thuật cốt lõi** được h
 
 ### 6.2. An toàn bay và giới hạn vật lý (Physical & Flight Safety)
 Trong [uav_fleet_controller.py](ros2_ws/src/uav_iot_relay/uav_iot_relay/uav_fleet_controller.py) và [uav_relay_env.py](ppo/uav_relay_env.py):
-- **Khóa vùng hoạt động 3D & giới hạn động học:** Tọa độ bay bị kẹp trong vùng `[0, 2000]² m`, độ cao hoạt động `50–100 m`, vận tốc tối đa `v_max = 15 m/s`, bộ điều khiển bám quỹ đạo `20 Hz` có làm mượt vận tốc (`_smooth_v` trong `ppo_bridge.py`).
+- **Khóa vùng hoạt động 3D & giới hạn động học:** Tọa độ bay bị kẹp trong vùng **`[0, 5000]² m`** (vùng cơ động tích cực `[225, 4775]² m`), độ cao hoạt động `50–100 m`, vận tốc tối đa **`v_max = 25 m/s` (`90 km/h`)**, bộ điều khiển bám quỹ đạo `20 Hz` có làm mượt vận tốc (`_smooth_v` trong `ppo_bridge.py`).
 - **Quy trình cất/hạ cánh an toàn:**
-  - Khi bay chế độ `spor` hoặc `manual` mà UAV đang thấp (`z < 8.5 m` hoặc `< 7.0 m`), bộ điều khiển tự động giữ thăng bằng nâng độ cao trước khi di chuyển ngang vào vùng đô thị có nhà cao tầng (`20–34 m`).
+  - Khi bay chế độ `spor` hoặc `manual` mà UAV đang thấp (`z < 8.5 m` hoặc `< 7.0 m`), bộ điều khiển tự động giữ thăng bằng nâng độ cao trước khi di chuyển ngang vào khu dân cư ngập lụt có nhà cửa (`2.8–8.4 m`), trạm y tế (`8.2 m`) và `96` tán cây xanh.
   - Khi nhận lệnh `land` hoặc chuyển sang `vehicle_direct`, UAV bay về tọa độ Helipad `(-65, -65)` ở độ cao an toàn (`≥ 12.0 m`) trước khi hạ xuống; khi `z < 2.5 m`, vận tốc hạ được hãm trong khoảng `[-0.85, 0.5] m/s`, và motor chỉ tắt (`motors_enabled = False`) khi `z ≤ 0.50 m` và sai số ngang tới Helipad `≤ 2.0 m`.
 - **Liên kết không ngắt kết nối đột ngột (Fail-safe RRC):** Trong `uav_iot_5glena_server.cc`, thuộc tính `EnableRlfDetection` được đặt `false` để tránh rớt phiên kết nối RRC vĩnh viễn khi UAV cơ động hoặc chuyển chế độ khẩn cấp.
 
@@ -285,7 +285,7 @@ Trong [uav_fleet_controller.py](ros2_ws/src/uav_iot_relay/uav_iot_relay/uav_flee
 
 #### Giai đoạn 1 — Ngắn hạn (Mở rộng ngay trên nền tảng mô phỏng hiện có, trích từ `plan.md`)
 1. **Bộ cấu hình đa kịch bản thiên tai (`configs/scenarios.json`) & bản đồ ngập nước:**
-   - Mở rộng từ `urban_flood` (đang chạy) sang `rural_flood` (**3GPP RMa**, vùng rộng `3.5 × 3.5 km`), `high_interference` (nguồn nhiễu đồng kênh), `severe_storm` (suy hao mưa **ITU-R P.838**, `50–100 mm/h`), và `sos_surge` (bão kết nối `80–150+` thiết bị).
+   - Mở rộng từ `suburban_flood_5km` (`5 × 5 km` đang chạy) sang `urban_flood_dense` (đô thị nhà cao tầng), `rural_flood` (**3GPP RMa**, vùng rộng `3.5 × 3.5 km`), `high_interference` (nguồn nhiễu đồng kênh), `severe_storm` (suy hao mưa **ITU-R P.838**, `50–100 mm/h`), và `sos_surge` (bão kết nối `80–150+` thiết bị).
    - Cập nhật `generate_realistic_map_assets.py` sinh lớp mặt nước ngập trong Gazebo (`urban_flood_world.sdf`, `rural_flood_world.sdf`).
 2. **Nâng cấp nghiệp vụ cứu nạn & đối chứng đa công nghệ:**
    - Vòng đời bản tin SOS 2 chặng (`NO_SIGNAL → SOS_PENDING → SOS_DELIVERED`) trong `iot_network_node.py` khi cả Access và IAB Backhaul thông suốt.
@@ -308,9 +308,9 @@ Trong [uav_fleet_controller.py](ros2_ws/src/uav_iot_relay/uav_iot_relay/uav_flee
 | Slide | Nội dung trọng tâm | Tiêu chí chấm điểm tương ứng |
 |---|---|---|
 | **1. Mở đầu & Hook** | Ảnh/video thiên tai mất sóng + câu hỏi: *"Làm sao khôi phục 5G trong 15 phút khi xe COW bị chặn ngoài vùng ngập?"* | Bối cảnh VN (15đ) |
-| **2. Vấn đề & Người dùng** | 3 nhóm người dùng (`URLLC` cứu hộ, `eMBB` dân, Chỉ huy) + số liệu `Xe trực tiếp` chỉ đạt `4.8%` tại `J=80` | Bối cảnh + Người dùng (30đ) |
-| **3. Giải pháp `WIC-2026`** | Kiến trúc phối hợp Xe 6×6 + UAV-gNB + 5G IAB + Slicing `URLLC/eMBB` | Giải pháp 5G (15đ) |
-| **4. Công nghệ lõi & Sáng tạo** | Sơ đồ **Split-UE trên 5G-LENA v5.3** (`18.65×` speedup, `24–25 Hz`) + AI `SPOR` (`+62.19%` vs PPO) | Giải pháp + Sáng tạo (30đ) |
+| **2. Vấn đề & Người dùng** | 3 nhóm người dùng (`URLLC` cứu hộ, `eMBB` dân, Chỉ huy) + số liệu `Xe trực tiếp` chỉ đạt **`0.25%` (`J=60`) / `0.04%` (`J=80`)** trên vùng lũ `5 × 5 km` (vs `80.95% / 73.83%` UAV+SPOR) | Bối cảnh + Người dùng (30đ) |
+| **3. Giải pháp `WIC-2026`** | Kiến trúc phối hợp Xe 6×6 + UAV-gNB (`16e/4p`) + 5G IAB (`10 W / +24 dBi`) + Slicing `URLLC/eMBB` | Giải pháp 5G (15đ) |
+| **4. Công nghệ lõi & Sáng tạo** | Sơ đồ **Split-UE + Massive MIMO `2×4×2` (16e/4p) + 2 Parallel Shadow Workers** (`18.65×` speedup) + đối chứng 4 bậc AI `SPOR` (`+14.0%` tốc độ vs `FP_center`) | Giải pháp + Sáng tạo (30đ) |
 | **5. Demo Live / Video PoC** | Chạy **So Sánh Live** trên Web Dashboard (`Xe Trực Tiếp → SPOR UAV`) + Gazebo 3D | Demo/PoC (5đ) |
 | **6. Tác động & AI có trách nhiệm** | Công bằng phủ sóng, tối ưu năng lượng `Zeng 2019`, HITL override, `SHA-256`, an toàn bay | Tác động + Đạo đức (25đ) |
 | **7. Lộ trình & Mô hình triển khai** | Mở rộng đa kịch bản (`severe_storm`, `sos_surge`) → HITL SDR → Tích hợp đội xe cơ động | Kế hoạch phát triển (10đ) |
@@ -318,7 +318,7 @@ Trong [uav_fleet_controller.py](ros2_ws/src/uav_iot_relay/uav_iot_relay/uav_flee
 ### 7.3. Bộ câu hỏi phản biện trọng tâm (Q&A với Ban Giám khảo)
 
 1. **Hỏi:** *Kiến trúc Split-UE chỉ chạy full-stack cho 8 UE trọng tâm (`FG`), vậy kết quả với 72 UE nền (`BG`) có bị "ảo" không?*
-   - **Gợi ý trả lời:** Không ảo. `FG = 8` chạy full-stack 3GPP từ ứng dụng UDP đến PHY/Channel `UMa` thật; còn tải của `72` UE nền được **tiêm trực tiếp vào MAC Scheduler của 5G-LENA** qua `NrMacSchedulerNs3::SetDlNotchedRbgMask()` (chiếm trung bình `84.1/106 RBG` ở `J=80`) và **tiêm nhiễu nền IoT vào PHY** qua `NrUePhy::SetNoiseFigure()` (`+2.93 dB`). Nhờ vậy, bộ lập lịch PF và giải mã HARQ/AMC của UE `FG` chịu áp lực tài nguyên và nhiễu thật từ hệ sinh thái `80` UE, trong khi tốc độ đạt `~24–25 Hz` (nhanh hơn `11.98×–18.65×` so với bản nguyên khối). Khi cần benchmark offline không cần real-time, chỉ cần đặt `--fg-users=80`.
+   - **Gợi ý trả lời:** Không ảo. `FG = 8` chạy full-stack 3GPP từ ứng dụng UDP đến PHY/Channel **`ThreeGppUmaAvChannelConditionModel`** và **Massive MIMO `2×4×2` (16e/4p)** thật (giữ ổn định bằng **Sticky FG `1600 m / +350 m`** + lọc gói cũ `g_slotResetSimTime` và gắn rõ nhãn nguồn `5G_LENA_MEASURED` vs `BG_ANALYTICAL`); còn tải của UE nền được **tiêm trực tiếp vào MAC Scheduler của 5G-LENA** qua `NrMacSchedulerNs3::SetDlNotchedRbgMask()` (chiếm **`88/106 RBG`** ở `verify_system.py` `J=60`; `84.1/106 RBG` ở benchmark SISO `J=80`) và **tiêm nhiễu nền IoT vào PHY** qua `NrUePhy::SetNoiseFigure()` (**`+3.86 dB`** ở `verify_system.py` `J=60`; `+2.93 dB` ở SISO `J=80`). Thời gian tính bản MIMO `16e/4p` đạt **`92.3 ms`** (**`104.5 ms`** khi chạy song song 2 Worker), vẫn nằm gọn trong chu kỳ `150 ms` của ROS 2 (tăng tốc `11.98×–18.65×` so với bản nguyên khối SISO). Khi cần benchmark offline không cần real-time, chỉ cần đặt `--fg-users=80`.
 
 2. **Hỏi:** *Thời lượng pin UAV hạn chế (thường 25–40 phút), khi hết pin vùng phủ sóng lại mất thì xử lý thế nào?*
    - **Gợi ý trả lời:** Trong hệ thống đã mô hình hóa công suất đẩy cánh quạt (*Zeng et al., 2019*) để tối ưu năng lượng bay (`ee_kbit_per_j`) và hỗ trợ cơ chế quay về Helipad trên xe để hạ cánh an toàn. Trong triển khai thực tế tại bãi chỉ huy có xe 6×6 đi kèm nguồn điện/pin thay thế, giải pháp vận hành theo cơ chế **luân phiên thay pin hoặc cấp nguồn qua dây dẫn nhẹ (tethered UAV)** khi UAV hoạt động gần xe, hoặc triển khai cặp 2 UAV thay phiên nhau.
@@ -331,8 +331,8 @@ Trong [uav_fleet_controller.py](ros2_ws/src/uav_iot_relay/uav_iot_relay/uav_flee
 4. **Hỏi:** *Tại sao không dùng luôn vệ tinh Starlink/NTN phát thẳng xuống điện thoại người dân cho đơn giản?*
    - **Gợi ý trả lời:** Vệ tinh NTN rất hữu ích cho **đường truyền dẫn ngược (Backhaul)** và đó chính là lý do **Xe thông tin 6×6** trong mô hình của nhóm có trang bị chảo **5G NTN**! Tuy nhiên, điện thoại phổ thông của đa số người dân trong nhà hoặc khu che khuất khó thu sóng vệ tinh trực tiếp ở băng thông cao. Dùng **UAV-gNB phát 5G NR n78** tại tầm thấp `50–100 m` làm lớp Access kết hợp **IAB + NTN trên xe** là mô hình bổ trợ tối ưu nhất.
 
-5. **Hỏi:** *Tại sao lại dùng AI (`SPOR`) thay vì cho UAV bay cố định ở giữa bản đồ `(1000, 1000 m)`?*
-   - **Gợi ý trả lời:** Trong thảm họa, người dân và đội cứu hộ không đứng yên mà **di chuyển theo cụm** (mô hình Maxwell–Boltzmann) và phát sinh nhu cầu theo thời gian (Poisson). Thực nghiệm trong `ppo/results/evaluation.json` cho thấy chiến lược đứng cố định (`FP`) chỉ đạt tỷ lệ phục vụ `39.26%` với khoảng cách TB `1071.01 m`, trong khi `SPOR` bám theo cụm người dùng đạt **`64.94%`** và giảm khoảng cách xuống **`764.66 m`**, đồng thời bảo vệ tốt hơn tuyến Backhaul về xe ở `(240, 240 m)`.
+5. **Hỏi:** *Tại sao lại dùng AI (`SPOR`) thay vì cho UAV bay cố định ở giữa bản đồ `(2500, 2500 m)`?*
+   - **Gợi ý trả lời:** Trong thảm họa vùng lũ liên xã **`5 × 5 km`**, người dân và đội cứu hộ không đứng yên tại tâm bản đồ mà **tập trung theo 1–2 cụm xã ngập lụt và di chuyển liên tục** (Maxwell–Boltzmann $v_{\mathrm{rms}} = 4.0\text{–}4.5\text{ m/s}$ + nhu cầu Poisson). Đối chứng 4 bậc trực tiếp trên `5G-LENA` (pha xác lập `t ≥ 25`, 5 tập × `J=60`) cho thấy UAV đứng yên ở tâm **`FP_center (2500, 2500)`** đạt `81.62%` / `70.10 Mbps` / `SNR 17.2 dB` / `Dist 1449.8 m`, trong khi **`SPOR`** bay bám cụm đạt **`84.22%`** / **`79.92 Mbps` (+14.0%)** / **`SNR 22.0 dB`** / **`Dist 1355.3 m`** / **`Delay 8.68 ms`**, đồng thời giữ vững tuyến Backhaul về xe ở **`(600, 600 m)`** *(ngoài ra trên tập tiền chuẩn hóa `ppo/results/evaluation.json`, `SPOR` đạt `64.94%` vs `FP` `39.26%`)*.
 
 ---
 
@@ -367,9 +367,9 @@ Dự án đã có **PoC đồng mô phỏng 4 lớp chạy thực thời gian th
 
 | Thời gian | Thao tác thực hiện trên Demo | Điểm nhấn cho Ban Giám khảo quan sát |
 |---|---|---|
-| **0:00 – 0:45** | Mở song song cửa sổ **Gazebo 3D** và **Web Dashboard (`:8080`)**; chỉ rõ **Xe thông tin 6×6** tại góc `(240, 240 m)`, **UAV-gNB** trên Helipad `(350, 350 m)`, tòa nhà cao tầng & cây xanh tạo NLoS. | Thấy PoC đồng mô phỏng 3D + mạng 5G chạy thật, có phân tách `URLLC` (cứu hộ) và `eMBB` (dân). |
-| **0:45 – 1:30** | Chỉnh tải lên `J = 60` hoặc `80` user, bấm **`▶ Chạy So Sánh Live (30s/pha)`**. Pha 1 chạy **`🚚 Xe Phát Trực Tiếp`**: chỉ rõ UAV hạ cánh ở Helipad, chỉ số $R_s$, thông lượng, delay trên Dashboard rất thấp. | Chứng minh trực quan điểm nghẽn thực tế của xe phát sóng cơ động truyền thống. |
-| **1:30 – 2:30** | Hệ thống tự chuyển sang Pha 2 **`🚀 SPOR (UAV 5G NR)`**: chỉ UAV tự động cất cánh trên Gazebo 3D, bay vào cụm người dùng; quan sát đồ thị $R_s(t)$ vọt lên, bảng **`📡 Động Cơ 5G-LENA Full-Stack`** (`FG=8`, `RBG`, `IoT +dB`, `Delay`, `PDR`, `compute_ms ~40 ms`) và trạng thái **5G IAB Backhaul**. | Chứng minh hiệu quả vượt trội của UAV-gNB + AI `SPOR` + 5G-LENA real-time. |
+| **0:00 – 0:45** | Mở song song cửa sổ **Gazebo 3D** và **Web Dashboard (`:8080`)**; chỉ rõ **Xe thông tin 6×6** tại góc `(600, 600 m)`, **UAV-gNB** (gắn mảng phẳng **`16` anten `2×4×2`**) trên Helipad `(875, 875 m)`, bản đồ ngập lụt liên xã `5 × 5 km` (`1:25`, nhà `2.8–8.4 m`, `10` vùng ngập, `96` cây xanh) và vòng phủ **`Phủ 5dB` / `Lõi 15dB`**. | Thấy PoC đồng mô phỏng 3D + mạng 5G chạy thật, có phân tách `URLLC` (cứu hộ) và `eMBB` (dân). |
+| **0:45 – 1:30** | Chỉnh tải lên `J = 60` hoặc `80` user, bấm **`▶ Chạy So Sánh Live (30s/pha)`**. Pha 1 chạy **`🚚 Xe Phát Trực Tiếp`**: chỉ rõ UAV hạ cánh ở Helipad, vòng phủ `Xe 25m` chỉ **`R_5dB ≈ 487 m`**, chỉ số $R_s$, thông lượng, delay trên Dashboard rất thấp. | Chứng minh trực quan điểm nghẽn thực tế của xe phát sóng cơ động truyền thống. |
+| **1:30 – 2:30** | Hệ thống tự chuyển sang Pha 2 **`🚀 SPOR (UAV 5G NR)`**: chỉ UAV tự động cất cánh trên Gazebo 3D, bay vào cụm xã ngập lụt; quan sát vòng phủ mở rộng **`~2.2 km`**, đồ thị $R_s(t)$ vọt lên, bảng **`📡 Động Cơ 5G-LENA Full-Stack`** (`FG=8`, `MIMO 2×4×2`, `RBG`, `IoT +dB`, `Delay`, `PDR`, `compute_ms ~92 ms`), dòng **`Đối Chứng Song Song (NS-3 #2 · Xe 25m)`** và trạng thái **5G IAB Backhaul (`353–467 Mbps`)**. | Chứng minh hiệu quả vượt trội của UAV-gNB + AI `SPOR` + 5G-LENA real-time. |
 | **2:30 – 3:30** | Tải nhanh **`⬇ Tải CSV Chi Tiết`** / **`⬇ Tải CSV Tóm Tắt`** (luôn hiển thị và tải được ngay cả khi đang chạy; hoặc **`⬇ Tải CSV Đa Tập`** ở mục Benchmark); thử bấm nút **`Manual`** và click một điểm trên bản đồ để chứng minh **Human-in-the-Loop**, sau đó bấm **`Hạ cánh`** để cho thấy quy trình hạ cánh an toàn về Helipad. | Thể hiện tính minh bạch số liệu và **AI có trách nhiệm / an toàn bay**. |
 
 ### 8.4. Tài nguyên ảnh, slide & số liệu minh chứng có sẵn để gắn vào Báo cáo / Slide
