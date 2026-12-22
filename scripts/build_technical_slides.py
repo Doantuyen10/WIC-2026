@@ -456,7 +456,7 @@ def s03_architecture(c):
 
 
 def s04_gazebo(c):
-    draw_chrome(c, 4, "03  •  LỚP 1 — VẬT LÝ 3D", "Gazebo Sim 8 tái hiện vùng ngập lụt thấp tầng 1:10")
+    draw_chrome(c, 4, "03  •  LỚP 1 — VẬT LÝ 3D", "Gazebo Sim 8 tái hiện vùng lũ liên xã 5×5 km (1:25)")
 
     lw = 358
     lh = 358
@@ -478,8 +478,8 @@ def s04_gazebo(c):
     ], rx, TOP_Y - 62, rw, S_BODY, gap=16.0, dot_color=C_MUTED)
 
     draw_box(c, rx, ly + 4, rw, 84, fill=C_SURFACE, stroke=C_BORDER, radius=6, left_line=C_ACC)
-    draw_p(c, "<b>Ánh xạ tọa độ (1:10)</b>", rx + 18, ly + 72, rw - 32, st("mp4", "DVB", 14.0, 18.0, C_INK))
-    draw_p(c, "wx = (gz_x + 100) × 10   |   h = gz_z × 5", rx + 18, ly + 45, rw - 32,
+    draw_p(c, "<b>Ánh xạ tọa độ (1:25)</b>", rx + 18, ly + 72, rw - 32, st("mp4", "DVB", 14.0, 18.0, C_INK))
+    draw_p(c, "wx = (gz_x + 100) × 25   |   h = gz_z × 5", rx + 18, ly + 45, rw - 32,
            st("mc4", "DVM", 12.8, 17.0, C_ACC))
 
 
@@ -841,7 +841,7 @@ def s12_traj_scale(c):
 
 
 def s13_vehicle_vs_uav(c):
-    draw_chrome(c, 13, "12  •  ĐỐI CHỨNG THỰC NGHIỆM", "UAV-gNB phục vụ gấp 10.5× và đạt 113 Mbps tại J = 80")
+    draw_chrome(c, 13, "12  •  ĐỐI CHỨNG 4 BẬC (5×5 KM)", "SPOR vượt cả Xe trực tiếp lẫn UAV đứng yên (84.2% / 80 Mbps)")
 
     bw = W - 2 * M
     lw = 540
@@ -855,9 +855,9 @@ def s13_vehicle_vs_uav(c):
     rx = M + lw + 24
     rw = bw - lw - 24
     cards = [
-        ("93.7%", "8.9%  →  93.7%  (~10.5×)", "Service Ratio R_s (J=80)", C_ACC, True),
-        ("6.5 ms", "34.8 ms  →  6.5 ms  (↓5.3×)", "Độ trễ gói RLC/HARQ", C_INK, False),
-        ("450 Mbps", "IAB Backhaul SNR 33.8 dB", "TR 36.777 UMa-AV (40 MHz)", C_INK, False),
+        ("84.2%", "Xe 0.4% • Helipad 35.6% • Tâm 81.6%", "Service Ratio R_s (t ≥ 25, J=60)", C_ACC, True),
+        ("79.9 Mbps", "Tâm 70.1 → SPOR 79.9 (+14.0%)", "Thông lượng 5G NR Access", C_INK, False),
+        ("1355 m", "Helipad 2689 • Tâm 1450 m", "Khoảng cách phục vụ TB", C_INK, False),
     ]
     kh = 92
     for i, (big, sub, lbl, col, hl) in enumerate(cards):
@@ -865,13 +865,13 @@ def s13_vehicle_vs_uav(c):
         draw_box(c, rx, ky, rw, kh, fill=C_SOFT, stroke=C_BORDER, radius=6, left_line=C_ACC if hl else None)
         draw_p(c, big, rx + 20, ky + kh - 12, rw - 32, st("v13", "DVB", 26.0, 30.0, col))
         draw_p(c, f"<b>{lbl}</b>", rx + 20, ky + 40, rw - 32, st("l13", "DVB", 12.0, 15.0, C_INK))
-        draw_p(c, sub, rx + 20, ky + 22, rw - 32, st("s13", "DV", 11.0, 14.0, C_MUTED))
+        draw_p(c, sub, rx + 20, ky + 22, rw - 32, st("s13", "DV", 10.6, 13.5, C_MUTED))
 
     draw_box(c, rx, cy, rw, 52, fill=C_INK, stroke=None, radius=6)
-    draw_p(c, "Rate:  <b>13.4 → 113.0 Mbps</b>  (~8.4×)",
-           rx + 12, cy + 33, rw - 24, st("r13", "DVB", 12.2, 15.5, C_WHITE, TA_CENTER))
+    draw_p(c, "SNR: <b>22.0 dB</b> • Delay: <b>8.7 ms</b> • IAB: <b>467 Mbps</b>",
+           rx + 10, cy + 33, rw - 20, st("r13", "DVB", 11.4, 15.0, C_WHITE, TA_CENTER))
 
-    draw_p(c, "Nguồn: comparison_results/comparison_summary.csv (5 tập × 2 NS-3 song song, 16e/4p, P_i=0.5).",
+    draw_p(c, "Nguồn: comparison_summary.csv (5 tập × 2 NS-3, 5×5 km, 16e/4p) &amp; kiểm chứng 4 bậc pha xác lập.",
            M, 52, bw, S_FOOT_C)
 
 
@@ -1183,7 +1183,7 @@ def build_html():
   </section>
 
   <section class="slide">
-    <div><div class="kicker">03 • LỚP 1 — VẬT LÝ 3D</div><h1 class="title">Gazebo Sim 8 tái hiện vùng ngập lụt thấp tầng 1:10</h1></div>
+    <div><div class="kicker">03 • LỚP 1 — VẬT LÝ 3D</div><h1 class="title">Gazebo Sim 8 tái hiện vùng lũ liên xã 5×5 km (1:25)</h1></div>
     <div class="body">
       <div class="split-map" style="flex:1;">
         <div class="img-wrap" style="height:100%;"><img src="web_dashboard/valley_aerial.png" alt="valley_aerial"></div>
@@ -1197,8 +1197,8 @@ def build_html():
             <li>Hỗ trợ cả GUI 3D và <b>Headless</b> trong Docker.</li>
           </ul>
           <div class="card acc-left" style="background:var(--surface);padding:14px 18px;">
-            <b>Ánh xạ tọa độ (1:10)</b>
-            <code style="background:transparent;color:var(--acc);padding:0;font-size:15px;">wx = (gz_x + 100) × 10  |  h = gz_z × 5</code>
+            <b>Ánh xạ tọa độ (1:25)</b>
+            <code style="background:transparent;color:var(--acc);padding:0;font-size:15px;">wx = (gz_x + 100) × 25  |  h = gz_z × 5</code>
           </div>
         </div>
       </div>
@@ -1394,18 +1394,18 @@ def build_html():
   </section>
 
   <section class="slide">
-    <div><div class="kicker">12 • ĐỐI CHỨNG THỰC NGHIỆM</div><h1 class="title">UAV-gNB phục vụ gấp 10.5× và đạt 113 Mbps tại J = 80</h1></div>
+    <div><div class="kicker">12 • ĐỐI CHỨNG 4 BẬC (5×5 KM)</div><h1 class="title">SPOR vượt cả Xe trực tiếp lẫn UAV đứng yên (84.2% / 80 Mbps)</h1></div>
     <div class="body">
       <div class="split-left" style="flex:1;">
         <div class="img-wrap" style="height:100%;"><img src="comparison_results/comparison_vehicle_vs_uav.png" alt="Vehicle vs UAV"></div>
         <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card acc-left"><div class="kpi-num acc">93.7%</div><div class="kpi-lbl">R_s: 8.9% → 93.7% (~10.5×)</div></div>
-          <div class="card"><div class="kpi-num">6.5 ms</div><div class="kpi-lbl">Độ trễ: 34.8 → 6.5 ms (↓5.3×)</div></div>
-          <div class="card"><div class="kpi-num">450 Mbps</div><div class="kpi-lbl">IAB Backhaul SNR 33.8 dB</div></div>
-          <div class="card dark" style="text-align:center;"><b>Rate: 13.4 → 113.0 Mbps (~8.4×)</b></div>
+          <div class="card acc-left"><div class="kpi-num acc">84.2%</div><div class="kpi-lbl">Xe 0.4% • Helipad 35.6% • Tâm 81.6%</div></div>
+          <div class="card"><div class="kpi-num">79.9 Mbps</div><div class="kpi-lbl">Tâm 70.1 → SPOR 79.9 (+14.0%)</div></div>
+          <div class="card"><div class="kpi-num">1355 m</div><div class="kpi-lbl">Helipad 2689 • Tâm 1450 m</div></div>
+          <div class="card dark" style="text-align:center;"><b>SNR 22.0 dB • Delay 8.7 ms • IAB 467 Mbps</b></div>
         </div>
       </div>
-      <div class="source">Nguồn: comparison_results/comparison_summary.csv (5 tập × 2 NS-3 song song, 16e/4p, P_i=0.5)</div>
+      <div class="source">Nguồn: comparison_summary.csv (5 tập × 2 NS-3, 5×5 km, 16e/4p) &amp; kiểm chứng 4 bậc pha xác lập</div>
     </div>
     <div class="footer"><span>WIC-2026 • UAV-gNB 5G NR Co-Simulation</span><span>13 / 15</span></div>
   </section>

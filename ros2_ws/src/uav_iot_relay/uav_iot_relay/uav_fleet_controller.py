@@ -83,7 +83,7 @@ class UAVFleetController(Node):
 
         self.control_timer = self.create_timer(0.05, self.control_loop)  # 20 Hz
         self.get_logger().info(
-            "Single-UAV Aerial BS Controller ready at Emergency Helipad (-65, -65) [Wireless (350, 350)]."
+            "Single-UAV Aerial BS Controller ready at Emergency Helipad (-65, -65) [Wireless (875, 875)]."
         )
 
     def on_odom(self, msg: Odometry):
@@ -168,12 +168,12 @@ class UAVFleetController(Node):
                     self.st["target_z"] = CRUISE_ALT_GZ if self.st["z"] < 2.0 else self.st["z"]
 
             if "wx" in data and "wy" in data:
-                # Wireless [0..2000] click coordinates from Web Dashboard
-                wx = max(40.0, min(1960.0, float(data["wx"])))
-                wy = max(40.0, min(1960.0, float(data["wy"])))
+                # Wireless [0..5000] click coordinates from Web Dashboard (1:25 scale)
+                wx = max(100.0, min(4900.0, float(data["wx"])))
+                wy = max(100.0, min(4900.0, float(data["wy"])))
                 wh = max(50.0, min(100.0, float(data.get("wh", 85.0))))
-                gx = (wx / 10.0) - 100.0
-                gy = (wy / 10.0) - 100.0
+                gx = (wx / 25.0) - 100.0
+                gy = (wy / 25.0) - 100.0
                 gz = wh / 5.0
                 self.st["manual_target"] = (gx, gy, gz)
                 self.mode = "manual"
@@ -302,8 +302,8 @@ class UAVFleetController(Node):
         pose_msg.pose.position.z = float(self.st["z"])
         self.pose_pub.publish(pose_msg)
 
-        wx = max(0.0, min(2000.0, (self.st["x"] + 100.0) * 10.0))
-        wy = max(0.0, min(2000.0, (self.st["y"] + 100.0) * 10.0))
+        wx = max(0.0, min(5000.0, (self.st["x"] + 100.0) * 25.0))
+        wy = max(0.0, min(5000.0, (self.st["y"] + 100.0) * 25.0))
         wh = max(5.0, min(200.0, self.st["z"] * 5.0))
 
         summary = {

@@ -1,67 +1,25 @@
 {
-  "aspor": {
-    "algo": "aspor",
-    "steps": 200000,
-    "episode": 2000,
-    "elapsed_s": 195.9,
-    "mean_step_reward": 0.7779,
-    "episode_return": 77.786,
-    "norm_dtr": 0.935,
-    "sum_rate_mbps": 84.663,
-    "service_ratio": 0.7294,
-    "avg_service_dist_m": 703.15,
-    "ee_mbit_per_j": 0.5378,
-    "training_seconds": 295.7
-  },
   "spor": {
     "algo": "spor",
     "steps": 300000,
     "episode": 3000,
-    "elapsed_s": 109.4,
-    "mean_step_reward": 0.5992,
-    "episode_return": 59.922,
-    "norm_dtr": 0.8161,
-    "sum_rate_mbps": 73.299,
-    "service_ratio": 0.4233,
-    "avg_service_dist_m": 772.52,
-    "ee_mbit_per_j": 0.4718,
-    "training_seconds": 109.8
-  },
-  "ppo": {
-    "algo": "ppo",
-    "steps": 300000,
-    "episode": 3000,
-    "elapsed_s": 93.3,
-    "mean_step_reward": 0.5497,
-    "episode_return": 54.966,
-    "norm_dtr": 0.8205,
-    "sum_rate_mbps": 73.801,
-    "service_ratio": 0.3177,
-    "avg_service_dist_m": 845.02,
-    "ee_mbit_per_j": 0.4727,
-    "training_seconds": 93.7
-  },
-  "ddpg": {
-    "algo": "ddpg",
-    "steps": 0,
-    "episode": 0,
-    "elapsed_s": 0.2,
-    "mean_step_reward": 0.5404,
-    "episode_return": 54.035,
-    "norm_dtr": 0.8345,
-    "sum_rate_mbps": 74.922,
-    "service_ratio": 0.3551,
-    "avg_service_dist_m": 1084.08,
-    "ee_mbit_per_j": 0.4452,
-    "training_seconds": 385.0
+    "elapsed_s": 120.9,
+    "mean_step_reward": 0.6703,
+    "episode_return": 67.026,
+    "norm_dtr": 0.9161,
+    "sum_rate_mbps": 166.175,
+    "service_ratio": 0.4757,
+    "avg_service_dist_m": 1556.13,
+    "ee_mbit_per_j": 0.4634,
+    "training_seconds": 121.3
   },
   "fp": {
-    "mean_step_reward": 0.5441,
-    "episode_return": 54.406,
-    "norm_dtr": 0.8324,
-    "sum_rate_mbps": 74.71,
-    "service_ratio": 0.3639,
-    "avg_service_dist_m": 1075.6,
-    "ee_mbit_per_j": 0.4434
+    "mean_step_reward": 0.46,
+    "episode_return": 45.998,
+    "norm_dtr": 0.7627,
+    "sum_rate_mbps": 146.233,
+    "service_ratio": 0.3056,
+    "avg_service_dist_m": 3012.43,
+    "ee_mbit_per_j": 0.8679
   }
 }

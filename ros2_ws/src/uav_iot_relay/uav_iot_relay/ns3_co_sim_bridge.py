@@ -44,8 +44,8 @@ class NS3CoSimBridge(Node):
             "x": -65.0,
             "y": -65.0,
             "z": 0.34,
-            "wx": 350.0,
-            "wy": 350.0,
+            "wx": 875.0,
+            "wy": 875.0,
             "wh": 75.0,
             "motors_enabled": False,
         }
@@ -146,8 +146,8 @@ class NS3CoSimBridge(Node):
         if not self.latest_users:
             return
 
-        wx = float(self.uav_pose.get("wx", (self.uav_pose["x"] + 100.0) * 10.0))
-        wy = float(self.uav_pose.get("wy", (self.uav_pose["y"] + 100.0) * 10.0))
+        wx = float(self.uav_pose.get("wx", (self.uav_pose["x"] + 100.0) * 25.0))
+        wy = float(self.uav_pose.get("wy", (self.uav_pose["y"] + 100.0) * 25.0))
         wh = float(self.uav_pose.get("wh", max(5.0, self.uav_pose["z"] * 5.0)))
 
         flat_xy = []
@@ -183,7 +183,7 @@ class NS3CoSimBridge(Node):
             shadow_req = {
                 "step_id": step_id,
                 "direct_vehicle": True,
-                "uav": [350.0, 350.0, 1.7],
+                "uav": [875.0, 875.0, 1.7],
                 "users": req_payload["users"],
                 "demands": req_payload["demands"],
             }
@@ -328,8 +328,8 @@ class NS3CoSimBridge(Node):
 
         for u in ns3_res.get("users", []):
             if u.get("served") == 1:
-                gx = (float(u["x"]) / 10.0) - 100.0
-                gy = (float(u["y"]) / 10.0) - 100.0
+                gx = (float(u["x"]) / 25.0) - 100.0
+                gy = (float(u["y"]) / 25.0) - 100.0
                 p_usr = Point(x=gx, y=gy, z=0.5)
                 line_marker.points.extend([p_uav, p_usr])
                 c = ColorRGBA(r=0.1, g=0.92, b=0.42, a=0.85)

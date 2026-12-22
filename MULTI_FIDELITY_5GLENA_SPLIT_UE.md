@@ -29,7 +29,7 @@ Thay vì đưa cả `80` UE vào ngăn xếp MAC/PHY của 5G-LENA, hệ thống
 
 1. **Tầng Trọng tâm Full-Stack 3GPP (`K = fg_users = 8` UE mặc định, Massive MIMO `2×4×2` 16e/4p):**
    - Duy trì đúng `K` thực thể `NrUeNetDevice` pre-attached qua **5G-LENA v5.3** đầy đủ (`NrGnbPhy`/`NrUePhy`, `DirectPathBeamforming`, `NrCbTypeOneSp`, `NrPmSearchFast`, `Rank ≤ 2`, `ThreeGppUmaAvChannelConditionModel`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, `NrPointToPointEpcHelper`, UDP `SeqTsHeader`).
-   - Áp dụng **Sticky FG với ngưỡng bàn giao theo khoảng cách (`kFgStickyMaxDistM = 650 m`, `kFgHysteresisM = 150 m`)**: giữ nguyên slot FG của user đang hoạt động để không gây churn `RLC/CQI/RI`, tự động bàn giao khi UAV bay xa; khi đổi slot luôn cập nhật `g_slotResetSimTime[k]` để lọc bỏ gói UDP cũ còn kẹt trong hàng đợi RLC/HARQ và reset cache `SINR/CQI/RI`.
+   - Áp dụng **Sticky FG với ngưỡng bàn giao theo khoảng cách (`kFgStickyMaxDistM = 1600 m`, `kFgHysteresisM = 350 m`)** trên bản đồ vùng lũ liên xã **`5 km × 5 km` (`1:25`)**: giữ nguyên slot FG của user đang hoạt động để không gây churn `RLC/CQI/RI`, tự động bàn giao khi UAV bay xa; khi đổi slot luôn cập nhật `g_slotResetSimTime[k]` để lọc bỏ gói UDP cũ còn kẹt trong hàng đợi RLC/HARQ và reset cache `SINR/CQI/RI`.
    - Xuất kèm `fg_slot`, `metric_source` (`5G_LENA_MEASURED` / `5G_LENA_WARMUP` / `BG_ANALYTICAL`), `req_step_id`, `fg_sticky_count`, `fg_reassign_count`, `fg_avg_snr_db`, `bg_avg_snr_db`, `coverage_radius_m`, `high_rate_radius_m`.
    - Tắt `EnableRlfDetection` (`false`) để tránh ngắt kết nối RRC vĩnh viễn khi chuyển pha tức thời từ `Xe trực tiếp` sang `UAV`.
 

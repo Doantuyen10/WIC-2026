@@ -61,14 +61,19 @@ Tuyến Backhaul dùng kênh `40 MHz` ($\sigma^2_{\mathrm{BH}} = -97.99\text{ dB
 
 *(Vòng phủ `Phủ 5dB` và vòng lõi tốc độ cao `Lõi 15dB` được `uav_iot_5glena_server` tính bằng binary search 24 bước mỗi tick và gửi trực tiếp lên `web_dashboard/index.html`.)*
 
-### 3.2. Kết quả kiểm thử & Benchmark mới nhất (`16e/4p` + `TR 36.777 UMa-AV` + `2 Parallel NS-3 Workers`)
+### 3.2. Kết quả kiểm thử & Đối chứng 4 bậc trên vùng lũ liên xã `5 km × 5 km` (`16e/4p` + `TR 36.777 UMa-AV`)
 - **Kiểm thử tích hợp khép kín (`scripts/verify_system.py`, `J = 60`):**
-  - **UAV-gNB + `SPOR`**: `88.23 Mbps` · **`R_s = 100.0% (32/32)`** · `MIMO = 2x4x2(16e/4p)x1x2x2`, `RI = 1.50/2`, `SNR(FG=35.3 dB, BG=36.8 dB)`, `LoS = 93.4%`, `Delay = 3.97 ms`, `PDR = 97.5%`, `Sticky = 7/8 Reassign = 0`, `compute = 90.8 ms`.
-  - **Đối chứng song song 2 Worker (`Wall = 131.4 ms`)**: UAV **`96.9%` (`87.50 Mbps`, `R_5dB = 2232 m`)** vs Xe **`15.6%` (`8.78 Mbps`, `R_5dB = 487 m`, `LoS = 2.1%`)**.
-- **Benchmark đa tập 5 episodes/mức (`comparison_results/comparison_summary.csv`, `P_i = 0.5`, `68.7 s`):**
-  - `J = 30`: Xe `1.89%` (`1.13 Mbps`, `35.1 ms`) vs UAV **`94.55%`** (`49.91 Mbps`, `4.9 ms`, **`50.16×`**, Backhaul `410.21 Mbps / 30.86 dB`).
-  - `J = 60`: Xe `6.39%` (`7.39 Mbps`, `34.0 ms`) vs UAV **`93.71%`** (`95.07 Mbps`, `5.5 ms`, **`14.67×`**, Backhaul `424.18 Mbps / 31.91 dB`).
-  - `J = 80`: Xe `8.91%` (`13.41 Mbps`, `34.8 ms`) vs UAV **`93.69%`** (`112.99 Mbps`, `6.5 ms`, **`10.52×`**, Backhaul `449.77 Mbps / 33.84 dB`).
+  - **UAV-gNB + `SPOR`**: `67.74 Mbps` · **`R_s = 96.9% (31/32)`** · `MIMO = 2x4x2(16e/4p)x1x2x2`, `RI = 1.38/2`, `SNR(FG=19.7 dB, BG=14.4 dB)`, `LoS = 74.9%`, `Delay = 6.83 ms`, `PDR = 83.8%`, `Sticky = 7/8 Reassign = 0`, `compute = 92.3 ms`.
+  - **Đối chứng song song 2 Worker (`Wall = 104.5 ms`)**: UAV **`81.2%` (`55.81 Mbps`, `R_5dB = 2176 m`)** vs Xe **`9.4%` (`4.99 Mbps`, `R_5dB = 487 m`, `LoS = 1.3%`)**.
+- **Chứng minh vai trò AI `SPOR` (pha xác lập `t ≥ 25`, 5 tập × `J = 60`, `P_i = 0.5`):**
+  - `VEH_direct (25 m)`: `R_s = 0.43%` · `0.49 Mbps` · `SNR 0.9 dB` · `Dist 3036.0 m` · `Delay 43.02 ms`
+  - `FP_helipad (875, 875)`: `R_s = 35.62%` · `35.16 Mbps` · `SNR 13.3 dB` · `Dist 2689.4 m` · `Delay 25.30 ms`
+  - `FP_center (2500, 2500)`: `R_s = 81.62%` · `70.10 Mbps` · `SNR 17.2 dB` · `Dist 1449.8 m` · `Delay 9.35 ms`
+  - **`SPOR (AI bay bám cụm)`**: **`R_s = 84.22%`** · **`79.92 Mbps`** (`+14.0%` vs `FP_center`) · **`SNR 22.0 dB`** · **`Dist 1355.3 m`** · **`Delay 8.68 ms`**
+- **Benchmark đa tập 5 episodes/mức (`comparison_results/comparison_summary.csv`, `P_i = 0.5`, `58.6 s`):**
+  - `J = 30`: Xe `0.34%` (`0.21 Mbps`) vs UAV+SPOR **`72.27%`** (`37.62 Mbps`, `7.05 ms`, IAB `463.20 Mbps / 34.84 dB`).
+  - `J = 60`: Xe `0.25%` (`0.18 Mbps`) vs UAV+SPOR **`80.95%`** (`77.67 Mbps`, `8.50 ms`, IAB `466.78 Mbps / 35.11 dB`).
+  - `J = 80`: Xe `0.04%` (`0.05 Mbps`) vs UAV+SPOR **`73.83%`** (`69.25 Mbps`, `14.01 ms`, IAB `352.67 Mbps / 26.40 dB`).
 
 ---
 

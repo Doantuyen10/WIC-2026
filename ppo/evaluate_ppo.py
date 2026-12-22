@@ -28,6 +28,7 @@ if str(PROJECT_DIR) not in sys.path:
 
 from ppo.train_ppo import evaluate_algo_episodes
 from ppo.uav_relay_env import (
+    AREA_SIZE_M,
     BaselineEmergencyEnv,
     DEFAULT_DEMAND_PROB,
     DEFAULT_NUM_USERS,
@@ -285,8 +286,8 @@ def plot_spatial_snapshot(model, vecnorm: VecNormalize, results_dir: Path):
         fontweight="bold",
     )
 
-    ax.set_xlim(0, 2000)
-    ax.set_ylim(0, 2000)
+    ax.set_xlim(0, AREA_SIZE_M)
+    ax.set_ylim(0, AREA_SIZE_M)
     ax.set_aspect("equal")
     ax.grid(alpha=0.3)
     ax.set_xlabel("X Position (m)")

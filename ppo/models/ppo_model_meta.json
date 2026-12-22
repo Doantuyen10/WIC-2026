@@ -9,40 +9,49 @@
   "demand_prob_default": 0.5,
   "episode_steps": 100,
   "slot_dt_s": 2.0,
-  "v_max_mps": 15.0,
+  "v_max_mps": 25.0,
   "total_training_steps_per_algo": 300000,
   "total_episodes_per_algo": 3000,
-  "suite_wall_seconds": 928.7,
+  "suite_wall_seconds": 169.4,
   "selected_checkpoint_steps": 300000,
   "best_validation": {
     "spor": {
       "algo": "spor",
       "steps": 300000,
       "episode": 3000,
-      "elapsed_s": 109.4,
-      "mean_step_reward": 0.5992,
-      "episode_return": 59.922,
-      "norm_dtr": 0.8161,
-      "sum_rate_mbps": 73.299,
-      "service_ratio": 0.4233,
-      "avg_service_dist_m": 772.52,
-      "ee_mbit_per_j": 0.4718,
-      "training_seconds": 109.8
+      "elapsed_s": 120.9,
+      "mean_step_reward": 0.6703,
+      "episode_return": 67.026,
+      "norm_dtr": 0.9161,
+      "sum_rate_mbps": 166.175,
+      "service_ratio": 0.4757,
+      "avg_service_dist_m": 1556.13,
+      "ee_mbit_per_j": 0.4634,
+      "training_seconds": 121.3
+    },
+    "fp": {
+      "mean_step_reward": 0.46,
+      "episode_return": 45.998,
+      "norm_dtr": 0.7627,
+      "sum_rate_mbps": 146.233,
+      "service_ratio": 0.3056,
+      "avg_service_dist_m": 3012.43,
+      "ee_mbit_per_j": 0.8679
     }
   },
   "model_file": "spor_uav.zip",
   "vecnorm_file": "vecnorm_spor.pkl",
-  "model_sha256": "b5d537612af87fda10634c660814a3e0b214431e9de678db900a305ce0d07a61",
-  "vecnorm_sha256": "416226b68f51ce69a0d3280133dcfb32972043fcae5bf70701078b1ee9564ef8",
-  "env_sha256": "d1b3eb0804c19760dd93247b38b7318a2db8d80106087daef4de7435efceb3ab",
+  "model_sha256": "9d97a4b7f821c0ee982a1a730312a0058783d5609ee0472e6e41c24e8dd0c02d",
+  "vecnorm_sha256": "efacc4da7d409f556f7021f7445ded8bb2016f0374e161ed2471bbc833cdcf6a",
+  "env_sha256": "6351d5edcdb4c99d10f3842552967f776827a6c000223947d913b4f61cb2efad",
   "spor_models_sha256": "5b6e968e206b5c7a6d0ae7e224e48ed61f132311d3838e256339d6db92401925",
   "base_env_sha256": "f94b0821456f842b73d00f4d863b81ce061051df83274293ef36010b0e9c47e9",
   "artifacts": {
     "spor": {
       "model_file": "spor_uav.zip",
       "vecnorm_file": "vecnorm_spor.pkl",
-      "model_sha256": "b5d537612af87fda10634c660814a3e0b214431e9de678db900a305ce0d07a61",
-      "vecnorm_sha256": "416226b68f51ce69a0d3280133dcfb32972043fcae5bf70701078b1ee9564ef8"
+      "model_sha256": "9d97a4b7f821c0ee982a1a730312a0058783d5609ee0472e6e41c24e8dd0c02d",
+      "vecnorm_sha256": "efacc4da7d409f556f7021f7445ded8bb2016f0374e161ed2471bbc833cdcf6a"
     }
   }
 }

@@ -85,7 +85,7 @@ def main():
     sock_shadow.settimeout(10.0)
     try:
         rng = np.random.default_rng(123)
-        users_xy = rng.uniform(350.0, 1650.0, size=(60, 2))
+        users_xy = rng.uniform(400.0, 4600.0, size=(60, 2))
         demands = (rng.random(60) < 0.5).astype(int).tolist()
         iot_telemetry = {
             "users": [
@@ -97,7 +97,7 @@ def main():
 
         step_id = 1
         req0 = {
-            "uav": [1000.0, 1000.0, 75.0],
+            "uav": [2500.0, 2500.0, 75.0],
             "users": users_xy.ravel().tolist(),
             "demands": demands,
         }
@@ -110,7 +110,7 @@ def main():
             step_id += 1
             targets, alloc, _ = bridge.step_closed_loop(uav_poses, iot_telemetry, ns3_state)
             req = {
-                "uav": [1000.0, 1000.0, 75.0],
+                "uav": [2500.0, 2500.0, 75.0],
                 "users": users_xy.ravel().tolist(),
                 "demands": demands,
                 "assoc": alloc["assoc"],
@@ -149,7 +149,7 @@ def main():
             sock,
             test_port,
             {
-                "uav": [1000.0, 1000.0, 75.0],
+                "uav": [2500.0, 2500.0, 75.0],
                 "users": users_xy.ravel().tolist(),
                 "demands": flipped_demands,
             },
@@ -165,26 +165,26 @@ def main():
             sock,
             test_port,
             {
-                "uav": [1850.0, 1850.0, 75.0],
+                "uav": [4600.0, 4600.0, 75.0],
                 "users": users_xy.ravel().tolist(),
                 "demands": demands,
             },
             step_id,
         )
         assert res_move["split_ue"]["fg_reassign_count"] >= 1, (
-            f"Expected fg_reassign_count >= 1 after UAV relocation to (1850,1850), got {res_move['split_ue']}"
+            f"Expected fg_reassign_count >= 1 after UAV relocation to (4600,4600), got {res_move['split_ue']}"
         )
 
         # Verify 2 parallel NS-3 workers (SPOR on test_port vs VEH on shadow_port)
         step_id += 1
         req_spor_par = {
-            "uav": [1000.0, 1000.0, 75.0],
+            "uav": [2500.0, 2500.0, 75.0],
             "users": users_xy.ravel().tolist(),
             "demands": demands,
         }
         req_veh_par = {
             "direct_vehicle": True,
-            "uav": [350.0, 350.0, 1.7],
+            "uav": [875.0, 875.0, 1.7],
             "users": users_xy.ravel().tolist(),
             "demands": demands,
         }

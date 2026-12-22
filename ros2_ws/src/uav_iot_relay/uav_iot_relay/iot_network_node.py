@@ -31,9 +31,10 @@ except Exception:
     GZ_TRANSPORT_AVAILABLE = False
 
 
-AREA_SIZE_M = 2000.0
-LOW_BOUND = 90.0
-HIGH_BOUND = 1910.0
+AREA_SIZE_M = 5000.0
+SCALE_XY = 25.0
+LOW_BOUND = 225.0
+HIGH_BOUND = 4775.0
 MAX_GZ_USERS = 80
 T_MIN = 2
 T_MAX = 6
@@ -54,7 +55,7 @@ class IoTNetworkNode(Node):
 
         self.num_users = 30
         self.demand_prob = 0.5
-        self.v_rms = 2.6  # Visible smooth walking/rescue motion in both Gazebo 3D & Web UI
+        self.v_rms = 4.5  # Visible smooth rescue motion across 5 km x 5 km regional flood area
         self.mobility_enabled = True
         self.rng = np.random.default_rng(2026)
 
@@ -94,9 +95,17 @@ class IoTNetworkNode(Node):
 
     def _reset_population(self):
         with self._lock:
-            self.user_xy = self.rng.uniform(
-                LOW_BOUND + 40.0, HIGH_BOUND - 40.0, size=(self.num_users, 2)
-            )
+            # Multi-commune flooded village clusters inside 5 km x 5 km district (80% clustered, 20% scattered)
+            centers = self.rng.uniform(750.0, AREA_SIZE_M - 750.0, size=(2, 2))
+            n_clustered = int(round(0.8 * self.num_users))
+            n_scatter = self.num_users - n_clustered
+            parts = []
+            if n_clustered > 0:
+                c_idx = self.rng.integers(0, 2, size=n_clustered)
+                parts.append(centers[c_idx] + self.rng.normal(0.0, 520.0, size=(n_clustered, 2)))
+            if n_scatter > 0:
+                parts.append(self.rng.uniform(LOW_BOUND + 60.0, HIGH_BOUND - 60.0, size=(n_scatter, 2)))
+            self.user_xy = np.clip(np.vstack(parts), LOW_BOUND, HIGH_BOUND)
             self.user_vel = self.rng.normal(0.0, self.v_rms, size=(self.num_users, 2))
             mean_dur = 0.5 * (T_MIN + T_MAX)
             p_stat = (self.demand_prob * mean_dur) / (
@@ -134,8 +143,8 @@ class IoTNetworkNode(Node):
             req = Pose_V()
 
             for i in range(n_u):
-                gx = (float(xy[i, 0]) / 10.0) - 100.0
-                gy = (float(xy[i, 1]) / 10.0) - 100.0
+                gx = (float(xy[i, 0]) / SCALE_XY) - 100.0
+                gy = (float(xy[i, 1]) / SCALE_XY) - 100.0
                 yaw = math.atan2(float(vel[i, 1]), float(vel[i, 0]))
                 qz = math.sin(0.5 * yaw)
                 qw = math.cos(0.5 * yaw)

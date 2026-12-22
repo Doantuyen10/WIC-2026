@@ -6,7 +6,7 @@ Hệ thống tối ưu hóa quỹ đạo bay 3D và phân bổ tài nguyên vô 
 
 ## 1. Kiến trúc hệ thống & Tính năng chính
 
-Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, **Xe thông tin quân sự 6×6** được triển khai cơ động tại bãi chỉ huy (`(-76, -76)` $\leftrightarrow$ `(240, 240 m)`) cùng **UAV-gNB** cất cánh từ Helipad (`(-65, -65)` $\leftrightarrow$ `(350, 350 m)`) để phủ sóng **5G NR (3GPP n78, 3.5 GHz, 20 MHz)** cho tối đa `80` người dùng di động trong vùng thảm họa `2000 m × 2000 m`.
+Khi hạ tầng viễn thông mặt đất bị phá hủy do thiên tai, **Xe thông tin quân sự 6×6** được triển khai cơ động tại bãi chỉ huy (`(-76, -76)` $\leftrightarrow$ `(600, 600 m)`) cùng **UAV-gNB** cất cánh từ Helipad (`(-65, -65)` $\leftrightarrow$ `(875, 875 m)`) để phủ sóng **5G NR (3GPP n78, 3.5 GHz, 20 MHz, `2×4×2` 16 anten)** cho tối đa `80` người dùng tập trung tại các cụm dân cư bị cô lập trong **vùng lũ liên xã `5000 m × 5000 m` (tỷ lệ `1:25`)**.
 
 Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 1. **Mô phỏng vật lý 3D (Gazebo Sim 8 + `worlds/` + `models/`)**:
@@ -20,7 +20,7 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 3. **Mô phỏng 5G NR Full-Stack (C++ `ns-3-dev` + `5G-LENA nr` v5.3 Split-UE — `ns3_sim/uav_iot_5glena_server.cc`)**:
    - **Massive MIMO `16×4` & 3D Beamforming**: gNB `2×4×2` (**16 phần tử phân cực chéo, 4 cổng CSI-RS, ~`9×17 cm`**) × UE `1×2×2` (4 phần tử, 2 cổng), `DirectPathBeamforming`, `NrCbTypeOneSp` + `NrPmSearchFast`, `Rank ≤ 2`, `TxPower = 36.02 dBm (4.0 W)`, băng thông `20 MHz`, `3.5 GHz n78` ($\mu = 0$, `106 RBG`).
    - **Kênh 3D theo độ cao (`ThreeGppUmaAvChannelConditionModel`)**: gắn trực tiếp vào `SpectrumChannel` của `5G-LENA` và tầng `BG` — dùng **3GPP TR 36.777 Table B-1 (`UMa-AV`)** cho **UAV (`h = 50–100 m`, `LoS ~85–93%`, `R_5dB ≈ 1.8–2.2 km`)** và **3GPP TR 38.901 Table 7.4.2-1 (`UMa-Terrestrial`)** cho **Xe mặt đất (`25 m`, `LoS ~2%`, `R_5dB ≈ 487 m`)**, kèm đồng bộ vòng phủ thật (`5 dB` & `15 dB`) lên Web Dashboard.
-   - **Kiến trúc Multi-Fidelity / Split-UE ổn định**: chạy full-stack 3GPP (`NrGnbPhy`, `NrUePhy`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, EPC) cho `FG = 8` UE trọng tâm theo cơ chế **Sticky FG + bàn giao có ngưỡng trễ khoảng cách** (`650 m / +150 m`), lọc gói cũ (`g_slotResetSimTime`), minh bạch nguồn `5G_LENA_MEASURED` vs `BG_ANALYTICAL`, và tiêm tải nền `BG = N - 8` UE qua `SetDlNotchedRbgMask()` + `SetNoiseFigure()`.
+   - **Kiến trúc Multi-Fidelity / Split-UE ổn định**: chạy full-stack 3GPP (`NrGnbPhy`, `NrUePhy`, `NrMacSchedulerOfdmaPF`, HARQ, RLC, PDCP, EPC) cho `FG = 8` UE trọng tâm theo cơ chế **Sticky FG + bàn giao có ngưỡng trễ khoảng cách** (`1600 m / +350 m`), lọc gói cũ (`g_slotResetSimTime`), minh bạch nguồn `5G_LENA_MEASURED` vs `BG_ANALYTICAL`, và tiêm tải nền `BG = N - 8` UE qua `SetDlNotchedRbgMask()` + `SetNoiseFigure()`.
    - Ánh xạ **CQI (`1–15`) / MCS (`0–27`) / Modulation (`QPSK`–`256QAM`) / RI (`1–2`)** chuẩn 3GPP TS 38.214 từ trace `DlDataSinr` / `CqiFeedbackTrace`.
    - **5G Network Slicing**: Slice **`URLLC`** (`NGBR_LOW_LAT_EMBB`, ưu tiên `×1.35`, gói `256 B / 2 ms`, ưu tiên vào tầng `FG`) và Slice **`eMBB`** (`GBR_CONV_VOICE`, trọng số `×1.0`, gói `768 B / 2 ms`).
    - **5G IAB Backhaul**: Liên kết truyền dẫn ngược **UAV-gNB $\leftrightarrow$ Xe Quân Sự** theo **3GPP TR 36.777 (`UMa-AV`)** (`40 MHz`, MIMO beamforming `12 dBi`).
@@ -34,9 +34,9 @@ Hệ thống gồm 4 lớp đồng mô phỏng vòng kín:
 
 | Tham số | Ký hiệu | Giá trị |
 |---|---|---|
-| Vùng hoạt động 3D | $\Omega$ | `2000 × 2000 m`, độ cao UAV $h \in [50, 100]\text{ m}$ |
-| Vận tốc tối đa & bước thời gian | $v_{\max}, \Delta t$ | `15 m/s`, `2.0 s` |
-| Số người dùng & di động | $J, v_{\mathrm{rms}}$ | `20–80` (mặc định `30`), `2.2 m/s` (Maxwell–Boltzmann) |
+| Vùng hoạt động 3D | $\Omega$ | **`5000 × 5000 m`** (tỷ lệ `1:25` với Gazebo), độ cao UAV $h \in [50, 100]\text{ m}$ |
+| Vận tốc tối đa & bước thời gian | $v_{\max}, \Delta t$ | **`25 m/s`** (`90 km/h`), `2.0 s` |
+| Số người dùng & phân bố | $J, v_{\mathrm{rms}}$ | `20–80` (mặc định `30`), cụm dân cư liên xã (`80%` clustered) + `4.0–4.5 m/s` |
 | Nhu cầu dịch vụ Poisson | $P_i, [T_{\min}, T_{\max}]$ | `0.2–0.8` (mặc định `0.5`), $\mathcal{U}\{2, 6\}$ slots |
 | Băng tần & Băng thông Access | Band, $B$ | **3GPP 5G NR n78** (`3.5 GHz`), `20 MHz` ($\mu = 0$, `106 RBG`) |
 | Massive MIMO & Beamforming | gNB × UE | **`2×4×2` (16e/4p, ~`9×17 cm`) × `1×2×2` (4e/2p)**, `DirectPathBeamforming`, `NrCbTypeOneSp`, `Rank ≤ 2` |

@@ -34,12 +34,14 @@ using namespace ns3;
 namespace {
 
 constexpr int kMaxCapUsers = 80;
-constexpr double kVehicleX = 240.0;
-constexpr double kVehicleY = 240.0;
+constexpr double kAreaSizeM = 5000.0;
+constexpr double kScaleXy = 25.0;
+constexpr double kVehicleX = 600.0;
+constexpr double kVehicleY = 600.0;
 constexpr double kVehicleMastH = 25.0;
 constexpr double kUeHeightM = 1.5;
-constexpr double kFgStickyMaxDistM = 650.0;
-constexpr double kFgHysteresisM = 150.0;
+constexpr double kFgStickyMaxDistM = 1600.0;
+constexpr double kFgHysteresisM = 350.0;
 
 // 5G NR 3GPP TR 38.901 UMa + Al-Hourani Dense Urban + TR 36.777 UMa-AV constants
 constexpr double kTxPowerDbmBase = 36.020599913279625;
@@ -52,7 +54,8 @@ constexpr double kEnvEta = 12.08;
 constexpr double kEnvVarSigma = 0.11;
 constexpr double kNoiseDbm = -101.0;
 constexpr double kSnrThresholdDb = 5.0;
-constexpr double kIabBeamGainDb = 12.0;
+constexpr double kIabTxPowerDbm = 40.0;
+constexpr double kIabBeamGainDb = 24.0;
 constexpr double kIabBandwidthMhz = 40.0;
 
 std::vector<uint64_t> g_txPackets(kMaxCapUsers, 0);
@@ -188,7 +191,7 @@ double ComputeCoverageRadiusM(double txPowerDbm, double bwMhz, double nfDb,
                               double gh, double bfArrayGainDb, double freqGhz,
                               double snrThreshDb) {
   double lo = 10.0;
-  double hi = 2800.0;
+  double hi = 3500.0;
   if (ComputeUmaBgSnrDb(txPowerDbm, bwMhz, nfDb, 0.0, 0.0, gh, lo, 0.0, bfArrayGainDb, freqGhz) < snrThreshDb) {
     return 0.0;
   }
@@ -497,13 +500,13 @@ int main(int argc, char *argv[]) {
   mobility.Install(ueNodes);
 
   Ptr<MobilityModel> gnbMob = gnbNodes.Get(0)->GetObject<MobilityModel>();
-  gnbMob->SetPosition(Vector(350.0, 350.0, 75.0));
+  gnbMob->SetPosition(Vector(875.0, 875.0, 75.0));
 
   for (uint32_t k = 0; k < fgUsers; ++k) {
     double angle = (2.0 * M_PI * k) / fgUsers;
-    double r = 60.0 + 40.0 * (k % 3);
+    double r = 150.0 + 100.0 * (k % 3);
     ueNodes.Get(k)->GetObject<MobilityModel>()->SetPosition(
-        Vector(350.0 + r * std::cos(angle), 350.0 + r * std::sin(angle), kUeHeightM));
+        Vector(875.0 + r * std::cos(angle), 875.0 + r * std::sin(angle), kUeHeightM));
   }
 
   Ptr<NrPointToPointEpcHelper> nrEpcHelper = CreateObject<NrPointToPointEpcHelper>();
@@ -726,8 +729,8 @@ int main(int argc, char *argv[]) {
     std::vector<double> demandVec = ExtractArray(req, "demands");
     bool directVehicle = ExtractBool(req, "direct_vehicle", false);
 
-    double uavX = (uavVec.size() >= 1) ? std::clamp(uavVec[0], 0.0, 2000.0) : 1000.0;
-    double uavY = (uavVec.size() >= 2) ? std::clamp(uavVec[1], 0.0, 2000.0) : 1000.0;
+    double uavX = (uavVec.size() >= 1) ? std::clamp(uavVec[0], 0.0, kAreaSizeM) : 2500.0;
+    double uavY = (uavVec.size() >= 2) ? std::clamp(uavVec[1], 0.0, kAreaSizeM) : 2500.0;
     double uavH = (uavVec.size() >= 3) ? std::clamp(uavVec[2], 10.0, 150.0) : 75.0;
 
     double gnbX = directVehicle ? kVehicleX : uavX;
@@ -753,8 +756,8 @@ int main(int argc, char *argv[]) {
     std::vector<uint32_t> idleIndices;
 
     for (uint32_t i = 0; i < activeUsers; ++i) {
-      double ux = (userFlat.size() >= 2 * (i + 1)) ? std::clamp(userFlat[2 * i], 0.0, 2000.0) : 500.0;
-      double uy = (userFlat.size() >= 2 * (i + 1)) ? std::clamp(userFlat[2 * i + 1], 0.0, 2000.0) : 500.0;
+      double ux = (userFlat.size() >= 2 * (i + 1)) ? std::clamp(userFlat[2 * i], 0.0, kAreaSizeM) : 1250.0;
+      double uy = (userFlat.size() >= 2 * (i + 1)) ? std::clamp(userFlat[2 * i + 1], 0.0, kAreaSizeM) : 1250.0;
       int d = (i < demandVec.size()) ? ((demandVec[i] >= 0.5) ? 1 : 0) : 1;
       bool isU = (i % 5 == 0);
       double hd = std::hypot(ux - gnbX, uy - gnbY);
@@ -1227,7 +1230,7 @@ int main(int argc, char *argv[]) {
     double bhLosMean = kAlphaLosDb + kBetaLos * bhLogD;
     double bhNlosMean = std::max(bhLosMean, kAlphaNlosDb + kBetaNlos * bhLogD + kUrbanClutterLossDb);
     double bhLossDb = bhLosProb * bhLosMean + (1.0 - bhLosProb) * bhNlosMean;
-    double bhSnrDb = (kTxPowerDbmBase + kIabBeamGainDb - bhLossDb) - (kNoiseDbm + 3.01);
+    double bhSnrDb = (kIabTxPowerDbm + kIabBeamGainDb - bhLossDb) - (kNoiseDbm + 3.01);
     double bhCapMbps = kIabBandwidthMhz * std::log2(1.0 + std::pow(10.0, std::max(-20.0, bhSnrDb) / 10.0));
     const char *bhStatus = directVehicle ? "DIRECT_TX" : ((bhSnrDb >= 5.0) ? "CONNECTED" : "DEGRADED");
     double bhOutSnr = directVehicle ? avgSnrDb : bhSnrDb;
@@ -1235,8 +1238,8 @@ int main(int argc, char *argv[]) {
     const char *bhMod = "QPSK";
     Compute5gNrLinkMetrics(bhOutSnr, bhCqi, bhMcs, bhMod);
 
-    double gzX = (uavX / 10.0) - 100.0;
-    double gzY = (uavY / 10.0) - 100.0;
+    double gzX = (uavX / kScaleXy) - 100.0;
+    double gzY = (uavY / kScaleXy) - 100.0;
     double gzZ = uavH / 5.0;
 
     auto tTotal1 = std::chrono::steady_clock::now();

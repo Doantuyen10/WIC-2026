@@ -74,21 +74,29 @@ Cấu hình kiểm thử: băng tần `3.5 GHz` (`n78`), băng thông `20 MHz` (
 | **Tỷ lệ nhận gói (`PDR`)** | `14.7%` | **`95.0%`** | **Tăng +80.3 điểm %** |
 | **SNR trung bình** | `-9.7 dB` | **`+12.4 dB`** | Vượt ngưỡng giải mã `5.0 dB` |
 
-#### B. Thực nghiệm đa tập nhiều hạt giống ngẫu nhiên (`comparison_results/comparison_summary.csv` — `16e/4p`, `TR 36.777 UMa-AV`, `2 Parallel NS-3 Workers`)
-Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×2` 16 anten/4 ports, `DirectPathBeamforming`, kênh 3D `TR 36.777 UMa-AV` cho UAV vs `TR 38.901 UMa-Terrestrial` cho Xe, `P_i = 0.5`, thời gian chạy `68.7 s`, `scripts/compare_vehicle_vs_uav.py`):
+#### B. Thực nghiệm đa tập trên vùng lũ liên xã `5 km × 5 km` (`comparison_results/comparison_summary.csv` — `16e/4p`, `TR 36.777 UMa-AV`, `2 Parallel NS-3 Workers`)
+Kết quả chạy so sánh 5 tập/mức user trên `5G-LENA Split-UE` (`2×4×2` 16 anten/4 ports, `DirectPathBeamforming`, kênh 3D `TR 36.777 UMa-AV` cho UAV vs `TR 38.901 UMa-Terrestrial` cho Xe, **AI `SPOR` đã huấn luyện lại cho `5×5 km`**, `P_i = 0.5`, `58.6 s`):
 
 | Mật độ (`J`) | Chế độ | Tỷ lệ phục vụ TB ($R_s$) | Tốc độ (Mbps) | Độ trễ TB (ms) | SNR / CQI TB | K/c TB (m) | Backhaul 5G IAB (Mbps / SNR) |
 |:---:|---|---:|---:|---:|---:|---:|---:|
-| **30** | `vehicle_direct` (`25 m`) | `1.89%` (±0.49%) | `1.13` | `35.1` | `5.9 dB` / `3.6` | `1235.8` | *(chỉ Access)* |
-| **30** | `uav_spor` (`50–100 m`) | **`94.55%`** (±2.18%, **50.16×**) | **`49.91`** | **`4.9`** | **`28.2 dB` / `13.8`** | **`854.3`** | **`410.21` / `30.86 dB`** |
-| **60** | `vehicle_direct` (`25 m`) | `6.39%` (±2.07%) | `7.39` | `34.0` | `16.6 dB` / `9.5` | `1199.4` | *(chỉ Access)* |
-| **60** | `uav_spor` (`50–100 m`) | **`93.71%`** (±1.78%, **14.67×**) | **`95.07`** | **`5.5`** | **`26.8 dB` / `13.2`** | **`892.3`** | **`424.18` / `31.91 dB`** |
-| **80** | `vehicle_direct` (`25 m`) | `8.91%` (±0.89%) | `13.41` | `34.8` | `17.3 dB` / `9.6` | `1247.1` | *(chỉ Access)* |
-| **80** | `uav_spor` (`50–100 m`) | **`93.69%`** (±0.80%, **10.52×**) | **`112.99`** | **`6.5`** | **`26.5 dB` / `13.0`** | **`856.0`** | **`449.77` / `33.84 dB`** |
+| **30** | `vehicle_direct` (`25 m`) | `0.34%` (±0.37%) | `0.21` | `43.2` | `0.6 dB` / `0.6` | `2790.3` | *(chỉ Access)* |
+| **30** | `uav_spor` (`50–100 m`) | **`72.27%`** (±5.93%) | **`37.62`** | **`7.1`** | **`20.1 dB` / `11.6`** | **`1580.4`** | **`463.20` / `34.84 dB`** |
+| **60** | `vehicle_direct` (`25 m`) | `0.25%` (±0.27%) | `0.18` | `43.4` | `0.0 dB` / `0.5` | `2558.7` | *(chỉ Access)* |
+| **60** | `uav_spor` (`50–100 m`) | **`80.95%`** (±2.74%) | **`77.67`** | **`8.5`** | **`20.7 dB` / `11.2`** | **`1449.7`** | **`466.78` / `35.11 dB`** |
+| **80** | `vehicle_direct` (`25 m`) | `0.04%` (±0.05%) | `0.05` | `44.8` | `0.0 dB` / `0.1` | `3328.9` | *(chỉ Access)* |
+| **80** | `uav_spor` (`50–100 m`) | **`73.83%`** (±2.81%) | **`69.25`** | **`14.0`** | **`14.1 dB` / `8.7`** | **`1888.8`** | **`352.67` / `26.40 dB`** |
+
+#### B2. Chứng minh vai trò tối ưu quỹ đạo của AI `SPOR` (đối chứng 4 bậc, pha xác lập `t ≥ 25`, 5 tập × `J = 60`, `P_i = 0.5`)
+| Chiến lược trên vùng lũ `5 km × 5 km` | $R_s$ (%) | Tốc độ (Mbps) | SNR TB | K/c TB (m) | Delay (ms) |
+|---|---:|---:|---:|---:|---:|
+| 1. `VEH_direct` (`25 m`, `(600, 600)`) | `0.43%` | `0.49` | `0.9 dB` | `3036.0` | `43.02` |
+| 2. `FP_helipad` (UAV đứng yên `(875, 875)`) | `35.62%` | `35.16` | `13.3 dB` | `2689.4` | `25.30` |
+| 3. `FP_center` (UAV đứng yên tâm `(2500, 2500)`) | `81.62%` | `70.10` | `17.2 dB` | `1449.8` | `9.35` |
+| **4. `SPOR` (AI bay tự hành bám cụm)** | **`84.22%`** | **`79.92`** (`+14.0%`) | **`22.0 dB`** | **`1355.3`** | **`8.68`** |
 
 #### C. Kiểm thử tích hợp khép kín (`scripts/verify_system.py` ở `J = 60`, `16e/4p` + `2 Parallel NS-3 Workers`)
-- `UAV + SPOR`: **`88.23 Mbps`**, $R_s = \mathbf{100.0\%}\;(32/32)$, `RI = 1.50/2`, `LoS = 93.4%`, `SNR(FG=35.3 dB, BG=36.8 dB)`, `Delay = 3.97 ms`, `PDR = 97.5%`, `Sticky = 7/8 Reassign = 0`, `compute = 90.8 ms`.
-- Đối chứng song song 2 Worker (`Wall = 131.4 ms`): `UAV` **`96.9%` (`87.50 Mbps`, `R_5dB = 2232 m`)** vs `Xe` **`15.6%` (`8.78 Mbps`, `R_5dB = 487 m`, `LoS = 2.1%`)**.
+- `UAV + SPOR`: **`67.74 Mbps`**, $R_s = \mathbf{96.9\%}\;(31/32)$, `RI = 1.38/2`, `LoS = 74.9%`, `SNR(FG=19.7 dB, BG=14.4 dB)`, `Delay = 6.83 ms`, `PDR = 83.8%`, `Sticky = 7/8 Reassign = 0`, `compute = 92.3 ms`.
+- Đối chứng song song 2 Worker (`Wall = 104.5 ms`): `UAV` **`81.2%` (`55.81 Mbps`, `R_5dB = 2176 m`)** vs `Xe` **`9.4%` (`4.99 Mbps`, `R_5dB = 487 m`, `LoS = 1.3%`)**.
 
 #### D. Kết quả đo So Sánh Live 2 phút/pha (`wic2026_live_summary_2026-12-20T08-19-56.csv`)
 Đo trực tiếp trên vòng đồng mô phỏng **Gazebo + ROS 2 + 5G-LENA Split-UE** (`600` mẫu/pha):
@@ -185,7 +193,7 @@ So sánh nhanh với các lựa chọn thay thế cho thấy **5G NR** giải qu
 1. **Thông số Vô tuyến 5G NR (`ns3_sim/uav_iot_5glena_server.cc` & `ppo/uav_relay_env.py`):**
    - **Băng tần & Massive MIMO:** 3GPP 5G NR **Band n78 (`3.5 GHz`)**, băng thông `20 MHz` ($\mu = 0$, `106 RBG`), **gNB `2×4×2` (16 phần tử phân cực chéo, 4 cổng CSI-RS, ~`9×17 cm` PCB)** × **UE `1×2×2` (4e/2p)**, `DirectPathBeamforming`, `NrCbTypeOneSp` + `NrPmSearchFast`, `Rank ≤ 2`, `TxPower = 36.02 dBm (4.0 W)`, `NF = 5 dB` (+IoT), ngưỡng giải mã `SNR ≥ 5.0 dB`.
    - **Mô hình kênh 3D theo độ cao (`ThreeGppUmaAvChannelConditionModel`):** gắn thẳng vào `SpectrumChannel` của `5G-LENA` và tầng `BG` — **UAV (`50–100 m`)** dùng **3GPP TR 36.777 Table B-1 (`UMa-AV`, `R_5dB ≈ 1.8–2.2 km`, `LoS ~85–93%`)** phù hợp vùng lũ lụt ngoại ô/nhà thấp tầng miền Trung; **Xe mặt đất (`25 m`)** dùng **3GPP TR 38.901 Table 7.4.2-1 (`UMa-Terrestrial`, `R_5dB ≈ 487 m`, `LoS ~2%`)**.
-   - **Sticky FG & 2 Parallel Shadow NS-3 Workers:** giữ ổn định slot FG với ngưỡng bàn giao khoảng cách (`650 m / +150 m`), lọc gói cũ `g_slotResetSimTime`, và chạy song song 2 tiến trình NS-3 (`:9998` UAV chính + `:9999` Xe đối chứng tức thời theo `req_step_id`).
+   - **Sticky FG & 2 Parallel Shadow NS-3 Workers:** giữ ổn định slot FG với ngưỡng bàn giao khoảng cách (`1600 m / +350 m` trên vùng **`5 km × 5 km`**), lọc gói cũ `g_slotResetSimTime`, và chạy song song 2 tiến trình NS-3 (`:9998` UAV chính + `:9999` Xe đối chứng tức thời theo `req_step_id`).
    - **Network Slicing & Đo PHY thực:** Tách `URLLC` (`NrQosFlow::NGBR_LOW_LAT_EMBB`, ưu tiên `×1.35`, gói `256 B / 2 ms`) và `eMBB` (`NrQosFlow::GBR_CONV_VOICE`, trọng số `×1.0`, gói `768 B / 2 ms`); đọc trực tiếp trace `DlDataSinr` và `CqiFeedbackTrace` để ánh xạ `CQI (1–15)`, `MCS (0–27)`, điều chế `QPSK → 16QAM → 64QAM → 256QAM`.
    - **Tuyến 5G IAB Backhaul:** Theo chuẩn **3GPP TR 36.777 (`UMa-AV`)** giữa UAV-gNB (`50–100 m`) và cột ăng-ten xe quân sự (`25 m` tại `(240, 240 m)`), băng thông `40 MHz`, MIMO beamforming gain `+12 dBi`.
 

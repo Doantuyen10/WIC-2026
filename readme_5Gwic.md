@@ -113,14 +113,16 @@ Tài liệu này trình bày cơ sở thực tiễn tại Việt Nam, đối tư
 * **Kiểm định mô hình `SPOR` 80-user tái huấn luyện dưới kênh 3GPP TR 38.901 UMa (`ppo/models/ppo_model_meta.json`, 300.000 bước):** đạt `mean_step_reward = 0.5992`, `sum_rate = 73.30 Mbps`, `avg_service_dist = 772.52 m`, `service_ratio = 42.33%` và `ee = 0.4718 Mbit/J`.
 * **Kiểm thử tích hợp khép kín (`scripts/verify_system.py` với `SPOR` + `5G-LENA Split-UE` ở `J = 60`):** `UAV + SPOR` đạt `37.88 Mbps`, `R_s = 53.1% (17/32)`, `Delay = 5.64 ms`, `PDR = 100.0%` (`compute = 44.7 ms`), vượt trội so với `Xe trực tiếp` (`10.12 Mbps`, `R_s = 21.9% (7/32)`).
 
-#### C. Benchmark Đa Tập 5 episodes mới nhất (`16e/4p` + `TR 36.777 UMa-AV` + `2 Parallel NS-3 Workers`)
-* **Benchmark đa tập cùng seed (`comparison_results/comparison_summary.csv`, 5 tập/mức user, `P_i = 0.5`, kênh ngẫu nhiên `68.7 s`):**
-  * `J = 30`: Xe `1.89%` (`1.13 Mbps`, `35.1 ms`) vs UAV **`94.55%`** (`50.16×`, **`49.91 Mbps`**, **`4.9 ms`**, Backhaul `410.21 Mbps / 30.86 dB`).
-  * `J = 60`: Xe `6.39%` (`7.39 Mbps`, `34.0 ms`) vs UAV **`93.71%`** (`14.67×`, **`95.07 Mbps`**, **`5.5 ms`**, Backhaul `424.18 Mbps / 31.91 dB`).
-  * `J = 80`: Xe `8.91%` (`13.41 Mbps`, `34.8 ms`) vs UAV **`93.69%`** (`10.52×`, **`112.99 Mbps`**, **`6.5 ms`**, Backhaul `449.77 Mbps / 33.84 dB`).
+#### C. Benchmark Đa Tập & Đối chứng 4 bậc trên vùng lũ liên xã `5 km × 5 km` (`16e/4p` + `TR 36.777 UMa-AV` + `2 Parallel NS-3 Workers`)
+* **Chứng minh vai trò AI `SPOR` (pha xác lập `t ≥ 25`, 5 tập × `J = 60`, `P_i = 0.5`):**
+  * `VEH_direct`: `0.43%` (`0.49 Mbps`, `Dist 3036 m`) → `FP_helipad`: `35.62%` (`35.16 Mbps`, `Dist 2689 m`) → `FP_center`: `81.62%` (`70.10 Mbps`, `Dist 1450 m`) → **`SPOR`**: **`84.22%` (`79.92 Mbps`, `SNR 22.0 dB`, `Dist 1355 m`, `Delay 8.68 ms`)**.
+* **Benchmark đa tập cùng seed (`comparison_results/comparison_summary.csv`, 5 tập/mức user, `P_i = 0.5`, `58.6 s`):**
+  * `J = 30`: Xe `0.34%` (`0.21 Mbps`) vs UAV+SPOR **`72.27%`** (`37.62 Mbps`, `7.1 ms`, Backhaul `463.20 Mbps / 34.84 dB`).
+  * `J = 60`: Xe `0.25%` (`0.18 Mbps`) vs UAV+SPOR **`80.95%`** (`77.67 Mbps`, `8.5 ms`, Backhaul `466.78 Mbps / 35.11 dB`).
+  * `J = 80`: Xe `0.04%` (`0.05 Mbps`) vs UAV+SPOR **`73.83%`** (`69.25 Mbps`, `14.0 ms`, Backhaul `352.67 Mbps / 26.40 dB`).
 * **Kiểm thử tích hợp khép kín (`scripts/verify_system.py`, `J = 60`, `16e/4p`):**
-  * `UAV + SPOR`: **`88.23 Mbps`**, `R_s = 100.0% (32/32)`, `RI = 1.50/2`, `LoS = 93.4%`, `Delay = 3.97 ms`, `PDR = 97.5%`, `Sticky = 7/8 Reassign = 0`, `compute = 90.8 ms`.
-  * `Parallel 2W`: `UAV 96.9% (R_5dB = 2232 m)` vs `Xe 15.6% (R_5dB = 487 m, LoS = 2.1%)`, `Wall = 131.4 ms`.
+  * `UAV + SPOR`: **`67.74 Mbps`**, `R_s = 96.9% (31/32)`, `RI = 1.38/2`, `LoS = 74.9%`, `Delay = 6.83 ms`, `PDR = 83.8%`, `Sticky = 7/8 Reassign = 0`, `compute = 92.3 ms`.
+  * `Parallel 2W`: `UAV 81.2% (R_5dB = 2176 m)` vs `Xe 9.4% (R_5dB = 487 m, LoS = 1.3%)`, `Wall = 104.5 ms`.
 * **Đo So Sánh Live trên Gazebo + ROS 2 + 5G-LENA (`wic2026_live_summary_2026-12-20T08-19-56.csv`, 600 mẫu/pha):**
   * `Xe Phát Trực Tiếp`: `R_s = 19.01%`, `10.37 Mbps`, `Delay = 49.17 ms`, `PDR = 45.33%`.
   * `UAV-gNB + SPOR (Toàn pha)`: `R_s = 25.60%`, `13.37 Mbps`, `Delay = 40.43 ms`, `PDR = 61.86%`, Backhaul `528.52 Mbps`.

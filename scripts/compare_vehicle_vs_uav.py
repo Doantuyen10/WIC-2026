@@ -126,7 +126,7 @@ def run_episode(
             req = {
                 "deterministic": det_channel,
                 "direct_vehicle": True,
-                "uav": [350.0, 350.0, 1.7],
+                "uav": [875.0, 875.0, 1.7],
                 "users": core.user_xy.ravel().tolist(),
                 "demands": core.demands.tolist(),
             }

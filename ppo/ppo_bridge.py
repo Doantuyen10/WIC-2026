@@ -152,8 +152,8 @@ class PPOFleetBridge:
         # Fallback uniform grid
         xy = np.column_stack(
             [
-                np.linspace(200.0, 1800.0, 30),
-                np.linspace(1800.0, 200.0, 30),
+                np.linspace(500.0, 4500.0, 30),
+                np.linspace(4500.0, 500.0, 30),
             ]
         )
         dem = np.ones(30, dtype=np.int32)
@@ -245,8 +245,8 @@ class PPOFleetBridge:
         lead_s = 2.0
         next_wpos = np.array(
             [
-                np.clip(uav_wpos[0] + v_norm[0] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
-                np.clip(uav_wpos[1] + v_norm[1] * V_MAX_MPS * lead_s, 40.0, AREA_SIZE_M - 40.0),
+                np.clip(uav_wpos[0] + v_norm[0] * V_MAX_MPS * lead_s, 225.0, AREA_SIZE_M - 225.0),
+                np.clip(uav_wpos[1] + v_norm[1] * V_MAX_MPS * lead_s, 225.0, AREA_SIZE_M - 225.0),
                 np.clip(uav_wpos[2] + v_norm[2] * V_MAX_MPS * lead_s * 0.35, H_MIN_M, H_MAX_M),
             ],
             dtype=np.float64,

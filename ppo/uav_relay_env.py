@@ -2,12 +2,12 @@
 UAV-Assisted 5G NR Emergency Communication Network Environment (Gymnasium + NS-3 Twin).
 
 Implements the 3D UAV-BS 5G NR A2G OFDMA emergency communication model:
-  - 3D Operational Area : 2000 m x 2000 m x 200 m, UAV altitude h in [50, 100] m, v_max = 15 m/s
-  - Gazebo 3D Mapping   : 200 m x 200 m ([-100, 100]^2 m, scale 1:10; gz_z = h / 5 in [10, 20] m)
-  - User Mobility       : 2D Maxwell-Boltzmann velocity distribution + boundary reflection
+  - 3D Operational Area : 5000 m x 5000 m x 200 m, UAV altitude h in [50, 100] m, v_max = 25 m/s
+  - Gazebo 3D Mapping   : 200 m x 200 m ([-100, 100]^2 m, scale 1:25; gz_z = h / 5 in [10, 20] m)
+  - User Mobility       : Multi-commune flooded village clusters + Maxwell-Boltzmann motion + reflection
   - Service Demand      : Discrete-time Poisson arrival (prob P_i) + Uniform duration U{T_min, T_max}
-  - 5G NR A2G Channel   : 3GPP TR 38.901 UMa (3.5 GHz n78), Dense Urban LoS/NLoS + clutter + shadowing
-  - 5G NR OFDMA Alloc   : Bandwidth B = 20 MHz, Pt = 4.0 W + 5 dBi (41.02 dBm EIRP), noise = -101 dBm, SNR >= 5 dB
+  - 5G NR A2G Channel   : 3GPP TR 36.777 UMa-AV (UAV) / TR 38.901 UMa (Veh), 3.5 GHz n78, 16e/4p MIMO
+  - 5G NR OFDMA Alloc   : Bandwidth B = 20 MHz, Pt = 4.0 W + 9.03 dB BF gain, noise = -96 dBm, SNR >= 5 dB
   - Multi-Objective Rew : r_t = k1 * r_dtr + k2 * r_ser - k3 * r_dis
 
 Provides `BaselineEmergencyEnv` (raw (3 + 3*J)-dim state & (3 + 2*J)-dim hybrid action)
@@ -25,30 +25,33 @@ from ppo.uav_bs_env import propulsion_power
 
 CONTRACT = "uav_emergency_5g_sb3_v2"
 
-# Wireless Domain Constants (Table 2 of Chu et al., Drones 2026, 10, 233)
-AREA_SIZE_M = 2000.0
+# Wireless Domain Constants (5 km x 5 km regional flood disaster, scale 1:25)
+AREA_SIZE_M = 5000.0
+SCALE_XY = 25.0
 H_MIN_M = 50.0
 H_MAX_M = 100.0
-V_MAX_MPS = 15.0
+V_MAX_MPS = 25.0
 SLOT_DT_S = 2.0
 EPISODE_STEPS = 100          # 100 slots * 2.0s = 200s mission per episode
 POLICY_DT = 0.5              # ROS 2 closed-loop control update period (2 Hz)
 
 DEFAULT_NUM_USERS = 30
 MODEL_USER_SLOTS = 80
-USER_V_RMS_MPS = 2.2         # Maxwell-Boltzmann RMS speed per axis
-DEFAULT_DEMAND_PROB = 0.5    # P_i = 0.5 (Table 2)
+USER_V_RMS_MPS = 4.0         # Maxwell-Boltzmann RMS speed per axis (regional movement)
+DEFAULT_DEMAND_PROB = 0.5    # P_i = 0.5
 T_SERVICE_MIN = 2
 T_SERVICE_MAX = 6
 
-# 5G NR Sub-6 GHz (3GPP TR 38.901 UMa n78, 3.5 GHz, 20 MHz) RF & OFDMA Parameters
+# 5G NR Sub-6 GHz (3GPP TR 36.777 UMa-AV / TR 38.901 UMa, 3.5 GHz n78, 20 MHz, 16e/4p MIMO)
+FREQ_GHZ = 3.5
 TX_POWER_W = 4.0
 TX_POWER_DBM = 10.0 * math.log10(TX_POWER_W / 1e-3)   # 36.0206 dBm
-ANTENNA_GAIN_DB = 5.0                                 # UAV-gNB sector/patch antenna gain (dBi)
-EIRP_DBM = TX_POWER_DBM + ANTENNA_GAIN_DB             # 41.0206 dBm
+BF_ARRAY_GAIN_DB = 9.03089987                         # 10*log10(4) + 10*log10(2) for 2x4x2 gNB x 1x2x2 UE
+ANTENNA_GAIN_DB = 5.0
+EIRP_DBM = TX_POWER_DBM + ANTENNA_GAIN_DB
 BANDWIDTH_HZ = 20.0e6
 BANDWIDTH_MHZ = 20.0
-NOISE_DBM = -101.0
+NOISE_DBM = -96.0                                     # -174 + 10*log10(20e6) + 5 dB NF
 SNR_THRESHOLD_DB = 5.0                                # 3GPP TS 38.214 QPSK/CQI>=4 decoding threshold
 ENV_ETA = 12.08
 ENV_VARSIGMA = 0.11
@@ -62,7 +65,7 @@ SHADOW_STD_NLOS_DB = 6.0
 SHADOW_STD_DB = 6.0
 SNR_MAX_REF_DB = 27.0
 SPEC_EFF_REF = math.log2(1.0 + 10.0 ** (SNR_MAX_REF_DB / 10.0))  # ~8.972 bps/Hz
-D_MAX_PENALTY_M = 1600.0
+D_MAX_PENALTY_M = 3600.0
 
 # Reward weights (k1 + k2 + k3 = 1.0, Eq. 18)
 K1_DTR = 0.40
@@ -70,23 +73,23 @@ K2_SER = 0.40
 K3_DIS = 0.20
 
 # Initial UAV takeoff / Fixed-Position (FP) benchmark coordinates:
-# Emergency Command Helipad at Gazebo (-65, -65, 15m) <-> Wireless (350, 350, 75m)
-INITIAL_UAV_POS = np.array([350.0, 350.0, 75.0], dtype=np.float64)
+# Emergency Command Helipad at Gazebo (-65, -65, 15m) <-> Wireless (875, 875, 75m) at 1:25
+INITIAL_UAV_POS = np.array([875.0, 875.0, 75.0], dtype=np.float64)
 E_MAX_JOULES = 40000.0
 
 
 def wireless_to_gazebo(wx: float, wy: float, wh: float) -> Tuple[float, float, float]:
-    """Map [0, 2000]x[0, 2000]x[50, 100] wireless coords to Gazebo [-100, 100]x[-100, 100]x[10, 20] m."""
-    gx = (float(wx) / 10.0) - 100.0
-    gy = (float(wy) / 10.0) - 100.0
+    """Map [0, 5000]x[0, 5000]x[50, 100] wireless coords to Gazebo [-100, 100]x[-100, 100]x[10, 20] m."""
+    gx = (float(wx) / SCALE_XY) - 100.0
+    gy = (float(wy) / SCALE_XY) - 100.0
     gz = max(0.34, float(wh) / 5.0)
     return gx, gy, gz
 
 
 def gazebo_to_wireless(gx: float, gy: float, gz: float) -> Tuple[float, float, float]:
-    """Map Gazebo 3D pose back to [0, 2000]x[0, 2000]x[0, 200] m wireless domain."""
-    wx = float(np.clip((gx + 100.0) * 10.0, 0.0, AREA_SIZE_M))
-    wy = float(np.clip((gy + 100.0) * 10.0, 0.0, AREA_SIZE_M))
+    """Map Gazebo 3D pose back to [0, 5000]x[0, 5000]x[0, 200] m wireless domain."""
+    wx = float(np.clip((gx + 100.0) * SCALE_XY, 0.0, AREA_SIZE_M))
+    wy = float(np.clip((gy + 100.0) * SCALE_XY, 0.0, AREA_SIZE_M))
     wh = float(np.clip(gz * 5.0, 5.0, 200.0))
     return wx, wy, wh
 
@@ -98,23 +101,50 @@ def compute_a2g_channel(
     shadow_std_db: float = SHADOW_STD_DB,
 ) -> Dict[str, np.ndarray]:
     """
-    Exact Python twin of AlHouraniEmergencyLossModel in ns3_sim/uav_iot_ns3_server.cc (Eqs. 5-10).
+    Exact Python twin of ComputeUmaBgSnrDb in ns3_sim/uav_iot_5glena_server.cc:
+    3GPP TR 36.777 Table B-1 (UMa-AV, h > 30m) vs TR 38.901 Table 7.4.2-1 (UMa, h <= 30m),
+    with exact 3GPP breakpoint pathloss and 16e/4p Massive MIMO beamforming gain.
     """
     uav_pos = np.asarray(uav_pos, dtype=np.float64)
     user_xy = np.asarray(user_xy, dtype=np.float64)
-    dx = uav_pos[0] - user_xy[:, 0]
-    dy = uav_pos[1] - user_xy[:, 1]
+    dx = user_xy[:, 0] - uav_pos[0]
+    dy = user_xy[:, 1] - uav_pos[1]
     horiz_d = np.hypot(dx, dy)
-    h = max(1.0, float(uav_pos[2]))
-    d3d = np.maximum(1.0, np.sqrt(dx * dx + dy * dy + h * h))
+    gh = float(uav_pos[2])
+    h_ut = 1.5
+    dh = max(1.0, gh - h_ut)
+    d3d = np.maximum(1.0, np.sqrt(horiz_d * horiz_d + dh * dh))
 
-    sin_phi = np.clip(h / np.maximum(d3d, h), 0.0, 1.0)
-    phi_deg = np.degrees(np.arcsin(sin_phi))
-    p_los = 1.0 / (1.0 + ENV_ETA * np.exp(-ENV_VARSIGMA * (phi_deg - ENV_ETA)))
+    if gh > 30.0:
+        h_eff = float(np.clip(gh, 22.5, 100.0))
+        d1 = max(460.0 * math.log10(h_eff) - 700.0, 18.0)
+        p1 = max(100.0, 4300.0 * math.log10(h_eff) - 3800.0)
+        p_los = np.where(
+            horiz_d <= d1,
+            1.0,
+            d1 / np.maximum(horiz_d, 1e-6)
+            + np.exp(-horiz_d / p1) * (1.0 - d1 / np.maximum(horiz_d, 1e-6)),
+        )
+        p_los = np.clip(p_los, 0.0, 1.0)
+    else:
+        p_los = np.where(
+            horiz_d <= 18.0,
+            1.0,
+            18.0 / np.maximum(horiz_d, 1e-6)
+            + np.exp(-horiz_d / 63.0) * (1.0 - 18.0 / np.maximum(horiz_d, 1e-6)),
+        )
+        p_los = np.clip(p_los, 0.0, 1.0)
     p_nlos = 1.0 - p_los
 
+    h_bs_p = max(1.0, gh - 1.0)
+    h_ut_p = max(0.5, h_ut - 1.0)
+    d_bp = 4.0 * h_bs_p * h_ut_p * (FREQ_GHZ * 1.0e9) / 3.0e8
     log_d = np.log10(d3d)
-    l_los_mean = ALPHA_LOS_DB + BETA_LOS * log_d
+    l_los_mean = np.where(
+        horiz_d <= d_bp,
+        ALPHA_LOS_DB + BETA_LOS * log_d,
+        ALPHA_LOS_DB + 40.0 * log_d - 9.0 * math.log10(d_bp * d_bp + dh * dh),
+    )
     l_nlos_mean = np.maximum(l_los_mean, ALPHA_NLOS_DB + BETA_NLOS * log_d + URBAN_CLUTTER_LOSS_DB)
     if rng is not None and shadow_std_db > 0.0:
         g_los = rng.normal(0.0, SHADOW_STD_LOS_DB, size=len(d3d))
@@ -124,8 +154,8 @@ def compute_a2g_channel(
         g_nlos = np.zeros(len(d3d), dtype=np.float64)
 
     l_avg = p_los * (l_los_mean + g_los) + p_nlos * (l_nlos_mean + g_nlos)
-
-    rx_dbm = EIRP_DBM - l_avg
+    eff_bf_gain = p_los * BF_ARRAY_GAIN_DB + p_nlos * (BF_ARRAY_GAIN_DB * 0.55)
+    rx_dbm = (TX_POWER_DBM + eff_bf_gain) - l_avg
     snr_db = rx_dbm - NOISE_DBM
     snr_lin = np.power(10.0, np.clip(snr_db, -20.0, 60.0) / 10.0)
     spec_eff = np.log2(1.0 + snr_lin)
@@ -188,16 +218,27 @@ class EmergencyWirelessCore:
 
         self.uav_pos = INITIAL_UAV_POS.copy()
         if self.randomize_start:
-            self.uav_pos[0] = float(np.clip(self.uav_pos[0] + self.rng.uniform(-120.0, 250.0), 100.0, 1900.0))
-            self.uav_pos[1] = float(np.clip(self.uav_pos[1] + self.rng.uniform(-120.0, 250.0), 100.0, 1900.0))
+            self.uav_pos[0] = float(np.clip(self.uav_pos[0] + self.rng.uniform(-400.0, 900.0), 250.0, AREA_SIZE_M - 250.0))
+            self.uav_pos[1] = float(np.clip(self.uav_pos[1] + self.rng.uniform(-400.0, 900.0), 250.0, AREA_SIZE_M - 250.0))
             self.uav_pos[2] = float(self.rng.uniform(H_MIN_M, H_MAX_M))
         if options and "uav_pos" in options:
             self.uav_pos = np.asarray(options["uav_pos"], dtype=np.float64).copy()
 
         self.uav_vel = np.zeros(3, dtype=np.float64)
 
-        # Users distributed across the 2000m x 2000m post-disaster area (with slight urban clustering + uniform spread)
-        self.user_xy = self.rng.uniform(80.0, AREA_SIZE_M - 80.0, size=(self.num_users, 2))
+        # Multi-commune flooded village clusters inside 5 km x 5 km district (80% clustered, 20% scattered)
+        low_b, high_b = 225.0, AREA_SIZE_M - 225.0
+        n_clusters = int(self.rng.integers(1, 3))
+        centers = self.rng.uniform(750.0, AREA_SIZE_M - 750.0, size=(n_clusters, 2))
+        n_clustered = int(round(0.8 * self.num_users))
+        n_scatter = self.num_users - n_clustered
+        parts = []
+        if n_clustered > 0:
+            c_idx = self.rng.integers(0, n_clusters, size=n_clustered)
+            parts.append(centers[c_idx] + self.rng.normal(0.0, 520.0, size=(n_clustered, 2)))
+        if n_scatter > 0:
+            parts.append(self.rng.uniform(low_b, high_b, size=(n_scatter, 2)))
+        self.user_xy = np.clip(np.vstack(parts), low_b, high_b)
         # Maxwell-Boltzmann initial velocities: v_x, v_y ~ N(0, v_rms^2) (Eqs. 2-3)
         self.user_vel = self.rng.normal(0.0, self.v_rms, size=(self.num_users, 2))
 
@@ -231,8 +272,8 @@ class EmergencyWirelessCore:
         self.user_vel = alpha * self.user_vel + math.sqrt(1.0 - alpha * alpha) * noise
         next_xy = self.user_xy + self.user_vel * self.dt
 
-        # Boundary reflection mechanism on [40, AREA_SIZE_M - 40] (Section 1 & 2.1)
-        low_b, high_b = 40.0, AREA_SIZE_M - 40.0
+        # Boundary reflection mechanism on [225, AREA_SIZE_M - 225]
+        low_b, high_b = 225.0, AREA_SIZE_M - 225.0
         for axis in (0, 1):
             under = next_xy[:, axis] < low_b
             if np.any(under):

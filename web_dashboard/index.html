@@ -254,7 +254,7 @@
   <div class="main-grid">
     <div class="panel">
       <h2>
-        <span>🗺️ Bản Đồ Đô Thị Thảm Họa Mở Rộng (2000m × 2000m ↔ Gazebo 280m × 280m)</span>
+        <span>🗺️ Bản Đồ Vùng Lũ Liên Xã (5000m × 5000m ↔ Gazebo 280m × 280m · tỷ lệ 1:25)</span>
         <span style="font-size:0.74rem;color:#38bdf8;">■ Đỏ: Cần dịch vụ (ρ=1) · ● Tím: Rảnh (ρ=0) · Click để điều khiển UAV</span>
       </h2>
       <canvas id="radarMap" width="612" height="612"></canvas>
@@ -460,15 +460,15 @@
     satImg.onload = () => { satLoaded = true; };
     satImg.src = '/valley_aerial.png?v=' + Date.now();
 
-    const AREA_M = 2000.0;
+    const AREA_M = 5000.0;
     const GZ_WORLD_SPAN = 280.0; // Full Gazebo ground plane [-140..140] m
     const GZ_VIEW_SPAN = 260.0;  // Displayed viewport [-130..130] m (shows outer hills & keeps all [-91..91]m users well inside!)
     const canvas = document.getElementById('radarMap');
     const ctx = canvas.getContext('2d');
 
     function worldToCanvas(wx, wy) {
-      const gx = (wx / 10.0) - 100.0;
-      const gy = (wy / 10.0) - 100.0;
+      const gx = (wx / 25.0) - 100.0;
+      const gy = (wy / 25.0) - 100.0;
       const cx = ((gx + GZ_VIEW_SPAN / 2.0) / GZ_VIEW_SPAN) * canvas.width;
       const cy = ((GZ_VIEW_SPAN / 2.0 - gy) / GZ_VIEW_SPAN) * canvas.height;
       return [cx, cy];
@@ -477,8 +477,8 @@
     function canvasToWorld(cx, cy) {
       const gx = (cx / canvas.width) * GZ_VIEW_SPAN - GZ_VIEW_SPAN / 2.0;
       const gy = GZ_VIEW_SPAN / 2.0 - (cy / canvas.height) * GZ_VIEW_SPAN;
-      const wx = Math.max(60.0, Math.min(1940.0, (gx + 100.0) * 10.0));
-      const wy = Math.max(60.0, Math.min(1940.0, (gy + 100.0) * 10.0));
+      const wx = Math.max(150.0, Math.min(4850.0, (gx + 100.0) * 25.0));
+      const wy = Math.max(150.0, Math.min(4850.0, (gy + 100.0) * 25.0));
       return [wx, wy];
     }
 
@@ -544,29 +544,29 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // 250m grid inside [0..2000]m wireless urban domain
+      // 500m grid inside [0..5000]m wireless regional flood domain
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.lineWidth = 1;
-      for (let g = 0; g <= 2000; g += 250) {
+      for (let g = 0; g <= 5000; g += 500) {
         const [x1, y1] = worldToCanvas(g, 0);
-        const [x2, y2] = worldToCanvas(g, 2000);
+        const [x2, y2] = worldToCanvas(g, 5000);
         ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
         const [hx1, hy1] = worldToCanvas(0, g);
-        const [hx2, hy2] = worldToCanvas(2000, g);
+        const [hx2, hy2] = worldToCanvas(5000, g);
         ctx.beginPath(); ctx.moveTo(hx1, hy1); ctx.lineTo(hx2, hy2); ctx.stroke();
       }
 
-      // Subtle active mobility ring boundary [90..1910]m (<-> [-91..91]m inside +-94m Ring Boulevard)
-      const [bx1, by1] = worldToCanvas(90, 1910);
-      const [bx2, by2] = worldToCanvas(1910, 90);
+      // Subtle active mobility ring boundary [225..4775]m (<-> [-91..91]m inside +-94m Ring Boulevard)
+      const [bx1, by1] = worldToCanvas(225, 4775);
+      const [bx2, by2] = worldToCanvas(4775, 225);
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([5, 5]);
       ctx.strokeRect(bx1, by1, bx2 - bx1, by2 - by1);
       ctx.setLineDash([]);
 
-      // Helipad marker at (350, 350)
-      const [hpx, hpy] = worldToCanvas(350, 350);
+      // Helipad marker at (875, 875)
+      const [hpx, hpy] = worldToCanvas(875, 875);
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(hpx, hpy, 11, 0, Math.PI * 2); ctx.stroke();
@@ -574,8 +574,8 @@
       ctx.font = 'bold 9px sans-serif';
       ctx.fillText('H (Command)', hpx - 28, hpy + 22);
 
-      // Tactical Military 5G IAB Vehicle at (-76, -76) <-> (240, 240)
-      const [vx, vy] = worldToCanvas(240, 240);
+      // Tactical Military 5G IAB Vehicle at (-76, -76) <-> (600, 600)
+      const [vx, vy] = worldToCanvas(600, 600);
       ctx.fillStyle = '#65a30d';
       ctx.strokeStyle = '#bef264';
       ctx.lineWidth = 1.6;
@@ -622,7 +622,7 @@
         const highRadM = (spCov.high_rate_radius_m !== undefined && spCov.high_rate_radius_m > 0)
           ? Number(spCov.high_rate_radius_m)
           : 0.0;
-        const covPx = ((covRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
+        const covPx = ((covRadM / 25.0) / GZ_VIEW_SPAN) * canvas.width;
         ctx.fillStyle = isVehDirect ? 'rgba(190, 242, 100, 0.08)' : 'rgba(34, 197, 94, 0.07)';
         ctx.strokeStyle = isVehDirect ? 'rgba(190, 242, 100, 0.58)' : 'rgba(34, 197, 94, 0.50)';
         ctx.lineWidth = 1.5;
@@ -639,7 +639,7 @@
         ctx.fillText(`Phủ 5dB: ~${Math.round(covRadM)}m`, lbl5X, lbl5Y);
 
         if (highRadM > 50 && highRadM < covRadM - 60) {
-          const highPx = ((highRadM / 10.0) / GZ_VIEW_SPAN) * canvas.width;
+          const highPx = ((highRadM / 25.0) / GZ_VIEW_SPAN) * canvas.width;
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
           ctx.lineWidth = 1.2;
           ctx.setLineDash([3, 3]);
