@@ -1,0 +1,148 @@
+﻿1
+00:00:00,120 --> 00:00:03,000
+Xe phát sóng chỉ đến được đây.
+
+2
+00:00:03,120 --> 00:00:08,000
+Bên kia vùng ngập là những hộ
+đang chờ hướng dẫn sơ tán.
+
+3
+00:00:08,120 --> 00:00:13,500
+Khi đường đã bị chia cắt,
+làm sao đưa tín hiệu đến gần họ hơn?
+
+4
+00:00:14,120 --> 00:00:18,000
+Đội Ares5G đề xuất đặt trạm 5G
+
+5
+00:00:18,120 --> 00:00:22,000
+trên máy bay không người lái,
+gọi tắt là UAV.
+
+6
+00:00:22,120 --> 00:00:26,000
+Mình là Minh Tuấn. Mình dựng
+cảnh lũ trên Gazebo
+
+7
+00:00:26,120 --> 00:00:29,500
+và mô phỏng đường bay của UAV.
+
+8
+00:00:30,120 --> 00:00:35,000
+Mình là Nhật Anh, phụ trách mô phỏng
+mạng 5G trên ns-3.
+
+9
+00:00:35,120 --> 00:00:40,000
+Theo thiết kế, xe nhận bản tin
+từ trung tâm chỉ huy
+
+10
+00:00:40,120 --> 00:00:43,500
+rồi chuyển tiếp lên UAV.
+
+11
+00:00:43,620 --> 00:00:48,500
+Từ trên cao, trạm 5G phân bổ tài nguyên
+để ưu tiên liên lạc cứu hộ.
+
+12
+00:00:49,120 --> 00:00:54,000
+Đây là một lượt chạy minh họa
+với 60 thiết bị.
+
+13
+00:00:54,120 --> 00:00:58,000
+Các chấm đỏ là những máy
+đang cần dịch vụ.
+
+14
+00:00:58,120 --> 00:01:02,000
+Ở pha đầu, xe phát 5G trực tiếp.
+
+15
+00:01:02,120 --> 00:01:08,500
+Tỷ lệ phục vụ là số máy được phục vụ
+chia cho tổng số máy có nhu cầu.
+
+16
+00:01:09,120 --> 00:01:14,000
+Mình là Thanh Tuyển, phụ trách xây dựng
+mô hình và kiểm thử thuật toán SPOR.
+
+17
+00:01:14,120 --> 00:01:19,000
+Sang pha hai, SPOR điều chỉnh
+đường bay của UAV
+
+18
+00:01:19,120 --> 00:01:23,000
+theo vị trí và nhu cầu của các máy.
+
+19
+00:01:23,120 --> 00:01:29,500
+Đội theo dõi tỷ lệ phục vụ trên màn hình
+và lưu kết quả của cả hai pha.
+
+20
+00:01:30,120 --> 00:01:36,000
+Để so sánh công bằng, đội đã chạy
+riêng 5 cặp thử nghiệm với 60 thiết bị.
+
+21
+00:01:36,120 --> 00:01:41,000
+Trong mỗi cặp, các máy di chuyển
+và phát sinh nhu cầu giống nhau.
+
+22
+00:01:41,120 --> 00:01:47,500
+Xe ở rìa vùng ngập phục vụ trung bình
+0,25% số máy có nhu cầu.
+
+23
+00:01:47,620 --> 00:01:53,500
+Với trạm bay dùng SPOR,
+tỷ lệ này đạt 80,95%.
+
+24
+00:01:54,120 --> 00:01:59,000
+Liệu UAV có cần bay liên tục?
+Đội thử thêm 5 kịch bản.
+
+25
+00:01:59,120 --> 00:02:05,000
+UAV treo ở tâm bản đồ phục vụ được
+81,72% số máy có nhu cầu,
+
+26
+00:02:05,120 --> 00:02:10,500
+cao hơn mức 80,20% của SPOR
+trong lần đối chứng này.
+
+27
+00:02:10,620 --> 00:02:17,500
+Đổi lại, với SPOR, tổng tốc độ
+đường xuống cao hơn 3,57 megabit mỗi giây.
+
+28
+00:02:18,120 --> 00:02:23,000
+Đến nay, đội mới kiểm tra đường truyền
+từ trạm xuống thiết bị trong mô phỏng.
+
+29
+00:02:23,120 --> 00:02:28,000
+Việc nhận đủ bản tin và gửi xác nhận
+vẫn cần được kiểm chứng.
+
+30
+00:02:28,120 --> 00:02:32,500
+Mục tiêu tiếp theo là ít nhất 90%
+số máy có nhu cầu
+
+31
+00:02:32,620 --> 00:02:37,000
+nhận và xác nhận bản tin 1 kB
+trong 10 giây.
