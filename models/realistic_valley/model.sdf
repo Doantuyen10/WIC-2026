@@ -19,14 +19,14 @@
         </material>
       </visual>
 
-      <!-- Emergency Command Helipad at (-65, -65) => Wireless (350, 350) -->
+      <!-- Emergency Command Helipad outside active map at (-106, -106) => Wireless (-150, -150) -->
       <visual name="helipad_1_pad">
-        <pose>-65.0 -65.0 0.03 0 0 0</pose>
+        <pose>-106.0 -106.0 0.03 0 0 0</pose>
         <geometry><cylinder><radius>3.6</radius><length>0.06</length></cylinder></geometry>
         <material><ambient>0.22 0.25 0.28 1</ambient><diffuse>0.28 0.31 0.35 1</diffuse></material>
       </visual>
       <visual name="helipad_1_ring">
-        <pose>-65.0 -65.0 0.065 0 0 0</pose>
+        <pose>-106.0 -106.0 0.065 0 0 0</pose>
         <geometry><cylinder><radius>2.7</radius><length>0.02</length></cylinder></geometry>
         <material><ambient>0.1 0.85 0.4 1</ambient><diffuse>0.15 0.92 0.45 1</diffuse><emissive>0.08 0.75 0.32 1</emissive></material>
       </visual>
@@ -61,13 +61,13 @@
         <material><ambient>0.34 0.38 0.30 1</ambient><diffuse>0.44 0.48 0.38 1</diffuse></material>
       </visual>
       <visual name="hill_sw_base">
-        <pose>-124.0 -116.0 2.79 0 0 0</pose>
-        <geometry><cylinder><radius>17.5</radius><length>5.58</length></cylinder></geometry>
+        <pose>-134.0 -82.0 2.61 0 0 0</pose>
+        <geometry><cylinder><radius>13.0</radius><length>5.22</length></cylinder></geometry>
         <material><ambient>0.24 0.34 0.20 1</ambient><diffuse>0.30 0.42 0.24 1</diffuse></material>
       </visual>
       <visual name="hill_sw_peak">
-        <pose>-124.0 -116.0 5.89 0 0 0</pose>
-        <geometry><sphere><radius>10.8</radius></sphere></geometry>
+        <pose>-134.0 -82.0 5.51 0 0 0</pose>
+        <geometry><sphere><radius>8.1</radius></sphere></geometry>
         <material><ambient>0.34 0.38 0.30 1</ambient><diffuse>0.44 0.48 0.38 1</diffuse></material>
       </visual>
       <visual name="hill_n_base">
@@ -1986,17 +1986,17 @@
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>
       <visual name="st_tree_33_trunk">
-        <pose>-96 -104 1.25 0 0 0</pose>
+        <pose>-86 -112 1.25 0 0 0</pose>
         <geometry><cylinder><radius>0.26</radius><length>2.5</length></cylinder></geometry>
         <material><ambient>0.30 0.19 0.10 1</ambient><diffuse>0.40 0.25 0.13 1</diffuse></material>
       </visual>
       <visual name="st_tree_33_crown1">
-        <pose>-96 -104 3.4 0 0 0</pose>
+        <pose>-86 -112 3.4 0 0 0</pose>
         <geometry><sphere><radius>2.05</radius></sphere></geometry>
         <material><ambient>0.13 0.42 0.15 1</ambient><diffuse>0.18 0.55 0.20 1</diffuse></material>
       </visual>
       <visual name="st_tree_33_crown2">
-        <pose>-95.50 -103.60 4.4 0 0 0</pose>
+        <pose>-85.50 -111.60 4.4 0 0 0</pose>
         <geometry><sphere><radius>1.45</radius></sphere></geometry>
         <material><ambient>0.16 0.48 0.18 1</ambient><diffuse>0.22 0.62 0.24 1</diffuse></material>
       </visual>

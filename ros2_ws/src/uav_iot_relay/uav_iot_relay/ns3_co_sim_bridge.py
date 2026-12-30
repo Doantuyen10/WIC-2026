@@ -41,11 +41,11 @@ class NS3CoSimBridge(Node):
         self.step_seq = 0
 
         self.uav_pose = {
-            "x": -65.0,
-            "y": -65.0,
+            "x": -106.0,
+            "y": -106.0,
             "z": 0.34,
-            "wx": 875.0,
-            "wy": 875.0,
+            "wx": -150.0,
+            "wy": -150.0,
             "wh": 75.0,
             "motors_enabled": False,
         }
@@ -183,7 +183,7 @@ class NS3CoSimBridge(Node):
             shadow_req = {
                 "step_id": step_id,
                 "direct_vehicle": True,
-                "uav": [875.0, 875.0, 1.7],
+                "uav": [-150.0, -150.0, 1.7],
                 "users": req_payload["users"],
                 "demands": req_payload["demands"],
             }
@@ -319,7 +319,7 @@ class NS3CoSimBridge(Node):
         line_marker.scale.x = 0.22
 
         if self.flight_mode == "vehicle_direct":
-            p_uav = Point(x=-76.0, y=-76.0, z=8.0)
+            p_uav = Point(x=-116.0, y=-116.0, z=8.0)
         else:
             ux = float(self.uav_pose["x"])
             uy = float(self.uav_pose["y"])

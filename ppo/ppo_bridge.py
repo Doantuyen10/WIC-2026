@@ -167,8 +167,8 @@ class PPOFleetBridge:
         dt: float = POLICY_DT,
     ) -> dict:
         p = uav_poses.get("uav_1", {})
-        gx = float(p.get("x", -65.0))
-        gy = float(p.get("y", -65.0))
+        gx = float(p.get("x", -106.0))
+        gy = float(p.get("y", -106.0))
         gz = float(p.get("z", 0.34))
         wx, wy, wh = gazebo_to_wireless(gx, gy, gz)
 
@@ -222,8 +222,8 @@ class PPOFleetBridge:
         using SPOR.
         """
         pose = uav_poses.get("uav_1", {})
-        gx = float(pose.get("x", -65.0))
-        gy = float(pose.get("y", -65.0))
+        gx = float(pose.get("x", -106.0))
+        gy = float(pose.get("y", -106.0))
         gz = float(pose.get("z", 15.0))
         wx, wy, wh = gazebo_to_wireless(gx, gy, max(10.0, gz))
         uav_wpos = np.array([wx, wy, np.clip(wh, H_MIN_M, H_MAX_M)], dtype=np.float64)

@@ -4,16 +4,16 @@ ROS 2 Node: Single-UAV Aerial Base Station Flight Controller (`uav_fleet_control
 Controls `uav_1` in Gazebo Sim 8 (200m x 200m <-> 2000m x 2000m wireless domain).
 
 Supported modes controllable live from Web Dashboard & ROS 2 CLI:
-  - `standby` : Parked on Emergency Command Helipad (-65, -65, 0.34m) <-> (350, 350)
+  - `standby` : Parked on Emergency Command Helipad (-106, -106, 0.34m) <-> (-150, -150)
   - `takeoff` : Climbs above Helipad to 15.0m Gazebo (75m wireless)
   - `hover`   : Holds current 3D pose
   - `patrol`  : Patrols circular/figure-8 path over the disaster area
-  - `land`    : Returns to Helipad (-65, -65) and lands smoothly
+  - `land`    : Returns to Helipad (-106, -106) and lands smoothly
   - `spor`    : Primary SB3 SFE-PPO + SGDR (5G NR A2G OFDMA)
   - `spor`    : Baseline Paper (Chu et al., 2026) 256x256 SFE-PPO
   - `ppo`     : Standard SB3 PPO without SFE
   - `ddpg`    : Standard SB3 Off-Policy DDPG
-  - `fp`      : Fixed-Position Strategy over Helipad (350, 350, 75m)
+  - `fp`      : Fixed-Position Strategy over Helipad (-150, -150, 75m)
   - `manual`  : Flies to user-clicked point on the disaster map
 """
 
@@ -28,7 +28,7 @@ from nav_msgs.msg import Odometry
 from std_msgs.msg import String, Bool
 
 
-HELIPAD_SPAWN = (-65.0, -65.0, 0.34)
+HELIPAD_SPAWN = (-106.0, -106.0, 0.34)
 CRUISE_ALT_GZ = 15.0  # 15m Gazebo = 75m Wireless (range [10m..20m] <-> [50m..100m])
 DRL_MODES = ("spor",)
 VALID_MODES = ("standby", "takeoff", "hover", "patrol", "land", "manual", "vehicle_direct") + DRL_MODES
@@ -83,7 +83,7 @@ class UAVFleetController(Node):
 
         self.control_timer = self.create_timer(0.05, self.control_loop)  # 20 Hz
         self.get_logger().info(
-            "Single-UAV Aerial BS Controller ready at Emergency Helipad (-65, -65) [Wireless (875, 875)]."
+            "Single-UAV Aerial BS Controller ready at Emergency Helipad (-106, -106) [Wireless (-150, -150)]."
         )
 
     def on_odom(self, msg: Odometry):
@@ -302,8 +302,8 @@ class UAVFleetController(Node):
         pose_msg.pose.position.z = float(self.st["z"])
         self.pose_pub.publish(pose_msg)
 
-        wx = max(0.0, min(5000.0, (self.st["x"] + 100.0) * 25.0))
-        wy = max(0.0, min(5000.0, (self.st["y"] + 100.0) * 25.0))
+        wx = max(-1000.0, min(6000.0, (self.st["x"] + 100.0) * 25.0))
+        wy = max(-1000.0, min(6000.0, (self.st["y"] + 100.0) * 25.0))
         wh = max(5.0, min(200.0, self.st["z"] * 5.0))
 
         summary = {

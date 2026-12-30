@@ -36,8 +36,8 @@ namespace {
 constexpr int kMaxCapUsers = 80;
 constexpr double kAreaSizeM = 5000.0;
 constexpr double kScaleXy = 25.0;
-constexpr double kVehicleX = 600.0;
-constexpr double kVehicleY = 600.0;
+constexpr double kVehicleX = -400.0;
+constexpr double kVehicleY = -400.0;
 constexpr double kVehicleMastH = 25.0;
 constexpr double kUeHeightM = 1.5;
 constexpr double kFgStickyMaxDistM = 1600.0;
@@ -500,13 +500,13 @@ int main(int argc, char *argv[]) {
   mobility.Install(ueNodes);
 
   Ptr<MobilityModel> gnbMob = gnbNodes.Get(0)->GetObject<MobilityModel>();
-  gnbMob->SetPosition(Vector(875.0, 875.0, 75.0));
+  gnbMob->SetPosition(Vector(-150.0, -150.0, 75.0));
 
   for (uint32_t k = 0; k < fgUsers; ++k) {
     double angle = (2.0 * M_PI * k) / fgUsers;
     double r = 150.0 + 100.0 * (k % 3);
     ueNodes.Get(k)->GetObject<MobilityModel>()->SetPosition(
-        Vector(875.0 + r * std::cos(angle), 875.0 + r * std::sin(angle), kUeHeightM));
+        Vector(-150.0 + r * std::cos(angle), -150.0 + r * std::sin(angle), kUeHeightM));
   }
 
   Ptr<NrPointToPointEpcHelper> nrEpcHelper = CreateObject<NrPointToPointEpcHelper>();
@@ -729,8 +729,8 @@ int main(int argc, char *argv[]) {
     std::vector<double> demandVec = ExtractArray(req, "demands");
     bool directVehicle = ExtractBool(req, "direct_vehicle", false);
 
-    double uavX = (uavVec.size() >= 1) ? std::clamp(uavVec[0], 0.0, kAreaSizeM) : 2500.0;
-    double uavY = (uavVec.size() >= 2) ? std::clamp(uavVec[1], 0.0, kAreaSizeM) : 2500.0;
+    double uavX = (uavVec.size() >= 1) ? std::clamp(uavVec[0], -1000.0, kAreaSizeM + 1000.0) : 2500.0;
+    double uavY = (uavVec.size() >= 2) ? std::clamp(uavVec[1], -1000.0, kAreaSizeM + 1000.0) : 2500.0;
     double uavH = (uavVec.size() >= 3) ? std::clamp(uavVec[2], 10.0, 150.0) : 75.0;
 
     double gnbX = directVehicle ? kVehicleX : uavX;

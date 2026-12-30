@@ -105,7 +105,7 @@
     <include>
       <uri>model://ground_base_station</uri>
       <name>base_station</name>
-      <pose>-76 -76 0 0 0 0.7854</pose>
+      <pose>-116 -116 0 0 0 0.7854</pose>
     </include>
 
     <!-- ======================== 80 DYNAMIC 3D MOBILE USERS (RED=DEMAND, PURPLE=IDLE, SYNCED LIVE VIA POSE_V) ======================== -->
@@ -274,7 +274,7 @@
     <include>
       <uri>model://x500_base</uri>
       <name>uav_1</name>
-      <pose>-65.0 -65.0 0.34 0 0 0.7854</pose>
+      <pose>-106.0 -106.0 0.34 0 0 0.7854</pose>
 
       <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
         <robotNamespace>uav_1</robotNamespace>

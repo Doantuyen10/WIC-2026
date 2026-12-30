@@ -184,10 +184,29 @@ def main():
         }
         req_veh_par = {
             "direct_vehicle": True,
-            "uav": [875.0, 875.0, 1.7],
+            "uav": [-150.0, -150.0, 1.7],
             "users": users_xy.ravel().tolist(),
             "demands": demands,
         }
+        # Verify outside-map coordinates are preserved (not clamped to 0)
+        step_id += 1
+        res_out = _rpc_json(
+            sock,
+            test_port,
+            {
+                "uav": [-150.0, -150.0, 75.0],
+                "users": users_xy.ravel().tolist(),
+                "demands": demands,
+            },
+            step_id,
+        )
+        assert abs(res_out["uav"]["x"] - (-150.0)) < 1e-2 and abs(res_out["uav"]["y"] - (-150.0)) < 1e-2, (
+            f"Expected outside UAV (-150,-150) preserved, got {res_out['uav']}"
+        )
+        assert abs(res_out["backhaul"]["vehicle_x"] - (-400.0)) < 1e-2 and abs(res_out["backhaul"]["vehicle_y"] - (-400.0)) < 1e-2, (
+            f"Expected vehicle (-400,-400), got {res_out['backhaul']}"
+        )
+        step_id += 1
         t_par0 = time.perf_counter()
         with ThreadPoolExecutor(max_workers=2) as pool:
             f_u = pool.submit(_rpc_json, sock, test_port, req_spor_par, step_id)

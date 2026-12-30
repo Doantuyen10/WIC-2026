@@ -112,7 +112,7 @@ OUTER_HILLS = [
     ("hill_nw", -124.0, 118.0, 18.0, 6.5),
     ("hill_ne", 122.0, 120.0, 19.0, 7.2),
     ("hill_se", 124.0, -118.0, 18.5, 6.8),
-    ("hill_sw", -124.0, -116.0, 17.5, 6.2),
+    ("hill_sw", -134.0, -82.0, 13.0, 5.8),
     ("hill_n", -38.0, 128.0, 17.5, 7.2),
     ("hill_s", -62.0, -126.0, 17.0, 6.0),
     ("hill_e", 128.0, 28.0, 16.5, 6.6),
@@ -138,7 +138,7 @@ STANDING_TREES = [
     (118, -14, "broadleaf"), (116, -40, "pine"), (118, -68, "broadleaf"), (112, -96, "broadleaf"),
     (102, -108, "pine"), (84, -114, "pine"), (64, -116, "broadleaf"), (36, -116, "broadleaf"),
     (14, -118, "pine"), (-12, -116, "broadleaf"), (-44, -114, "pine"), (-72, -114, "broadleaf"),
-    (-96, -104, "broadleaf"), (-114, -84, "pine"), (-118, -62, "broadleaf"), (-116, -42, "broadleaf"),
+    (-86, -112, "broadleaf"), (-114, -84, "pine"), (-118, -62, "broadleaf"), (-116, -42, "broadleaf"),
     (-118, -14, "pine"), (-116, 12, "broadleaf"), (-116, 36, "pine"), (-114, 58, "broadleaf"),
     # NW Urban Quadrant trees
     (-84, 42, "broadleaf"), (-58, 82, "scorched"), (-38, 40, "pine"), (-10, 84, "broadleaf"),
@@ -249,8 +249,6 @@ def generate_disaster_aerial_texture(size: int = 2048):
     grid_spans = [(-90, -52), (-44, -6), (6, 44), (52, 90)]
     for gx1, gx2 in grid_spans:
         for gy1, gy2 in grid_spans:
-            if gx1 == -90 and gy1 == -90:
-                continue
             tl = world_to_px(gx1, gy2, size, span)
             br = world_to_px(gx2, gy1, size, span)
             draw.rounded_rectangle([tl, br], radius=10, fill=(148, 146, 140, 255), outline=(172, 170, 164, 255), width=2)
@@ -417,12 +415,18 @@ def generate_disaster_aerial_texture(size: int = 2048):
         draw.line([p1, p2], fill=(96, 64, 36, 255), width=max(3, int(0.65 * px_per_m)))
         draw.ellipse([p2[0] - 11, p2[1] - 11, p2[0] + 11, p2[1] + 11], fill=(48, 96, 40, 255))
 
-    # Emergency Command Compound & Helipad at (-65, -65)
-    cmd_tl = world_to_px(-90.0, -56.0, size, span)
-    cmd_br = world_to_px(-56.0, -90.0, size, span)
+    # Paved access spur from outer SW Emergency Command Compound to the +-94m Ring Boulevard
+    spur_p1 = world_to_px(-101.0, -101.0, size, span)
+    spur_p2 = world_to_px(-94.0, -94.0, size, span)
+    draw.line([spur_p1, spur_p2], fill=(176, 176, 174, 255), width=int(6.0 * px_per_m) + 10)
+    draw.line([spur_p1, spur_p2], fill=(54, 57, 64, 255), width=int(6.0 * px_per_m))
+
+    # Emergency Command Compound & Helipad outside active map at (-116, -116) / (-106, -106)
+    cmd_tl = world_to_px(-124.0, -99.0, size, span)
+    cmd_br = world_to_px(-99.0, -124.0, size, span)
     draw.rounded_rectangle([cmd_tl, cmd_br], radius=14, fill=(68, 76, 88, 255), outline=(56, 189, 248, 255), width=4)
 
-    hx, hy = -65.0, -65.0
+    hx, hy = -106.0, -106.0
     cx, cy = world_to_px(hx, hy, size, span)
     rad = int(4.8 * px_per_m)
     draw.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], fill=(44, 50, 58, 255), outline=(240, 244, 248, 255), width=4)
@@ -465,14 +469,14 @@ def generate_disaster_valley_sdf():
         '        </material>',
         '      </visual>',
         '',
-        '      <!-- Emergency Command Helipad at (-65, -65) => Wireless (350, 350) -->',
+        '      <!-- Emergency Command Helipad outside active map at (-106, -106) => Wireless (-150, -150) -->',
         '      <visual name="helipad_1_pad">',
-        '        <pose>-65.0 -65.0 0.03 0 0 0</pose>',
+        '        <pose>-106.0 -106.0 0.03 0 0 0</pose>',
         '        <geometry><cylinder><radius>3.6</radius><length>0.06</length></cylinder></geometry>',
         '        <material><ambient>0.22 0.25 0.28 1</ambient><diffuse>0.28 0.31 0.35 1</diffuse></material>',
         '      </visual>',
         '      <visual name="helipad_1_ring">',
-        '        <pose>-65.0 -65.0 0.065 0 0 0</pose>',
+        '        <pose>-106.0 -106.0 0.065 0 0 0</pose>',
         '        <geometry><cylinder><radius>2.7</radius><length>0.02</length></cylinder></geometry>',
         '        <material><ambient>0.1 0.85 0.4 1</ambient><diffuse>0.15 0.92 0.45 1</diffuse><emissive>0.08 0.75 0.32 1</emissive></material>',
         '      </visual>',
